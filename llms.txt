@@ -9,3 +9,50 @@ Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso e
 ## Tabla de contenido
 
 - [Tabla de contenido](https://aaramirez.github.io/fabricas-de-software/temario.md)
+
+## Parte 1 · La idea de una fábrica
+
+- [01. De generar código a fabricar](https://aaramirez.github.io/fabricas-de-software/01-de-generar-codigo-a-fabricar.md)
+- [02. El modelo de dominio](https://aaramirez.github.io/fabricas-de-software/02-modelo-de-dominio.md)
+- [03. La arquitectura de referencia](https://aaramirez.github.io/fabricas-de-software/03-arquitectura-de-referencia.md)
+
+## Parte 2 · Los cimientos de la plataforma
+
+- [04. Monorepo y entorno local](https://aaramirez.github.io/fabricas-de-software/04-monorepo-y-entorno.md)
+- [05. La puerta a los modelos](https://aaramirez.github.io/fabricas-de-software/05-puerta-a-los-modelos.md)
+- [06. El plano de control](https://aaramirez.github.io/fabricas-de-software/06-plano-de-control.md)
+- [07. Registros de productos, agentes y skills](https://aaramirez.github.io/fabricas-de-software/07-registros.md)
+
+## Parte 3 · Ejecutar agentes con seguridad
+
+- [08. El runtime del agente](https://aaramirez.github.io/fabricas-de-software/08-runtime-del-agente.md)
+- [09. La puerta de herramientas](https://aaramirez.github.io/fabricas-de-software/09-puerta-de-herramientas.md)
+- [10. Sandboxes](https://aaramirez.github.io/fabricas-de-software/10-sandboxes.md)
+- [11. Orquestación persistente](https://aaramirez.github.io/fabricas-de-software/11-orquestacion-persistente.md)
+
+## Parte 4 · La primera línea: sitios estáticos
+
+- [12. La Static Web Factory](https://aaramirez.github.io/fabricas-de-software/12-static-web-factory.md)
+- [13. Crear un sitio](https://aaramirez.github.io/fabricas-de-software/13-workflow-create.md)
+- [14. Puertas de calidad](https://aaramirez.github.io/fabricas-de-software/14-puertas-de-calidad.md)
+- [15. Releases y rollback](https://aaramirez.github.io/fabricas-de-software/15-releases-y-rollback.md)
+
+## Parte 5 · Mantener productos vivos
+
+- [16. Incorporar un producto existente](https://aaramirez.github.io/fabricas-de-software/16-incorporar-un-producto.md)
+- [17. Cambiar sin romper](https://aaramirez.github.io/fabricas-de-software/17-cambiar-sin-romper.md)
+- [18. Mantenimiento proactivo](https://aaramirez.github.io/fabricas-de-software/18-mantenimiento-proactivo.md)
+
+## Parte 6 · Gobierno, costo y medición
+
+- [19. Identidad, secretos y políticas](https://aaramirez.github.io/fabricas-de-software/19-identidad-secretos-politicas.md)
+- [20. Observabilidad, auditoría y costos](https://aaramirez.github.io/fabricas-de-software/20-observabilidad-y-finops.md)
+- [21. Evaluar la fábrica](https://aaramirez.github.io/fabricas-de-software/21-evaluar-la-fabrica.md)
+
+## Parte 7 · Nuevas líneas: de sitios a aplicaciones
+
+- [22. Agregar una línea de producción](https://aaramirez.github.io/fabricas-de-software/22-nueva-linea.md)
+- [23. La Web App Factory](https://aaramirez.github.io/fabricas-de-software/23-web-app-factory.md)
+- [24. La Mobile Factory](https://aaramirez.github.io/fabricas-de-software/24-mobile-factory.md)
+- [25. La Meta Factory](https://aaramirez.github.io/fabricas-de-software/25-meta-factory.md)
+- [26. Tu fábrica en ocho sprints](https://aaramirez.github.io/fabricas-de-software/26-tu-fabrica-en-sprints.md)

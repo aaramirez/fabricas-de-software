@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La arquitectura de referencia · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="arquitectura-de-referencia">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 26</span><h1>La arquitectura de referencia y el viaje de una misión</h1><p class="lede">Una fábrica tiene muchas piezas, pero se entiende con un mapa corto: seis capas, seis componentes básicos y un dueño para cada tipo de estado. Con ese mapa se puede seguir una misión de punta a punta, de la petición de Joaquín al sitio publicado.</p><p class="descargas"><a href="03-arquitectura-de-referencia.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Las capas: interfaz, plano de control, orquestación, ejecución de agentes, entrega de software y servicios transversales</h2><div class="prose"><p>Con el modelo de dominio del capítulo 2 ya sabemos <b>qué cosas</b> maneja la fábrica. Ahora hace falta saber <b>dónde viven y quién las toca</b>. Una <b>arquitectura de referencia</b> (<i>reference architecture</i>) es un mapa de las piezas de un sistema y de cómo se conectan, lo bastante simple para tenerlo en la cabeza y lo bastante preciso para decidir, ante cada pieza nueva, a qué capa pertenece.</p><p>La fábrica se organiza en seis capas. Se leen de arriba hacia abajo, como el recorrido de un pedido, con una sexta que atraviesa a todas.</p><ol class="steps"><li><span><b>Interfaz</b> (<i>interface</i>): por donde entra el trabajo. La línea de comandos <code>factory</code>, un portal más adelante, y los <b>eventos</b> que llegan de afuera (una alerta del monitor, un pull request, o sea una propuesta de unir un cambio al código principal, que abre un bot). Sin lógica de negocio: solo traduce lo que alguien pide a una llamada de la API.</span></li><li><span><b>Plano de control</b> (<i>control plane</i>): la API de la fábrica y el registro de productos. Autentica, valida, guarda el estado de negocio (productos, misiones, aprobaciones) y decide qué se permite. No ejecuta trabajo largo.</span></li><li><span><b>Orquestación</b> (<i>orchestration</i>): el motor que lleva una misión de paso en paso, sobrevive a caídas y espera aprobaciones que tardan días. Aquí vive el orquestador persistente (en el curso, Temporal).</span></li><li><span><b>Ejecución de agentes</b> (<i>agent execution</i>): donde trabajan los agentes: el <i>runtime</i> (el programa que arranca y vigila a cada agente) que los lanza, la puerta a los modelos, la puerta de herramientas y los espacios aislados (<i>sandboxes</i>) donde corre el código.</span></li><li><span><b>Entrega de software</b> (<i>software delivery</i>): Git con las ramas y los pull requests, las puertas de calidad, el motor de releases, el hosting y el monitoreo. Es lo que convierte un commit (un cambio guardado en el historial) en un sitio publicado.</span></li><li><span><b>Servicios transversales</b> (<i>cross-cutting services</i>): identidad, secretos, políticas, observabilidad, auditoría y costos. No son un paso del camino: cada capa los usa.</span></li></ol></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un hospital. En la <b>recepción</b> (interfaz) alguien recoge tu pedido y lo traduce a un formulario. La <b>administración</b> (plano de control) abre tu expediente, verifica quién eres y qué cubre tu seguro. La <b>coordinación de quirófanos</b> (orquestación) agenda, reprograma si se cae algo y espera la autorización de la familia sin perder el turno. El <b>quirófano</b> (ejecución) es el lugar aislado, con reglas estrictas, donde se trabaja. El <b>alta y la farmacia</b> (entrega) te devuelven al mundo con un resultado. Y la <b>historia clínica, la seguridad y la contabilidad</b> (servicios transversales) tocan todo lo anterior.</p></div><figure class="fig fig-capas" id="03-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 540" style="min-width:840px" role="img" aria-label="Las seis capas de la fábrica. De arriba abajo, el camino de un pedido: interfaz, con la línea de comandos, el portal futuro y los eventos externos; plano de control, con la API, el registro de productos y PostgreSQL; orquestación, con el orquestador persistente, los workflows y el despachador de la bandeja de salida; ejecución de agentes, con el runtime, la puerta a los modelos, la puerta de herramientas y los sandboxes; entrega de software, con Git, las puertas de calidad, el motor de releases y el hosting. A la derecha, una columna de servicios transversales: identidad y secretos, políticas, observabilidad y auditoría, y costos">
+<defs>
+<marker id="03-d1-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="16" y="16" width="690" height="90" rx="12" class="d-casa"/>
+<text x="30" y="38" class="t t-xs t-b k-casa">1  INTERFAZ</text>
+<rect x="30.0" y="50" width="214.0" height="44" rx="8" class="caja"/>
+<text x="137.0" y="69" class="t t-s t-b" text-anchor="middle">CLI factory</text>
+<text x="137.0" y="85" class="t t-xs t-m" text-anchor="middle">cap. 6</text>
+<rect x="254.0" y="50" width="214.0" height="44" rx="8" class="caja" style="stroke-dasharray:6 4"/>
+<text x="361.0" y="69" class="t t-s t-b" text-anchor="middle">Portal</text>
+<text x="361.0" y="85" class="t t-xs t-m" text-anchor="middle">después del motor</text>
+<rect x="478.0" y="50" width="214.0" height="44" rx="8" class="caja"/>
+<text x="585.0" y="69" class="t t-s t-b" text-anchor="middle">Eventos externos</text>
+<text x="585.0" y="85" class="t t-xs t-m" text-anchor="middle">monitor y Renovate</text>
+<line x1="361.0" y1="106" x2="361.0" y2="118" class="ln" style="stroke-width:1.8" marker-end="url(#03-d1-muted)"/>
+<rect x="16" y="118" width="690" height="90" rx="12" class="c-red"/>
+<text x="30" y="140" class="t t-xs t-b k-red">2  PLANO DE CONTROL</text>
+<rect x="30.0" y="152" width="214.0" height="44" rx="8" class="caja"/>
+<text x="137.0" y="171" class="t t-s t-b" text-anchor="middle">API HTTP</text>
+<text x="137.0" y="187" class="t t-xs t-m" text-anchor="middle">cap. 6</text>
+<rect x="254.0" y="152" width="214.0" height="44" rx="8" class="caja"/>
+<text x="361.0" y="171" class="t t-s t-b" text-anchor="middle">Registro de productos</text>
+<text x="361.0" y="187" class="t t-xs t-m" text-anchor="middle">cap. 7</text>
+<rect x="478.0" y="152" width="214.0" height="44" rx="8" class="caja"/>
+<text x="585.0" y="171" class="t t-s t-b" text-anchor="middle">PostgreSQL</text>
+<text x="585.0" y="187" class="t t-xs t-m" text-anchor="middle">migraciones, cap. 6</text>
+<line x1="361.0" y1="208" x2="361.0" y2="220" class="ln" style="stroke-width:1.8" marker-end="url(#03-d1-muted)"/>
+<rect x="16" y="220" width="690" height="90" rx="12" class="c-tra"/>
+<text x="30" y="242" class="t t-xs t-b k-tra">3  ORQUESTACIÓN</text>
+<rect x="30.0" y="254" width="214.0" height="44" rx="8" class="caja"/>
+<text x="137.0" y="273" class="t t-s t-b" text-anchor="middle">Orquestador persistente</text>
+<text x="137.0" y="289" class="t t-xs t-m" text-anchor="middle">cap. 11</text>
+<rect x="254.0" y="254" width="214.0" height="44" rx="8" class="caja"/>
+<text x="361.0" y="273" class="t t-s t-b" text-anchor="middle">Workflows</text>
+<text x="361.0" y="289" class="t t-xs t-m" text-anchor="middle">cap. 13 en adelante</text>
+<rect x="478.0" y="254" width="214.0" height="44" rx="8" class="caja"/>
+<text x="585.0" y="273" class="t t-s t-b" text-anchor="middle">Despachador</text>
+<text x="585.0" y="289" class="t t-xs t-m" text-anchor="middle">bandeja de salida, cap. 6</text>
+<line x1="361.0" y1="310" x2="361.0" y2="322" class="ln" style="stroke-width:1.8" marker-end="url(#03-d1-muted)"/>
+<rect x="16" y="322" width="690" height="90" rx="12" class="c-apl"/>
+<text x="30" y="344" class="t t-xs t-b k-apl">4  EJECUCIÓN DE AGENTES</text>
+<rect x="30.0" y="356" width="158.0" height="44" rx="8" class="caja"/>
+<text x="109.0" y="375" class="t t-s t-b" text-anchor="middle">Runtime del agente</text>
+<text x="109.0" y="391" class="t t-xs t-m" text-anchor="middle">cap. 8</text>
+<rect x="198.0" y="356" width="158.0" height="44" rx="8" class="caja"/>
+<text x="277.0" y="375" class="t t-s t-b" text-anchor="middle">Puerta a los modelos</text>
+<text x="277.0" y="391" class="t t-xs t-m" text-anchor="middle">cap. 5</text>
+<rect x="366.0" y="356" width="158.0" height="44" rx="8" class="caja"/>
+<text x="445.0" y="375" class="t t-s t-b" text-anchor="middle">Puerta de herramientas</text>
+<text x="445.0" y="391" class="t t-xs t-m" text-anchor="middle">cap. 9</text>
+<rect x="534.0" y="356" width="158.0" height="44" rx="8" class="caja"/>
+<text x="613.0" y="375" class="t t-s t-b" text-anchor="middle">Sandboxes</text>
+<text x="613.0" y="391" class="t t-xs t-m" text-anchor="middle">cap. 10</text>
+<line x1="361.0" y1="412" x2="361.0" y2="424" class="ln" style="stroke-width:1.8" marker-end="url(#03-d1-muted)"/>
+<rect x="16" y="424" width="690" height="90" rx="12" class="c-enl"/>
+<text x="30" y="446" class="t t-xs t-b k-enl">5  ENTREGA DE SOFTWARE</text>
+<rect x="30.0" y="458" width="158.0" height="44" rx="8" class="caja"/>
+<text x="109.0" y="477" class="t t-s t-b" text-anchor="middle">Git y pull requests</text>
+<text x="109.0" y="493" class="t t-xs t-m" text-anchor="middle">cap. 13</text>
+<rect x="198.0" y="458" width="158.0" height="44" rx="8" class="caja"/>
+<text x="277.0" y="477" class="t t-s t-b" text-anchor="middle">Puertas de calidad</text>
+<text x="277.0" y="493" class="t t-xs t-m" text-anchor="middle">cap. 14</text>
+<rect x="366.0" y="458" width="158.0" height="44" rx="8" class="caja"/>
+<text x="445.0" y="477" class="t t-s t-b" text-anchor="middle">Motor de releases</text>
+<text x="445.0" y="493" class="t t-xs t-m" text-anchor="middle">cap. 15</text>
+<rect x="534.0" y="458" width="158.0" height="44" rx="8" class="caja"/>
+<text x="613.0" y="477" class="t t-s t-b" text-anchor="middle">Hosting y monitoreo</text>
+<text x="613.0" y="493" class="t t-xs t-m" text-anchor="middle">cap. 15 y 18</text>
+<rect x="730" y="16" width="154" height="500" rx="12" class="d-sis"/>
+<text x="807" y="40" class="t t-xs t-b k-sis" text-anchor="middle">6  SERVICIOS</text>
+<text x="807" y="54" class="t t-xs t-b k-sis" text-anchor="middle">TRANSVERSALES</text>
+<rect x="742" y="80" width="130" height="90" rx="8" class="caja"/>
+<text x="807" y="110" class="t t-s t-b" text-anchor="middle">Identidad</text>
+<text x="807" y="127" class="t t-s" text-anchor="middle">y secretos</text>
+<text x="807" y="150" class="t t-xs t-m" text-anchor="middle">cap. 19</text>
+<rect x="742" y="186" width="130" height="90" rx="8" class="caja"/>
+<text x="807" y="216" class="t t-s t-b" text-anchor="middle">Políticas</text>
+<text x="807" y="233" class="t t-s" text-anchor="middle">de permisos</text>
+<text x="807" y="256" class="t t-xs t-m" text-anchor="middle">cap. 19</text>
+<rect x="742" y="292" width="130" height="90" rx="8" class="caja"/>
+<text x="807" y="322" class="t t-s t-b" text-anchor="middle">Observabilidad</text>
+<text x="807" y="339" class="t t-s" text-anchor="middle">y auditoría</text>
+<text x="807" y="362" class="t t-xs t-m" text-anchor="middle">cap. 20</text>
+<rect x="742" y="398" width="130" height="90" rx="8" class="caja"/>
+<text x="807" y="428" class="t t-s t-b" text-anchor="middle">Costos</text>
+<text x="807" y="445" class="t t-s" text-anchor="middle">(FinOps)</text>
+<text x="807" y="468" class="t t-xs t-m" text-anchor="middle">cap. 20</text>
+<text x="450" y="532" class="t t-s t-m" text-anchor="middle">Una capa solo habla con la de al lado; los servicios transversales los usan todas.</text>
+</svg></div><figcaption><b>Las seis capas de la fábrica.</b> De arriba hacia abajo, el camino de un pedido: interfaz, plano de control, orquestación, ejecución de agentes y entrega de software. A la derecha, una columna vertical (ladrillo) para los servicios transversales, que se conectan a todas. Dentro de cada capa, los componentes que la implementan, con el capítulo del curso en que se construyen.</figcaption></figure><div class="prose"><p>La regla de las capas es sencilla: <b>una capa solo habla con la de al lado</b>. La interfaz no llama al orquestador; llama al plano de control. Los agentes no tocan Git directamente: piden la operación a la puerta de herramientas. Esa disciplina es lo que permite reemplazar una pieza (otro orquestador, otro agente de código) sin reescribir lo demás.</p></div></section>
+<section><h2>Los seis básicos: puerta a modelos, agentes, herramientas mediadas, sandboxes, orquestador y trazabilidad</h2><div class="prose"><p>Si hubiera que dejar solo seis componentes para tener una fábrica que funcione, serían estos. Cada uno es un tema de un capítulo posterior.</p><ul><li><b>Puerta a los modelos</b> (<i>model gateway</i>): un solo servicio por el que pasan <b>todas</b> las llamadas a modelos de lenguaje. Ningún agente llama a un proveedor directamente. La puerta pone los alias (<code>coding-default</code>, <code>general-default</code>), reparte las llamadas, aplica los presupuestos y registra los costos. Capítulo 5.</li><li><b>Agentes y skills</b>: las definiciones versionadas de quién trabaja y cómo, junto con el runtime que las ejecuta y un adaptador que lo hace reemplazable. Capítulos 7 y 8.</li><li><b>Herramientas mediadas</b> (<i>mediated tools</i>): el agente no toca Git, la terminal ni el despliegue; le pide a una <b>puerta de herramientas</b> que lo haga, con permisos por agente y credenciales que caducan. Capítulo 9.</li><li><b>Sandboxes</b>: el espacio aislado, sin red por omisión y con límites de CPU, memoria y tiempo, donde el agente escribe y prueba código. Capítulo 10.</li><li><b>Orquestador</b>: el motor que reanuda las misiones tras una caída y espera las aprobaciones. Capítulo 11.</li><li><b>Trazabilidad</b> (<i>traceability</i>): trazas, registros, auditoría y costos, para poder reconstruir qué pasó en una misión. Capítulo 20.</li></ul><p>Los detalles de cada pieza por dentro (cómo funciona el bucle de un agente, cómo se define una herramienta, cómo se aísla una credencial) ya están explicados en el curso <a href="https://aaramirez.github.io/arneses/temario.html" target="_blank" rel="noopener">Cómo construir un arnés</a>. Aquí cada capítulo cuenta <b>el ángulo de la fábrica</b>: qué le pide la fábrica a esa pieza y qué le agrega.</p></div><figure class="fig fig-arquitectura" id="03-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:800px" role="img" aria-label="Los seis componentes básicos y sus conexiones. En el centro arriba, el orquestador. Debajo, el agente con sus skills. A la izquierda del agente, la puerta a los modelos, que habla con los proveedores de modelos externos. A la derecha, la puerta de herramientas, que ejecuta las acciones en el sandbox y en Git y entrega. Abajo, la trazabilidad recibe una línea de cada componente. El agente no tiene ninguna conexión directa con los proveedores ni con Git">
+<defs>
+<marker id="03-d2-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="03-d2-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="340" y="24" width="220" height="60" rx="10" class="c-tra"/>
+<text x="450.0" y="51.0" class="t t-b k-tra" text-anchor="middle">Orquestador</text>
+<text x="450.0" y="66.0" class="t t-xs" text-anchor="middle">reparte y reanuda las tareas</text>
+<rect x="340" y="150" width="220" height="64" rx="10" class="c-apl"/>
+<text x="450.0" y="179.0" class="t t-b k-apl" text-anchor="middle">Agente + skills</text>
+<text x="450.0" y="194.0" class="t t-xs" text-anchor="middle">definición versionada, en su runtime</text>
+<rect x="50" y="150" width="200" height="64" rx="10" class="c-apl"/>
+<text x="150.0" y="179.0" class="t t-b k-apl" text-anchor="middle">Puerta a los modelos</text>
+<text x="150.0" y="194.0" class="t t-xs" text-anchor="middle">alias, presupuesto y costos</text>
+<rect x="650" y="150" width="200" height="64" rx="10" class="c-apl"/>
+<text x="750.0" y="179.0" class="t t-b k-apl" text-anchor="middle">Puerta de herramientas</text>
+<text x="750.0" y="194.0" class="t t-xs" text-anchor="middle">permisos y credenciales que caducan</text>
+<rect x="50" y="290" width="200" height="56" rx="10" class="caja"/>
+<text x="150.0" y="315.0" class="t t-b" text-anchor="middle">Proveedores de modelos</text>
+<text x="150.0" y="330.0" class="t t-xs" text-anchor="middle">externos, intercambiables</text>
+<rect x="650" y="290" width="200" height="64" rx="10" class="c-apl"/>
+<text x="750.0" y="312.5" class="t t-b k-apl" text-anchor="middle">Sandbox</text>
+<text x="750.0" y="326.5" class="t t-xs" text-anchor="middle">sin red, con límites,</text>
+<text x="750.0" y="340.5" class="t t-xs" text-anchor="middle">creado por un worker de confianza</text>
+<rect x="400" y="340" width="200" height="56" rx="10" class="c-enl"/>
+<text x="500.0" y="365.0" class="t t-b k-enl" text-anchor="middle">Git y entrega</text>
+<text x="500.0" y="380.0" class="t t-xs" text-anchor="middle">ramas, PR, releases</text>
+<line x1="450.0" y1="84.0" x2="450.0" y2="150.0" class="ln" style="stroke-width:1.5" marker-end="url(#03-d2-muted)"/>
+<text x="476.0" y="117.0" class="t t-xs t-m" text-anchor="middle">tarea</text>
+<line x1="340.0" y1="182.0" x2="250.0" y2="182.0" class="ln" style="stroke-width:1.5" marker-end="url(#03-d2-muted)"/>
+<text x="295.0" y="174.0" class="t t-xs t-m" text-anchor="middle">pide un modelo</text>
+<line x1="560.0" y1="182.0" x2="650.0" y2="182.0" class="ln" style="stroke-width:1.5" marker-end="url(#03-d2-muted)"/>
+<text x="605.0" y="174.0" class="t t-xs t-m" text-anchor="middle">pide una acción</text>
+<line x1="150.0" y1="214.0" x2="150.0" y2="290.0" class="ln" style="stroke-width:1.5" marker-end="url(#03-d2-muted)"/>
+<text x="212.0" y="252.0" class="t t-xs t-m" text-anchor="middle">alias coding-default</text>
+<line x1="750.0" y1="214.0" x2="750.0" y2="290.0" class="ln" style="stroke-width:1.5" marker-end="url(#03-d2-muted)"/>
+<text x="806.0" y="252.0" class="t t-xs t-m" text-anchor="middle">la ejecuta aquí</text>
+<line x1="707.0" y1="214.0" x2="537.6" y2="340.0" class="ln" style="stroke-width:1.5" marker-end="url(#03-d2-muted)"/>
+<text x="596.3" y="269.0" class="t t-xs t-m" text-anchor="middle">o aquí</text>
+<text x="450" y="250" class="t t-s t-b k-warm" text-anchor="middle">✖  ninguna flecha directa a proveedores ni a Git</text>
+<rect x="50" y="480" width="800" height="34" rx="9" class="d-sis"/>
+<text x="450" y="502" class="t t-s t-b k-sis" text-anchor="middle">TRAZABILIDAD: cada componente escribe una línea (traza, costo, auditoría)</text>
+<line x1="150" y1="346" x2="150" y2="480" class="ln ln-d"/>
+<line x1="750" y1="354" x2="750" y2="480" class="ln ln-d"/>
+<line x1="500" y1="396" x2="500" y2="480" class="ln ln-d"/>
+</svg></div><figcaption><b>Los seis componentes básicos y cómo se conectan.</b> El orquestador (violeta, arriba) reparte las tareas. Un agente (rosa) pide un modelo a la puerta a los modelos y una acción a la puerta de herramientas; esta última la ejecuta en un sandbox o en Git y entrega (verde) con permisos y credenciales mínimos. La trazabilidad (ladrillo, abajo) recibe una línea de cada componente. Fíjate en lo que <b>no</b> hay: ninguna flecha del agente directo al proveedor de modelos ni a Git.</figcaption></figure><div class="prose"><p>Una regla de seguridad que volverá varias veces: ningún agente recibe credenciales de producción ni puede llegar al sistema que aloja los contenedores. Lo que exige privilegios (levantar y borrar sandboxes, ejecutar las operaciones que la puerta autorizó) lo hace un <b>worker de confianza</b>, un proceso de la plataforma, con más permisos que el agente y controlado por la fábrica; un <i>worker</i> es un proceso que ejecuta tareas en segundo plano. Aunque alguien engañe a un agente, lo máximo que logra es escribir en su propia rama aislada.</p></div></section>
+<section><h2>Estado de negocio en el plano de control, estado de ejecución en el orquestador y código en Git</h2><div class="prose"><p>La decisión más útil de toda la arquitectura es <b>un dueño para cada tipo de estado</b>. En un sistema con tantas piezas, el peor problema no es que algo se caiga: es que dos componentes crean que son dueños del mismo dato y lleguen a verdades distintas.</p><div class="tbl"><table><thead><tr><th>Tipo de estado</th><th>Qué es</th><th>Dónde vive</th><th>Ejemplo</th></tr></thead><tbody><tr><td><b>De negocio</b></td><td>Productos, misiones, aprobaciones, releases, eventos, auditoría</td><td>El plano de control, en PostgreSQL</td><td>M-0001 está en <code>awaiting_approval</code></td></tr><tr><td><b>De ejecución</b></td><td>En qué paso va cada misión, qué falta por reintentar, qué señal se espera</td><td>El orquestador, en su historia de eventos</td><td>La ejecución de M-0001 espera la aprobación de Lucía</td></tr><tr><td><b>De código</b></td><td>El código del producto, sus ramas, sus pull requests</td><td>Git</td><td>La rama <code>mission/M-0001</code> con tres commits</td></tr><tr><td><b>De artefactos</b></td><td>Archivos producidos, identificados por su huella</td><td>El almacén de artefactos</td><td><code>sha256:3f9a7c21e0b4</code></td></tr></tbody></table></div></div><figure class="fig fig-esquema" id="03-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:760px" role="img" aria-label="Cuatro almacenes, cada uno dueño de un tipo de estado. PostgreSQL guarda el estado de negocio: productos, misiones, aprobaciones, releases, eventos y auditoría. La historia del orquestador guarda el estado de ejecución: los pasos de cada ejecución, los reintentos y las señales esperadas. Git guarda el código: ramas, pull requests y ADR. El almacén de artefactos guarda los archivos producidos, identificados por su huella. Bajo cada uno, qué ocurre si se pierde y su respaldo">
+<defs>
+<marker id="03-d3-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="03-d3-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="03-d3-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="03-d3-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="03-d3-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="03-d3-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+<marker id="03-d3-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+<marker id="03-d3-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker>
+<marker id="03-d3-inet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-inet"/></marker>
+<marker id="03-d3-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<path d="M 20 54 L 20 236 A 95.0 14 0 0 0 210 236 L 210 54" class="c-red"/>
+<ellipse cx="115.0" cy="54" rx="95.0" ry="14" class="c-red"/>
+<text x="115.0" y="80" class="t t-xs t-b k-red" text-anchor="middle">ESTADO DE NEGOCIO</text>
+<text x="115.0" y="100" class="t t-b" text-anchor="middle">PostgreSQL</text>
+<text x="115.0" y="134" class="t t-s" text-anchor="middle">productos y entornos</text>
+<text x="115.0" y="156" class="t t-s" text-anchor="middle">misiones y estados</text>
+<text x="115.0" y="178" class="t t-s" text-anchor="middle">aprobaciones y releases</text>
+<text x="115.0" y="200" class="t t-s" text-anchor="middle">eventos y auditoría</text>
+<text x="115.0" y="236" class="t t-xs t-m" text-anchor="middle">dueño: plano de control</text>
+<rect x="20" y="290" width="190" height="78" rx="10" class="d-sis"/>
+<text x="115.0" y="312" class="t t-xs t-b k-sis" text-anchor="middle">SI SE PIERDE</text>
+<text x="115.0" y="334" class="t t-s" text-anchor="middle">Se pierde el inventario</text>
+<text x="115.0" y="350" class="t t-s" text-anchor="middle">de productos y misiones.</text>
+<line x1="115.0" y1="250" x2="115.0" y2="290" class="ln ln-d"/>
+<rect x="20" y="390" width="190" height="44" rx="8" class="caja"/>
+<text x="115.0" y="408" class="t t-xs t-b t-m" text-anchor="middle">RESPALDO</text>
+<text x="115.0" y="424" class="t t-xs" text-anchor="middle">copia y prueba de restauración</text>
+<path d="M 235 54 L 235 236 A 95.0 14 0 0 0 425 236 L 425 54" class="c-tra"/>
+<ellipse cx="330.0" cy="54" rx="95.0" ry="14" class="c-tra"/>
+<text x="330.0" y="80" class="t t-xs t-b k-tra" text-anchor="middle">ESTADO DE EJECUCIÓN</text>
+<text x="330.0" y="100" class="t t-b" text-anchor="middle">Historia del orquestador</text>
+<text x="330.0" y="134" class="t t-s" text-anchor="middle">en qué paso va cada misión</text>
+<text x="330.0" y="156" class="t t-s" text-anchor="middle">reintentos pendientes</text>
+<text x="330.0" y="178" class="t t-s" text-anchor="middle">señales que se esperan</text>
+<text x="330.0" y="200" class="t t-s" text-anchor="middle">temporizadores</text>
+<text x="330.0" y="236" class="t t-xs t-m" text-anchor="middle">dueño: Temporal</text>
+<rect x="235" y="290" width="190" height="78" rx="10" class="d-sis"/>
+<text x="330.0" y="312" class="t t-xs t-b k-sis" text-anchor="middle">SI SE PIERDE</text>
+<text x="330.0" y="334" class="t t-s" text-anchor="middle">Las misiones en curso no</text>
+<text x="330.0" y="350" class="t t-s" text-anchor="middle">se pueden reanudar.</text>
+<line x1="330.0" y1="250" x2="330.0" y2="290" class="ln ln-d"/>
+<rect x="235" y="390" width="190" height="44" rx="8" class="caja"/>
+<text x="330.0" y="408" class="t t-xs t-b t-m" text-anchor="middle">RESPALDO</text>
+<text x="330.0" y="424" class="t t-xs" text-anchor="middle">copia y prueba de restauración</text>
+<path d="M 450 54 L 450 236 A 95.0 14 0 0 0 640 236 L 640 54" class="c-enl"/>
+<ellipse cx="545.0" cy="54" rx="95.0" ry="14" class="c-enl"/>
+<text x="545.0" y="80" class="t t-xs t-b k-enl" text-anchor="middle">CÓDIGO</text>
+<text x="545.0" y="100" class="t t-b" text-anchor="middle">Git</text>
+<text x="545.0" y="134" class="t t-s" text-anchor="middle">código de cada producto</text>
+<text x="545.0" y="156" class="t t-s" text-anchor="middle">ramas y pull requests</text>
+<text x="545.0" y="178" class="t t-s" text-anchor="middle">ADR y documentación</text>
+<text x="545.0" y="200" class="t t-s" text-anchor="middle">el repo de la fábrica</text>
+<text x="545.0" y="236" class="t t-xs t-m" text-anchor="middle">dueño: Gitea</text>
+<rect x="450" y="290" width="190" height="78" rx="10" class="d-sis"/>
+<text x="545.0" y="312" class="t t-xs t-b k-sis" text-anchor="middle">SI SE PIERDE</text>
+<text x="545.0" y="334" class="t t-s" text-anchor="middle">Se pierde el trabajo</text>
+<text x="545.0" y="350" class="t t-s" text-anchor="middle">sin copia en otro lado.</text>
+<line x1="545.0" y1="250" x2="545.0" y2="290" class="ln ln-d"/>
+<rect x="450" y="390" width="190" height="44" rx="8" class="caja"/>
+<text x="545.0" y="408" class="t t-xs t-b t-m" text-anchor="middle">RESPALDO</text>
+<text x="545.0" y="424" class="t t-xs" text-anchor="middle">copia y prueba de restauración</text>
+<path d="M 665 54 L 665 236 A 95.0 14 0 0 0 855 236 L 855 54" class="c-fis"/>
+<ellipse cx="760.0" cy="54" rx="95.0" ry="14" class="c-fis"/>
+<text x="760.0" y="80" class="t t-xs t-b k-fis" text-anchor="middle">ARCHIVOS POR HUELLA</text>
+<text x="760.0" y="100" class="t t-b" text-anchor="middle">Almacén de artefactos</text>
+<text x="760.0" y="134" class="t t-s" text-anchor="middle">spec.json e informes</text>
+<text x="760.0" y="156" class="t t-s" text-anchor="middle">el sitio construido</text>
+<text x="760.0" y="178" class="t t-s" text-anchor="middle">identificados por sha256</text>
+<text x="760.0" y="200" class="t t-s" text-anchor="middle">inmutables</text>
+<text x="760.0" y="236" class="t t-xs t-m" text-anchor="middle">dueño: almacén de artefactos</text>
+<rect x="665" y="290" width="190" height="78" rx="10" class="d-sis"/>
+<text x="760.0" y="312" class="t t-xs t-b k-sis" text-anchor="middle">SI SE PIERDE</text>
+<text x="760.0" y="334" class="t t-s" text-anchor="middle">Se reconstruyen desde Git,</text>
+<text x="760.0" y="350" class="t t-s" text-anchor="middle">pero sin garantizar la huella.</text>
+<line x1="760.0" y1="250" x2="760.0" y2="290" class="ln ln-d"/>
+<rect x="665" y="390" width="190" height="44" rx="8" class="caja"/>
+<text x="760.0" y="408" class="t t-xs t-b t-m" text-anchor="middle">RESPALDO</text>
+<text x="760.0" y="424" class="t t-xs" text-anchor="middle">copia y prueba de restauración</text>
+<text x="450" y="470" class="t t-s t-m" text-anchor="middle">Cada almacén guarda solo lo suyo; cuando una pieza necesita un dato ajeno, se lo pide a su dueño.</text>
+<text x="450" y="492" class="t t-s t-m" text-anchor="middle">El plano de control sabe el estado de una misión (running); no sabe en qué paso va.</text>
+</svg></div><figcaption><b>Un dueño para cada estado.</b> Cuatro almacenes (cilindros): PostgreSQL con el estado de negocio, la historia de Temporal con el estado de ejecución, Git con el código y el almacén de artefactos con los archivos por huella. Debajo de cada uno, qué ocurre si se pierde: sin PostgreSQL se pierde el inventario de productos y misiones; sin la historia, las misiones en curso no se pueden reanudar; sin Git se pierde el código; sin artefactos se puede reconstruir desde Git, pero no con la misma huella garantizada. Por eso cada uno tiene su copia de respaldo, y por eso ninguno guarda lo que es del otro.</figcaption></figure><div class="prose"><p>¿Por qué no guardar todo en un solo lugar? Porque cada almacén es bueno para algo distinto. PostgreSQL responde preguntas de negocio («¿qué misiones del producto están abiertas?») con consultas y transacciones. El orquestador guarda cada paso de una ejecución en orden para poder repetirlo y retomarlo, pero no sirve para consultar el negocio. Git guarda versiones de archivos con historia y fusiones; una base de datos no. Mezclarlos produce lo peor de cada uno.</p><p>De este reparto sale una regla práctica: el plano de control <b>no sabe en qué paso va una misión</b>, solo su estado (<code>running</code>); el orquestador <b>no sabe quién es el dueño del producto</b>, solo recibe lo que necesita; y el código nunca se copia a la base de datos, solo se guarda su commit. Cuando una pieza necesita un dato que es de otra, se lo pide.</p></div><div class="ml"><b>En la práctica</b><p>El síntoma clásico de este error es una misión que «dice» <code>running</code> en el panel y no tiene ninguna ejecución viva, porque el estado de negocio y el de ejecución se actualizan en dos sitios y uno se quedó atrás. Un diseño con un solo dueño por dato se defiende con dos prácticas: el orquestador es la fuente de verdad de lo que pasa en una ejecución, y el plano de control <b>reconcilia</b> su estado con eventos que el orquestador emite, nunca al revés.</p></div></section>
+<section><h2>El viaje de una misión en diez pasos</h2><div class="prose"><p>Ya tenemos las piezas. Ahora sigamos a <b>M-0001</b> desde que Joaquín la pide hasta que el sitio queda en línea. Es el viaje más completo que hace la fábrica; las demás misiones son variantes de él.</p><ol class="steps"><li><span><b>La petición.</b> Gaspar, a pedido de Joaquín, escribe en la interfaz <code>factory run static-web --request "Construye el sitio corporativo de la clínica"</code>. La CLI arma una llamada HTTP, el formato estándar con que los programas se piden cosas por la red.</span></li><li><span><b>El plano de control la recibe.</b> Autentica, valida la forma de lo pedido, revisa la clave de idempotencia (un código que impide procesar dos veces un pedido repetido) y, <b>en una sola transacción</b> (un grupo de cambios que se guardan todos o ninguno), guarda la misión M-0001 en estado <code>queued</code> junto con un evento de inicio. Responde de inmediato <code>202 Accepted</code> con el identificador: el trabajo seguirá después de la respuesta.</span></li><li><span><b>Se despacha a la orquestación.</b> Un proceso lee el evento guardado y le pide al orquestador que inicie el workflow <code>create@0.1.0</code> (la receta de pasos del capítulo 2) con un identificador determinista, <code>mission-M-0001</code>. La misión pasa a <code>running</code>.</span></li><li><span><b>El analista de producto escribe la especificación.</b> Un worker lanza <code>product-analyst</code> en un sandbox. El agente pide un modelo a la puerta (alias <code>general-default</code>), lee el contexto del producto y entrega <code>spec.json</code>, un artefacto con huella.</span></li><li><span><b>Una persona aprueba el alcance.</b> El workflow se detiene y espera una señal. La misión pasa a <code>awaiting_approval</code>. Lucía Paredes ve la especificación, aprueba <b>esa huella</b> y la misión continúa.</span></li><li><span><b>Se diseña y se construye.</b> El diseñador y <code>static-web-developer</code> trabajan en una rama aislada (<code>mission/M-0001</code>) dentro de un sandbox, con las herramientas que la puerta les permite. Cada commit queda en Git. Si una tarea falla, el orquestador la reintenta (hasta tres veces).</span></li><li><span><b>Revisión independiente.</b> <code>qa-reviewer</code>, que no escribió el código, lo construye, lo prueba y revisa accesibilidad y enlaces. Si encuentra fallos, la tarea vuelve al desarrollador; si no, produce un informe. En M-0001 la primera vuelta rechaza un enlace interno roto (<code>/horario</code>), el desarrollador lo corrige en su segundo intento y la segunda vuelta aprueba.</span></li><li><span><b>Pull request, merge y construcción.</b> La fábrica abre un pull request, un servicio determinista lo fusiona (<i>merge</i>: unir los cambios de la rama al código principal) según la política y construye el sitio de forma reproducible. El resultado es un artefacto con huella.</span></li><li><span><b>Staging y aprobación de producción.</b> El motor de releases publica el artefacto en <i>staging</i> (el entorno de pruebas previo a producción, <code>127.0.0.1:8081</code>) y corre comprobaciones de humo. La misión vuelve a esperar: Lucía aprueba el paso a producción.</span></li><li><span><b>Producción y release.</b> El <b>mismo artefacto</b>, sin reconstruirlo, se promueve a producción. Si las comprobaciones pasan, se registra el release <code>r-0001</code>, el despliegue queda <code>healthy</code>, la misión termina <code>succeeded</code> y el producto pasa a <code>active</code>.</span></li></ol><p>Mientras todo esto ocurre, la capa transversal anota cada paso: quién actuó, qué recurso tocó, cuánto costó cada llamada a un modelo.</p></div><figure class="fig fig-flujo" id="03-diagrama-4"><div class="lienzo"><svg viewBox="0 0 1130 766" style="min-width:980px" role="img" aria-label="Diagrama de secuencia del viaje de la misión M-0001 en diez pasos entre seis participantes: la interfaz, el plano de control, el orquestador, los agentes con sus puertas y sandbox, Git y entrega, y Lucía Paredes. La interfaz pide la misión; el plano de control la guarda con su evento y responde 202; el orquestador inicia el flujo; el analista de producto entrega la especificación; Lucía aprueba el alcance; se diseña, se construye y se revisa; se hace el pull request, el merge y la construcción; se publica en staging y Lucía aprueba producción; el mismo artefacto se promueve a producción y se registra el release r-0001. A la derecha se anota el estado de la misión">
+<defs>
+<marker id="03-d4-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="03-d4-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="03-d4-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="03-d4-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="03-d4-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="03-d4-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker>
+<marker id="03-d4-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="0" y="10" width="140" height="52" rx="10" class="d-casa"/>
+<text x="70" y="32" class="t t-s t-b k-casa" text-anchor="middle">Interfaz</text>
+<text x="70" y="50" class="t t-xs" text-anchor="middle">CLI factory</text>
+<line x1="70" y1="62" x2="70" y2="756" class="vida"/>
+<rect x="165" y="10" width="140" height="52" rx="10" class="c-red"/>
+<text x="235" y="32" class="t t-s t-b k-red" text-anchor="middle">Plano de control</text>
+<text x="235" y="50" class="t t-xs" text-anchor="middle">API + PostgreSQL</text>
+<line x1="235" y1="62" x2="235" y2="756" class="vida"/>
+<rect x="330" y="10" width="140" height="52" rx="10" class="c-tra"/>
+<text x="400" y="32" class="t t-s t-b k-tra" text-anchor="middle">Orquestador</text>
+<text x="400" y="50" class="t t-xs" text-anchor="middle">Temporal</text>
+<line x1="400" y1="62" x2="400" y2="756" class="vida"/>
+<rect x="495" y="10" width="140" height="52" rx="10" class="c-apl"/>
+<text x="565" y="32" class="t t-s t-b k-apl" text-anchor="middle">Agentes</text>
+<text x="565" y="50" class="t t-xs" text-anchor="middle">sandbox + puertas</text>
+<line x1="565" y1="62" x2="565" y2="756" class="vida"/>
+<rect x="660" y="10" width="140" height="52" rx="10" class="c-enl"/>
+<text x="730" y="32" class="t t-s t-b k-enl" text-anchor="middle">Git y entrega</text>
+<text x="730" y="50" class="t t-xs" text-anchor="middle">PR, build, releases</text>
+<line x1="730" y1="62" x2="730" y2="756" class="vida"/>
+<rect x="825" y="10" width="140" height="52" rx="10" class="d-casa"/>
+<text x="895" y="32" class="t t-s t-b k-casa" text-anchor="middle">Lucía Paredes</text>
+<text x="895" y="50" class="t t-xs" text-anchor="middle">dueña de producto</text>
+<line x1="895" y1="62" x2="895" y2="756" class="vida"/>
+<text x="1030" y="32" class="t t-xs t-b t-m" text-anchor="middle">ESTADO</text>
+<text x="1030" y="46" class="t t-xs t-b t-m" text-anchor="middle">DE LA MISIÓN</text>
+<line x1="70" y1="100" x2="232" y2="100" class="ln" style="stroke-width:2" marker-end="url(#03-d4-muted)"/>
+<text x="78" y="93" class="t t-s">① factory run static-web --request …</text>
+<rect x="965" y="86" width="130" height="24" rx="12" class="caja"/>
+<text x="1030" y="103" class="t t-s t-mono t-b " text-anchor="middle">queued</text>
+<path d="M 235 126 h 34 v 22 h -34" class="ln s-red" style="stroke-width:2" marker-end="url(#03-d4-red)"/>
+<text x="277" y="142" class="t t-s">② guarda misión + evento (1 transacción)</text>
+<line x1="235" y1="176" x2="73" y2="176" class="ln ln-d" style="stroke-width:2" marker-end="url(#03-d4-muted)"/>
+<text x="78" y="169" class="t t-s t-m">202 Accepted · M-0001</text>
+<line x1="235" y1="214" x2="397" y2="214" class="ln" style="stroke-width:2" marker-end="url(#03-d4-red)"/>
+<text x="243" y="207" class="t t-s">③ inicia create@0.1.0 · mission-M-0001</text>
+<rect x="965" y="200" width="130" height="24" rx="12" class="caja"/>
+<text x="1030" y="217" class="t t-s t-mono t-b " text-anchor="middle">running</text>
+<line x1="400" y1="252" x2="562" y2="252" class="ln" style="stroke-width:2" marker-end="url(#03-d4-tra)"/>
+<text x="408" y="245" class="t t-s">④ tarea: especificación (product-analyst)</text>
+<line x1="565" y1="290" x2="403" y2="290" class="ln ln-d" style="stroke-width:2" marker-end="url(#03-d4-muted)"/>
+<text x="408" y="283" class="t t-s t-m">spec.json · sha256:b81d4e07c9a2</text>
+<line x1="895" y1="328" x2="238" y2="328" class="ln" style="stroke-width:2" marker-end="url(#03-d4-casa)"/>
+<text x="243" y="321" class="t t-s">⑤ aprueba el alcance (esa huella)</text>
+<rect x="965" y="314" width="130" height="24" rx="12" class="caja"/>
+<text x="1030" y="331" class="t t-s t-mono t-b k-casa" text-anchor="middle">awaiting_approval</text>
+<line x1="235" y1="366" x2="397" y2="366" class="ln" style="stroke-width:2" marker-end="url(#03-d4-red)"/>
+<text x="243" y="359" class="t t-s">señal: aprobación recibida</text>
+<rect x="965" y="352" width="130" height="24" rx="12" class="caja"/>
+<text x="1030" y="369" class="t t-s t-mono t-b " text-anchor="middle">running</text>
+<line x1="400" y1="404" x2="562" y2="404" class="ln" style="stroke-width:2" marker-end="url(#03-d4-tra)"/>
+<text x="408" y="397" class="t t-s">⑥ tarea: diseñar y construir (rama mission/M-0001)</text>
+<line x1="565" y1="442" x2="727" y2="442" class="ln" style="stroke-width:2" marker-end="url(#03-d4-apl)"/>
+<text x="573" y="435" class="t t-s">commits en Git</text>
+<line x1="400" y1="480" x2="562" y2="480" class="ln" style="stroke-width:2" marker-end="url(#03-d4-tra)"/>
+<text x="408" y="473" class="t t-s">⑦ tarea: revisión independiente</text>
+<line x1="400" y1="518" x2="727" y2="518" class="ln" style="stroke-width:2" marker-end="url(#03-d4-tra)"/>
+<text x="408" y="511" class="t t-s">⑧ PR, merge y build reproducible</text>
+<path d="M 730 544 h 34 v 22 h -34" class="ln s-red" style="stroke-width:2" marker-end="url(#03-d4-red)"/>
+<text x="772" y="560" class="t t-s">⑨ staging 127.0.0.1:8081</text>
+<line x1="895" y1="594" x2="238" y2="594" class="ln" style="stroke-width:2" marker-end="url(#03-d4-casa)"/>
+<text x="243" y="587" class="t t-s">aprueba producción (misma huella)</text>
+<rect x="965" y="580" width="130" height="24" rx="12" class="caja"/>
+<text x="1030" y="597" class="t t-s t-mono t-b k-casa" text-anchor="middle">awaiting_approval</text>
+<line x1="235" y1="632" x2="397" y2="632" class="ln" style="stroke-width:2" marker-end="url(#03-d4-red)"/>
+<text x="243" y="625" class="t t-s">señal: producción aprobada</text>
+<rect x="965" y="618" width="130" height="24" rx="12" class="caja"/>
+<text x="1030" y="635" class="t t-s t-mono t-b " text-anchor="middle">running</text>
+<line x1="400" y1="670" x2="727" y2="670" class="ln" style="stroke-width:2" marker-end="url(#03-d4-tra)"/>
+<text x="408" y="663" class="t t-s">⑩ promueve el mismo artefacto</text>
+<line x1="730" y1="708" x2="238" y2="708" class="ln" style="stroke-width:2" marker-end="url(#03-d4-enl)"/>
+<text x="243" y="701" class="t t-s">release r-0001 · despliegue healthy</text>
+<rect x="965" y="694" width="130" height="24" rx="12" class="c-enl"/>
+<text x="1030" y="711" class="t t-s t-mono t-b k-enl" text-anchor="middle">succeeded</text>
+</svg></div><figcaption><b>El viaje de M-0001 en diez pasos.</b> Seis participantes arriba (interfaz, plano de control, orquestador, agentes con sus puertas, Git y entrega) y el tiempo hacia abajo. Las flechas numeradas son los diez pasos; las dos pausas con una persona (pasos 5 y 9) son los mensajes que llegan desde Lucía, y entre ellos la misión espera sin correr ni gastar. A la derecha, el estado de la misión después de cada paso.</figcaption></figure><div class="prose"><p>Recórrelo en el laboratorio: cada paso enciende la capa que actúa y dice qué lee y qué escribe, y los cuatro almacenes se llenan a medida que avanza la misión.</p></div><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Lanza una misión y síguela capa por capa, con lo que cada componente lee y escribe</h3></div><p class="hint">Avanza paso a paso con «Siguiente» o «Reproducir». En cada paso se enciende la capa que actúa; abajo, los cuatro almacenes muestran qué se escribió en cada uno. Fíjate en las dos esperas por aprobación y en qué almacén cambia en cada paso.</p><style>
+[id="03-lab-1"] .f3a-capas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px}
+[id="03-lab-1"] .f3a-capas span{font:700 .76rem var(--f-display);text-align:center;padding:7px 6px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);transition:all .25s}
+[id="03-lab-1"] .f3a-capas span.on{color:var(--card);border-color:var(--k);background:var(--k)}
+[id="03-lab-1"] .f3a-capas span.sut{border-style:dashed;color:var(--ink)}
+[id="03-lab-1"] .f3a-paso{display:grid;gap:6px}
+[id="03-lab-1"] .f3a-paso .tit{font:700 .95rem var(--f-display)}
+[id="03-lab-1"] .f3a-paso .tit b{font-family:var(--f-mono);color:var(--accent)}
+[id="03-lab-1"] .f3a-ll{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 14px;font:500 .84rem/1.45 var(--f-body)}
+[id="03-lab-1"] .f3a-ll b{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block}
+[id="03-lab-1"] .f3a-tab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+[id="03-lab-1"] .f3a-alm{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 10px;display:grid;gap:4px;align-content:start;min-height:96px}
+[id="03-lab-1"] .f3a-alm h4{margin:0;font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="03-lab-1"] .f3a-alm ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font:500 .74rem/1.35 var(--f-mono);overflow-wrap:anywhere}
+[id="03-lab-1"] .f3a-alm li{border-left:3px solid var(--line);padding-left:6px;color:var(--muted)}
+[id="03-lab-1"] .f3a-alm li.nuevo{border-left-color:var(--warm);color:var(--ink);font-weight:700}
+[id="03-lab-1"] .f3a-alm .vacio{color:var(--muted);font:italic .78rem var(--f-body)}
+[id="03-lab-1"] .f3a-cuenta{display:flex;flex-wrap:wrap;gap:6px 18px;font:600 .84rem var(--f-display)}
+[id="03-lab-1"] .f3a-cuenta b{font-family:var(--f-mono)}
+@media (prefers-reduced-motion: reduce){[id="03-lab-1"] .f3a-capas span{transition:none}}
+</style>
+<div class="btns">
+  <button type="button" id="f3a-atras">◀ Atrás</button>
+  <button type="button" id="f3a-sig" class="primary">Siguiente ▶</button>
+  <button type="button" id="f3a-play" aria-pressed="false">▶ Reproducir</button>
+  <button type="button" id="f3a-reini">Reiniciar</button>
+</div>
+<div class="f3a-capas" id="f3a-capas"></div>
+<div class="readout texto f3a-paso" id="f3a-paso" aria-live="polite"></div>
+<div class="f3a-cuenta" id="f3a-cuenta"></div>
+<div class="f3a-tab" id="f3a-tab"></div></div><div class="prose"><p>Una virtud de este recorrido es que <b>separa quién decide de quién ejecuta</b>. Las personas aparecen solo en los pasos 1, 5 y 9. Los agentes aparecen en 4, 6 y 7, siempre dentro de un sandbox. Y en el resto trabajan servicios deterministas: el plano de control, el despachador, el merge, la construcción y el motor de releases. Si todo el viaje dependiera de agentes, no habría nada en qué apoyarse cuando algo salga mal.</p><p>¿Y si algo se detiene? Esa es la pregunta del segundo laboratorio. Apaga componentes y mira en qué paso se corta el viaje, y qué estado queda guardado.</p></div><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Apaga un componente y mira qué parte del viaje se detiene y qué estado se conserva</h3></div><p class="hint">Marca los componentes que quieres apagar. El viaje avanza hasta el primer paso que necesita uno apagado y se detiene ahí. Abajo se explica qué se conserva y qué ocurre al volver a encender. Prueba apagar el orquestador, la puerta a los modelos y el plano de control, uno por uno.</p><style>
+[id="03-lab-2"] .f3b-comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 14px;font:600 .84rem var(--f-display)}
+[id="03-lab-2"] .f3b-comp label{display:flex;gap:6px;align-items:flex-start}
+[id="03-lab-2"] .f3b-comp small{display:block;font:500 .72rem var(--f-body);color:var(--muted)}
+[id="03-lab-2"] .f3b-viaje{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+[id="03-lab-2"] .f3b-viaje li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--card);font:600 .84rem var(--f-display)}
+[id="03-lab-2"] .f3b-viaje li i{font:600 .74rem var(--f-mono);font-style:normal;color:var(--muted)}
+[id="03-lab-2"] .f3b-viaje li .e{font:700 .68rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:var(--card);white-space:nowrap}
+[id="03-lab-2"] .f3b-viaje li.ok{border-left-color:var(--good)} [id="03-lab-2"] .f3b-viaje li.ok .e{background:var(--good)}
+[id="03-lab-2"] .f3b-viaje li.corta{border-left-color:var(--warm);background:var(--warm-soft)} [id="03-lab-2"] .f3b-viaje li.corta .e{background:var(--warm)}
+[id="03-lab-2"] .f3b-viaje li.esp{color:var(--muted)} [id="03-lab-2"] .f3b-viaje li.esp .e{background:var(--muted)}
+[id="03-lab-2"] .f3b-viaje li .falta{grid-column:2/-1;font:500 .76rem var(--f-body);color:var(--warm)}
+[id="03-lab-2"] .f3b-cons{display:grid;gap:6px;margin:0;padding-left:18px;font:500 .88rem/1.45 var(--f-body)}
+</style>
+<div class="f3b-comp" id="f3b-comp"></div>
+<div class="btns"><button type="button" id="f3b-todo">Encender todo</button></div>
+<ol class="f3b-viaje" id="f3b-viaje"></ol>
+<div class="readout texto" id="f3b-out" aria-live="polite"></div></div></section>
+<section><h2>Construir o integrar: código abierto para lo genérico, código propio para lo que diferencia</h2><div class="prose"><p>Con un mapa de seis capas, la tentación es escribir cada caja. Es el error más caro. La pregunta que se hace para cada pieza es doble: <b>¿es genérica?</b> (todas las fábricas la necesitan igual) y <b>¿nos diferencia?</b> (es lo que hace que nuestra fábrica sea buena).</p><p>Lo <b>genérico</b> se integra: una base de datos, un orquestador, un proxy de modelos, un servidor de Git, un comprobador de enlaces. Ya existen, están probadas por miles de usuarios y mejorarlas no hace mejor a la fábrica. Lo que <b>diferencia</b> se escribe: el modelo de dominio, el plano de control, los registros de agentes y skills, los workflows y las puertas de calidad compuestas para cada línea. Ahí está lo que una fábrica sabe y otra no, y es donde conviene invertir.</p><div class="tbl"><table><thead><tr><th>Pieza</th><th>Opción del mercado</th><th>Decisión</th></tr></thead><tbody><tr><td>La API y la CLI de la fábrica</td><td>TypeScript con Fastify</td><td><b>Propio</b></td></tr><tr><td>Datos de negocio</td><td>PostgreSQL</td><td>Integrar</td></tr><tr><td>Flujos que sobreviven a caídas</td><td>Temporal con su SDK (el kit para usarlo desde TypeScript)</td><td>Integrar</td></tr><tr><td>Salida hacia los modelos</td><td>LiteLLM como proxy (un intermediario que recibe las llamadas y las reenvía)</td><td>Integrar</td></tr><tr><td>El agente que escribe código</td><td>OpenCode, detrás de un adaptador escrito por nosotros</td><td>Integrar</td></tr><tr><td>Modelos en servidores propios</td><td>vLLM</td><td>Diferir</td></tr><tr><td>Catálogo de agentes y skills</td><td>Archivos YAML y Markdown en Git, con un registro nuestro</td><td><b>Propio</b></td></tr><tr><td>Acciones que puede pedir el agente</td><td>MCP (un protocolo estándar para dar herramientas a un modelo) y adaptadores con tipos</td><td>Integrar y extender</td></tr><tr><td>Código e incidencias</td><td>Gitea</td><td>Integrar</td></tr><tr><td>Revisión de calidad</td><td>Playwright, axe-core, Lighthouse y un comprobador de enlaces</td><td>Integrar</td></tr><tr><td>Actualizaciones y vulnerabilidades</td><td>Renovate para las primeras; Trivy y Semgrep para las segundas</td><td>Integrar</td></tr><tr><td>Ver qué ocurre por dentro</td><td>OpenTelemetry y Langfuse</td><td>Integrar</td></tr><tr><td>Usuarios, claves y reglas de acceso</td><td>Keycloak, OpenBao y OPA</td><td>Diferir (primero, reglas simples escritas a mano)</td></tr><tr><td>Panel web para administrar</td><td>React</td><td>Diferir hasta que el motor funcione</td></tr></tbody></table></div><p>Esta tabla es el punto de partida de un diseño, no una auditoría. Los productos son <b>candidatos del mercado</b>, presentados como ejemplos; antes de usar uno hay que fijar su versión y verificar su interfaz, su licencia y sus dependencias en la documentación oficial. Y «diferir» no significa «nunca»: significa que se empieza con algo más simple (por ejemplo, reglas de permisos escritas en el propio código) y se incorpora la herramienta cuando el uso lo justifique, como la identidad y la gestión de secretos cuando haya varios usuarios.</p></div><figure class="fig fig-comparacion" id="03-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 500" style="min-width:780px" role="img" aria-label="Matriz de dos ejes para decidir si construir, integrar o diferir una pieza. Eje horizontal: genérica a la izquierda, lo que diferencia a la fábrica a la derecha. Eje vertical: hace falta ahora arriba, puede esperar abajo. Arriba a la izquierda, integrar: PostgreSQL, Temporal, LiteLLM, Gitea, Playwright. Arriba a la derecha, construir: plano de control, registros de agentes y skills, workflows y puertas de calidad. Abajo a la izquierda, diferir: vLLM, Keycloak, OpenBao y OPA. Abajo a la derecha, diferir y diseñar: portal de administración y Meta Factory">
+<defs>
+<marker id="03-d5-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="03-d5-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="03-d5-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="03-d5-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="03-d5-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="03-d5-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+<marker id="03-d5-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+<marker id="03-d5-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker>
+<marker id="03-d5-inet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-inet"/></marker>
+<marker id="03-d5-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="90" y="40" width="390" height="190" rx="14" class="c-red"/>
+<text x="110" y="72" class="t t-b k-red">INTEGRAR</text>
+<text x="110" y="90" class="t t-xs t-m">genérica y hace falta ahora</text>
+<rect x="110" y="108" width="350" height="30" rx="7" class="caja"/>
+<text x="124" y="128" class="t t-s">PostgreSQL · Temporal · LiteLLM</text>
+<rect x="110" y="146" width="350" height="30" rx="7" class="caja"/>
+<text x="124" y="166" class="t t-s">Gitea · Playwright · axe-core</text>
+<rect x="110" y="184" width="350" height="30" rx="7" class="caja"/>
+<text x="124" y="204" class="t t-s">Renovate · OpenTelemetry</text>
+<rect x="490" y="40" width="390" height="190" rx="14" class="c-tra"/>
+<text x="510" y="72" class="t t-b k-tra">CONSTRUIR</text>
+<text x="510" y="90" class="t t-xs t-m">es lo que diferencia y hace falta ahora</text>
+<rect x="510" y="108" width="350" height="30" rx="7" class="caja"/>
+<text x="524" y="128" class="t t-s">Plano de control y modelo de dominio</text>
+<rect x="510" y="146" width="350" height="30" rx="7" class="caja"/>
+<text x="524" y="166" class="t t-s">Registros de agentes y skills</text>
+<rect x="510" y="184" width="350" height="30" rx="7" class="caja"/>
+<text x="524" y="204" class="t t-s">Workflows y puertas de calidad</text>
+<rect x="90" y="250" width="390" height="190" rx="14" class="d-inet"/>
+<text x="110" y="282" class="t t-b k-inet">DIFERIR</text>
+<text x="110" y="300" class="t t-xs t-m">genérica y puede esperar</text>
+<rect x="110" y="318" width="350" height="30" rx="7" class="caja"/>
+<text x="124" y="338" class="t t-s">vLLM (inferencia local)</text>
+<rect x="110" y="356" width="350" height="30" rx="7" class="caja"/>
+<text x="124" y="376" class="t t-s">Keycloak · OpenBao · OPA</text>
+<rect x="110" y="394" width="350" height="30" rx="7" class="caja"/>
+<text x="124" y="414" class="t t-s">primero, reglas explícitas en código</text>
+<rect x="490" y="250" width="390" height="190" rx="14" class="caja"/>
+<text x="510" y="282" class="t t-b k-inet">DIFERIR Y DISEÑAR</text>
+<text x="510" y="300" class="t t-xs t-m">diferencia, pero no es lo primero</text>
+<rect x="510" y="318" width="350" height="30" rx="7" class="caja"/>
+<text x="524" y="338" class="t t-s">Portal de administración</text>
+<rect x="510" y="356" width="350" height="30" rx="7" class="caja"/>
+<text x="524" y="376" class="t t-s">Meta Factory</text>
+<rect x="510" y="394" width="350" height="30" rx="7" class="caja"/>
+<text x="524" y="414" class="t t-s">se diseña sabiendo que vendrán</text>
+<text x="285" y="470" class="t t-xs t-b t-m" text-anchor="middle">← GENÉRICA</text>
+<text x="685" y="470" class="t t-xs t-b t-m" text-anchor="middle">LO QUE DIFERENCIA →</text>
+<text x="40" y="135" class="t t-xs t-b t-m" text-anchor="middle">AHORA</text>
+<text x="40" y="345" class="t t-xs t-b t-m" text-anchor="middle">DESPUÉS</text>
+</svg></div><figcaption><b>Una matriz para decidir: construir, integrar o diferir.</b> Dos ejes: si la pieza es genérica o es lo que diferencia a la fábrica, y si hace falta ahora o puede esperar. Arriba a la izquierda (genérica y necesaria ahora) se integra: PostgreSQL, Temporal, LiteLLM, Gitea. Arriba a la derecha (diferencia y necesaria ahora) se construye: plano de control, registros, workflows. Abajo (puede esperar) se difiere: vLLM, identidad, secretos, políticas, portal.</figcaption></figure><div class="prose"><p>Hay una trampa conocida del código abierto «primero»: no asumir que todas las herramientas de un agente respetan automáticamente tus controles. Un agente de código integrado trae sus propias herramientas de archivos y de terminal; si se le deja solo, puede saltarse la puerta de herramientas. La defensa no es confiar en que la respete, es <b>restringirlo desde afuera</b>: con el sandbox y con adaptadores que filtren lo que puede pedir. Integrar es elegir bien, no delegar la seguridad.</p></div></section>
+<section><h2>Decisiones de arquitectura escritas: los ADR</h2><div class="prose"><p>Cuando se integra o se construye, se toma una decisión, y dentro de seis meses nadie recordará por qué. Un <b>ADR</b> (<i>Architecture Decision Record</i>, registro de decisión de arquitectura) es un documento corto, de una página, que anota <b>una decisión</b>: qué se decidió, por qué y a qué costo. Es una idea de Michael Nygard, y la práctica común es guardarlos como archivos de Markdown dentro del repositorio, numerados, en <code>docs/adr/</code>.</p><p>Un ADR útil tiene cinco partes:</p><ul><li><b>Título y número:</b> <code>ADR-0001: Usar Temporal para orquestar las misiones</code>.</li><li><b>Estado:</b> propuesta, aceptada, rechazada o sustituida por otro ADR.</li><li><b>Contexto:</b> el problema y las fuerzas en juego, sin adelantar la respuesta.</li><li><b>Decisión:</b> lo que se hará, en una frase directa.</li><li><b>Consecuencias:</b> lo bueno y lo malo que trae, incluidas las alternativas que se descartaron.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Una libreta de bitácora de obra. El arquitecto no anota cada ladrillo, pero sí «se cambió la viga de madera por una de acero porque el tramo era más largo; costó más y se avisó al dueño». Años después, cuando alguien pregunta por qué esa viga es distinta, la respuesta está en la bitácora, no en la memoria de nadie.</p></div><figure class="fig fig-esquema" id="03-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 480" style="min-width:800px" role="img" aria-label="Anatomía de un ADR y ciclo de vida de su estado. A la izquierda, el ADR-0001 de Código Ejemplo con cinco partes: título, estado aceptada, contexto, decisión y consecuencias. A la derecha, el ciclo del estado: una propuesta pasa a aceptada o a rechazada, y una aceptada puede quedar sustituida por un ADR posterior. Ningún ADR se borra: la historia queda en Git">
+<defs>
+<marker id="03-d6-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="16" y="16" width="500" height="440" rx="12" class="caja"/>
+<rect x="28" y="30" width="476" height="44" rx="8" class="c-red"/>
+<text x="40" y="47" class="t t-xs t-b k-red">TÍTULO</text>
+<text x="40" y="64" class="t t-xs t-mono">ADR-0001: Usar Temporal para orquestar las misiones</text>
+<rect x="28" y="86" width="476" height="44" rx="8" class="c-tra"/>
+<text x="40" y="103" class="t t-xs t-b k-tra">ESTADO</text>
+<text x="40" y="120" class="t t-xs t-mono">aceptada · 2026-12-14 · Gaspar Rebolledo</text>
+<rect x="28" y="142" width="476" height="70" rx="8" class="c-enl"/>
+<text x="40" y="159" class="t t-xs t-b k-enl">CONTEXTO</text>
+<text x="40" y="176" class="t t-xs t-mono">Una misión puede esperar días una aprobación. Si el</text>
+<text x="40" y="191" class="t t-xs t-mono">proceso se reinicia, no puede perderse ni repetirse.</text>
+<rect x="28" y="224" width="476" height="44" rx="8" class="c-fis"/>
+<text x="40" y="241" class="t t-xs t-b k-fis">DECISIÓN</text>
+<text x="40" y="258" class="t t-xs t-mono">Se usará Temporal como orquestador persistente.</text>
+<rect x="28" y="280" width="476" height="86" rx="8" class="c-apl"/>
+<text x="40" y="297" class="t t-xs t-b k-apl">CONSECUENCIAS</text>
+<text x="40" y="314" class="t t-xs t-mono">+ las misiones se reanudan tras una caída</text>
+<text x="40" y="329" class="t t-xs t-mono">− un servicio más que aprender y operar</text>
+<text x="40" y="344" class="t t-xs t-mono">alternativas descartadas: cola en PostgreSQL, script</text>
+<text x="560" y="40" class="t t-xs t-b t-m">CICLO DEL ESTADO</text>
+<rect x="560" y="66" width="150" height="40" rx="10" class="c-fis"/>
+<text x="635.0" y="90.5" class="t t-s t-b t-mono k-fis" text-anchor="middle">propuesta</text>
+<rect x="560" y="156" width="150" height="40" rx="10" class="c-enl"/>
+<text x="635.0" y="180.5" class="t t-s t-b t-mono k-enl" text-anchor="middle">aceptada</text>
+<rect x="760" y="156" width="124" height="40" rx="10" class="caja"/>
+<text x="822.0" y="180.5" class="t t-s t-b t-mono" text-anchor="middle">rechazada</text>
+<rect x="560" y="246" width="324" height="40" rx="10" class="c-tra"/>
+<text x="722.0" y="270.5" class="t t-s t-b t-mono k-tra" text-anchor="middle">sustituida por ADR-0003</text>
+<line x1="635.0" y1="106.0" x2="635.0" y2="156.0" class="ln" style="stroke-width:1.5" marker-end="url(#03-d6-muted)"/>
+<text x="669.0" y="131.0" class="t t-xs t-m" text-anchor="middle">se acepta</text>
+<line x1="676.6" y1="106.0" x2="780.4" y2="156.0" class="ln" style="stroke-width:1.5" marker-end="url(#03-d6-muted)"/>
+<text x="758.5" y="127.0" class="t t-xs t-m" text-anchor="middle">se descarta</text>
+<line x1="635" y1="196" x2="635" y2="246" class="ln" style="stroke-width:1.5" marker-end="url(#03-d6-muted)"/>
+<text x="645" y="226" class="t t-xs t-m">llega otro ADR que lo reemplaza</text>
+<rect x="560" y="330" width="324" height="110" rx="10" class="d-inet"/>
+<text x="722" y="356" class="t t-xs t-b k-inet" text-anchor="middle">NADA SE BORRA</text>
+<text x="722" y="378" class="t t-s" text-anchor="middle">El ADR sustituido conserva su contexto</text>
+<text x="722" y="396" class="t t-s" text-anchor="middle">y sus consecuencias: solo cambia su estado.</text>
+<text x="722" y="420" class="t t-s t-b" text-anchor="middle">La historia vive en Git, junto al código.</text>
+</svg></div><figcaption><b>Anatomía de un ADR.</b> A la izquierda, el ADR-0001 de Código Ejemplo con sus cinco partes en colores: título, estado, contexto, decisión y consecuencias. A la derecha, el ciclo de vida del estado: una propuesta pasa a aceptada o rechazada; una aceptada puede quedar sustituida por un ADR posterior, que la enlaza. Los ADR no se borran ni se reescriben: se sustituyen, y su historia queda en Git.</figcaption></figure><div class="prose"><p>Un ADR <b>no se borra ni se reescribe</b> cuando cambia la realidad: se escribe otro que lo sustituye y se cambia el estado del primero. Así queda la historia de cómo pensó el equipo. Y como viven en Git junto al código, se revisan con pull requests, igual que el resto.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Escribe tu primer ADR en Markdown y versiónalo con Git</h3></div><p>Vas a crear un repositorio con dos ADR y a ver cómo Git guarda su historia. Necesitas Git instalado. Si Git te pide tu nombre y tu correo la primera vez que confirmes un cambio, configúralos con <code>git config --global user.name</code> y <code>git config --global user.email</code>.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>mkdir fabrica-practicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir cap03</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd cap03</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir software-factory</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd software-factory</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git init</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir docs</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir docs/adr</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Con tu editor, crea el archivo <code>docs/adr/0001-temporal-para-orquestar.md</code> con este contenido:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># ADR-0001: Usar Temporal para orquestar las misiones</span>
+<span class="ln"></span>
+<span class="ln">- Estado: aceptada</span>
+<span class="ln">- Fecha: 2026-12-14</span>
+<span class="ln">- Responsable: Gaspar Rebolledo</span>
+<span class="ln"></span>
+<span class="ln">## Contexto</span>
+<span class="ln">Una misión puede durar horas y esperar días la aprobación de una persona. Si el proceso que la coordina se reinicia, la misión no puede perderse ni repetir su efecto (un pull request, un release).</span>
+<span class="ln"></span>
+<span class="ln">## Decisión</span>
+<span class="ln">Se usará Temporal como orquestador persistente. El plano de control guarda el estado de negocio; Temporal guarda el estado de ejecución.</span>
+<span class="ln"></span>
+<span class="ln">## Consecuencias</span>
+<span class="ln">- Bueno: las misiones se reanudan tras una caída y las aprobaciones pueden esperar días.</span>
+<span class="ln">- Costo: un servicio más que aprender y operar; el código de los workflows debe ser determinista.</span>
+<span class="ln">- Alternativas descartadas: una cola de trabajos con estado en PostgreSQL (habría que programar a mano la reanudación) y un script secuencial (no sobrevive a un reinicio).</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git add docs/adr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git commit -m "ADR-0001: usar Temporal para orquestar las misiones"</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Ahora crea <code>docs/adr/0002-postgresql-para-el-negocio.md</code>, con la misma estructura: la decisión de guardar el estado de negocio (productos, misiones, aprobaciones) en PostgreSQL, el contexto (consultas y transacciones) y al menos una alternativa descartada. Luego:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git add docs/adr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git commit -m "ADR-0002: usar PostgreSQL para el estado de negocio"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git log --oneline</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Ahora cambia de opinión. Edita el ADR-0001 y reemplaza la línea <code>- Estado: aceptada</code> por <code>- Estado: sustituida por ADR-0003</code>, sin tocar nada más. Después escribe un <code>0003</code> corto que explique la nueva decisión, y confirma los dos cambios:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git add docs/adr</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git commit -m "ADR-0003: sustituye al ADR-0001"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git log --oneline</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git log -p -- docs/adr/0001-temporal-para-orquestar.md</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el ADR-0001 sigue existiendo y conserva su contexto y sus consecuencias; solo cambió su estado, y <code>git log -p</code> muestra exactamente qué línea cambió y cuándo. La historia de la decisión queda junto al código, sin una wiki aparte que se desactualice. Compara tus ADR con las cinco partes de la figura.</p></div></section>
+<section><h2>Los tres principios: centrado en el producto, código abierto primero y listo para agentes</h2><div class="prose"><p>Todo lo anterior se resume en tres principios. Sirven como filtro: cada pieza nueva que alguien proponga debe pasarlos, y un cambio que los rompa pide un ADR.</p><p><b>1. Centrado en el producto.</b> La unidad que permanece es el producto, no el proyecto ni el repositorio. La fábrica tiene que poder <b>incorporar un producto que ya existe</b>, conservar su tecnología y mantenerlo después. Esto explica por qué la entrada <code>onboard</code> existe desde la primera versión y por qué el estado de producto es más importante que el de la misión. Una fábrica que solo sabe crear cosas nuevas se queda a mitad de camino: lo difícil, y lo que más pagan los clientes, es mantener lo que ya existe.</p><p><b>2. Código abierto primero.</b> Para toda pieza genérica se busca primero una herramienta abierta y madura, con licencia y comunidad verificables, y se escribe código propio solo donde está la diferencia. Esto reduce el costo y, sobre todo, evita quedar atado a un proveedor: la puerta a los modelos y los adaptadores existen para que el cambio de una pieza no cueste una reescritura.</p><p><b>3. Listo para agentes</b> (<i>agent-ready</i>). La plataforma se diseña sabiendo que sus usuarios serán, cada vez más, agentes. Eso pide cosas concretas: contratos escritos y versionados con esquemas que se pueden validar; una API con errores que dicen qué corregir; una CLI con salida legible por máquinas, y conocimiento del proyecto (ADR, perfil del producto, convenciones) <b>en el repositorio</b>, no en la cabeza de alguien. La misma disciplina que ayuda a un agente ayuda a una persona nueva en el equipo. Y hay una consecuencia para el futuro: una fábrica que está lista para agentes puede, con revisión externa y permisos acotados, usar agentes para mejorar su propio código, sin dejar que se otorguen más privilegios por su cuenta.</p><p><b>La pieza de la fábrica:</b> Una arquitectura en capas con un dueño para cada estado.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuáles son las seis capas de la fábrica y cuál es la regla entre ellas?</summary><p>Interfaz, plano de control, orquestación, ejecución de agentes, entrega de software y servicios transversales. Una capa solo habla con la de al lado, y los servicios transversales (identidad, auditoría, costos) los usan todas.</p></details><details><summary>¿Qué estado guarda el plano de control, cuál el orquestador y cuál Git?</summary><p>El plano de control guarda el estado de negocio (productos, misiones, aprobaciones, releases) en PostgreSQL; el orquestador, el estado de ejecución (en qué paso va cada misión); Git, el código con sus ramas y pull requests.</p></details><details><summary>¿Por qué ningún agente llama a un proveedor de modelos ni a Git directamente?</summary><p>Porque la puerta a los modelos y la puerta de herramientas son los puntos donde se aplican alias, presupuestos, permisos y registros. Un agente que las saltara dejaría acciones sin control ni auditoría y se podría engañar para hacer daño.</p></details><details><summary>En el viaje de M-0001, ¿en qué pasos intervienen personas y por qué solo ahí?</summary><p>En la petición (1), en la aprobación del alcance (5) y en la aprobación de producción (9). Son las decisiones que importan; el resto lo hacen agentes en sandboxes o servicios deterministas.</p></details><details><summary>¿Cómo decides si una pieza se construye o se integra?</summary><p>Si es genérica (todas las fábricas la necesitan igual) se integra una herramienta abierta y madura. Si es lo que diferencia a la fábrica (modelo de dominio, plano de control, registros, workflows) se construye. Lo que puede esperar se difiere con una versión simple.</p></details><details><summary>¿Por qué un ADR no se reescribe cuando cambia la decisión?</summary><p>Porque su valor es conservar cómo y por qué se pensó. Se escribe un ADR nuevo que lo sustituye y se cambia el estado del primero; Git guarda el historial.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el patrón «plano de control y plano de datos» y en qué otros sistemas aparece?<small>Pista: busca «control plane vs data plane».</small></li><li>¿Qué es el modelo C4 para dibujar arquitecturas y cuáles son sus cuatro niveles?<small>Pista: busca «C4 model Simon Brown».</small></li><li>¿Qué licencias de código abierto permiten usar una herramienta dentro de un producto comercial y cuáles lo restringen?<small>Pista: busca «MIT Apache GPL AGPL differences».</small></li><li>¿Qué significa que un workflow sea «determinista» y por qué importa para poder reanudarlo?<small>Pista: busca «Temporal deterministic workflow».</small></li><li>¿Qué es la arquitectura hexagonal (puertos y adaptadores) y qué relación tiene con un adaptador de runtime reemplazable?<small>Pista: busca «hexagonal architecture ports and adapters».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener">Documenting Architecture Decisions <small>artículo original de Michael Nygard, en inglés</small></a><a class="vid" href="https://adr.github.io" target="_blank" rel="noopener">Architectural Decision Records <small>sitio con plantillas y herramientas, en inglés</small></a><a class="vid" href="https://c4model.com" target="_blank" rel="noopener">The C4 model for visualising software architecture <small>sitio de referencia, en inglés</small></a><a class="vid" href="https://martinfowler.com/bliki/MonolithFirst.html" target="_blank" rel="noopener">Monolith First <small>artículo, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const CAPAS=[['Interfaz','--d-casa'],['Plano de control','--c-red'],['Orquestación','--c-tra'],['Ejecución de agentes','--c-apl'],['Entrega de software','--c-enl'],['Servicios transversales','--d-sis']];
+  const S=[
+    {c:[0],q:'CLI factory',t:'Gaspar escribe <code>factory run static-web --request "Construye el sitio corporativo de la clínica"</code> (lo pidió Joaquín). La CLI lo convierte en una llamada HTTP al plano de control.',ll:'el pedido y la identidad de quien lo envía',es:'nada todavía: solo viaja la petición',m:'sin misión',cost:0},
+    {c:[1],q:'Plano de control',t:'Autentica, valida el esquema y revisa la clave de idempotencia <code>sitio-clinica-create-001</code>. En <b>una sola transacción</b> guarda la misión y un evento de inicio. Responde <code>202</code> con el id <code>M-0001</code>.',ll:'la petición y la ficha de la fábrica static-web',es:'la misión M-0001 y el evento de inicio',pg:['mission M-0001 · queued','evento mission.created en la bandeja de salida'],m:'queued',cost:0},
+    {c:[2],q:'Despachador y orquestador',t:'Un proceso lee el evento y le pide al orquestador iniciar <code>create@0.1.0</code> con el id determinista <code>mission-M-0001</code>. Si el pedido se repitiera, ese id impediría una segunda ejecución.',ll:'el evento pendiente de la bandeja',es:'el inicio de la ejecución en la historia del orquestador',pg:['mission M-0001 → running','evento marcado como despachado'],tm:['WorkflowExecutionStarted · create@0.1.0 · mission-M-0001'],m:'running',cost:0},
+    {c:[3],q:'product-analyst en un sandbox',t:'Un worker lanza el agente en un espacio aislado. Pide un modelo a la puerta (alias <code>general-default</code>), lee la ficha del producto y entrega la especificación.',ll:'el pedido, la ficha del producto y el skill',es:'spec.json, con huella, y una TaskRun',pg:['task_run product-analyst · ok'],tm:['ActivityTaskCompleted · product-analyst'],ar:['spec.json · sha256:b81d4e07c9a2'],m:'running',cost:0.12},
+    {c:[1,2],q:'Aprobación del alcance',t:'El workflow se detiene y espera una señal. Lucía revisa <code>spec.json</code> y aprueba <b>esa huella</b>. El plano de control guarda la aprobación y envía la señal; la ejecución sigue.',ll:'la especificación y la huella que se aprueba',es:'la aprobación y la señal al orquestador',pg:['mission → awaiting_approval','approval · Lucía · alcance · sha256:b81d4e07c9a2','mission → running'],tm:['WorkflowExecutionSignaled · aprobacion-alcance'],m:'awaiting_approval',cost:0.12,espera:true},
+    {c:[3],q:'designer y static-web-developer',t:'En una rama aislada <code>mission/M-0001</code>, dentro de un sandbox, con las herramientas que la puerta les permite. El diseñador entrega el diseño y el desarrollador, en su intento 1, la primera versión del sitio. Costo acumulado: 0,12 + 0,30 + 1,10 = 1,52 USD.',ll:'la spec aprobada, la plantilla y los skills static-web@0.1.0',es:'commits en la rama mission/M-0001 y las TaskRun del diseñador y del desarrollador',pg:['task_run designer · ok','task_run static-web-developer · intento 1 · ok'],tm:['ActivityTaskCompleted · designer','ActivityTaskCompleted · static-web-developer (intento 1)'],git:['rama mission/M-0001','3 commits: estructura, páginas y estilos'],m:'running',cost:1.52},
+    {c:[3],q:'qa-reviewer, independiente',t:'Quien no escribió el código lo construye y lo prueba. En la vuelta 1 rechaza el sitio: el enlace interno <code>/horario</code> está roto (puerta de enlaces internos). La tarea vuelve al desarrollador, que corrige en el intento 2, y la vuelta 2 aprueba. Acumulado: 1,52 + 0,25 + 0,70 + 0,25 = 2,72 USD.',ll:'el diff, la spec y el sitio construido',es:'dos informes de calidad y la TaskRun del intento 2',pg:['task_run qa-reviewer · vuelta 1 · rechaza /horario','task_run static-web-developer · intento 2 · ok','task_run qa-reviewer · vuelta 2 · ok'],tm:['ActivityTaskCompleted · qa-reviewer (vuelta 1: rechaza)','ActivityTaskCompleted · static-web-developer (intento 2)','ActivityTaskCompleted · qa-reviewer (vuelta 2)'],ar:['informe-calidad.json · sha256:a81d5e0c47f9'],m:'running',cost:2.72},
+    {c:[4],q:'Pull request, merge y construcción',t:'Se abre el pull request #1, un servicio determinista lo fusiona según la política y se construye el sitio de forma reproducible. Nace el release <code>r-0001</code>.',ll:'la rama mission/M-0001 y la política de merge',es:'main con el commit fusionado, el artefacto y el release',pg:['release r-0001 · commit a41c9e7 · sha256:3f9a7c21e0b4'],git:['PR #1 fusionado en main','commit a41c9e7'],ar:['sitio · sha256:3f9a7c21e0b4'],m:'running',cost:2.72},
+    {c:[4,1],q:'Staging y aprobación de producción',t:'El motor de releases publica el artefacto en staging (<code>127.0.0.1:8081</code>) y corre las comprobaciones de humo. La misión espera de nuevo: Lucía aprueba el paso a producción, sobre la misma huella.',ll:'el release r-0001 y la política de producción',es:'el despliegue en staging y la aprobación',pg:['deployment r-0001 · staging · healthy','mission → awaiting_approval','approval · Lucía · producción · sha256:3f9a7c21e0b4','mission → running'],tm:['WorkflowExecutionSignaled · aprobacion-produccion'],m:'awaiting_approval',cost:2.72,espera:true},
+    {c:[4,5],q:'Producción y release',t:'El <b>mismo artefacto</b> se promueve a producción local (<code>127.0.0.1:8082</code>) sin reconstruirlo. Pasan las comprobaciones, el puntero <code>actual</code> apunta a <code>r-0001</code>, la misión termina y el producto pasa a <code>active</code>.',ll:'el artefacto aprobado y su huella',es:'el despliegue en producción, el cierre de la misión y el estado del producto',pg:['deployment r-0001 · production · healthy','mission → succeeded','product sitio-clinica → active'],tm:['WorkflowExecutionCompleted'],m:'succeeded',cost:2.72}
+  ];
+  const ALM=[['Plano de control (PostgreSQL)','pg'],['Orquestador (historia de Temporal)','tm'],['Git (Gitea)','git'],['Almacén de artefactos','ar']];
+  let i=0,timer=null;
+  $('#f3a-capas').innerHTML=CAPAS.map(c=>`<span style="--k:var(${c[1]})">${c[0]}</span>`).join('');
+  function pintar(){
+    const p=S[i-1];
+    document.querySelectorAll('#f3a-capas span').forEach((e,k)=>{e.classList.toggle('on',!!p&&p.c.includes(k));e.classList.toggle('sut',k===5&&i>0&&!(p&&p.c.includes(5)));});
+    $('#f3a-paso').innerHTML=!p?'<span>Pulsa «Siguiente» para lanzar la misión M-0001. Cada paso enciende la capa que actúa y muestra qué lee y qué escribe.</span>':
+      `<span class="tit">Paso ${i} de ${S.length} · <b>${p.q}</b></span><span>${p.t}</span><div class="f3a-ll"><span><b>Lee</b>${p.ll}</span><span><b>Escribe</b>${p.es}</span></div>${p.espera?'<span class="warn">⏸ La misión espera a una persona: mientras tanto no corre nada ni se gasta nada.</span>':''}${i===S.length?'<span class="ok">Fin del viaje: sitio en producción, release r-0001, misión succeeded. Cada almacén guarda solo lo suyo.</span>':''}`;
+    const hechos=S.slice(0,i);
+    const ult=hechos.length?hechos[hechos.length-1]:null;
+    $('#f3a-tab').innerHTML=ALM.map(([n,k])=>{
+      const items=[];hechos.forEach((s,j)=>(s[k]||[]).forEach(x=>items.push([x,j===i-1])));
+      return `<div class="f3a-alm"><h4>${n}</h4>${items.length?`<ul>${items.map(([x,nu])=>`<li class="${nu?'nuevo':''}">${x}</li>`).join('')}</ul>`:'<span class="vacio">vacío</span>'}</div>`;}).join('');
+    let m='sin misión',cost=0;hechos.forEach(s=>{if(s.m)m=s.m;if(s.cost!==undefined)cost=s.cost;});
+    $('#f3a-cuenta').innerHTML=`<span>Estado de la misión <b>${m}</b></span><span>Entradas de auditoría <b>${i}</b></span><span>Costo en modelos <b>${cost.toFixed(2).replace('.',',')}</b> de 5 USD (simulado)</span>`;
+    $('#f3a-atras').disabled=i===0;$('#f3a-sig').disabled=i>=S.length;
+  }
+  function parar(){if(timer){clearInterval(timer);timer=null;}const b=$('#f3a-play');b.setAttribute('aria-pressed','false');b.textContent='▶ Reproducir';}
+  $('#f3a-sig').addEventListener('click',()=>{if(i<S.length){i++;pintar();}});
+  $('#f3a-atras').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+  $('#f3a-reini').addEventListener('click',()=>{parar();i=0;pintar();});
+  $('#f3a-play').addEventListener('click',()=>{if(timer){parar();return;}if(i>=S.length)i=0;const b=$('#f3a-play');b.setAttribute('aria-pressed','true');b.textContent='⏸ Pausa';i++;pintar();timer=setInterval(()=>{if(i>=S.length){parar();return;}i++;pintar();},2200);});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const C={
+    api:['Plano de control (API)','recibe pedidos y aprobaciones','Nadie puede crear misiones ni aprobar. Las misiones que ya corren en el orquestador siguen su camino hasta la siguiente aprobación.'],
+    pg:['PostgreSQL','estado de negocio','No se puede guardar ni consultar el estado de negocio. Lo ya guardado queda en disco intacto y se vuelve a leer al volver.'],
+    tm:['Orquestador (Temporal)','estado de ejecución','Ninguna misión avanza. Cada ejecución conserva su historia de eventos en disco: al volver, retoma justo donde estaba, sin repetir lo hecho.'],
+    wk:['Worker','ejecuta tareas del orquestador','Las tareas esperan en la cola del orquestador. Al volver el worker, las toma y la misión continúa.'],
+    mg:['Puerta a los modelos','alias, presupuestos, costos','Los agentes no pueden razonar: las tareas se reintentan y esperan, y el presupuesto de cada misión sigue intacto. Ningún agente llama a un proveedor por su cuenta, así que tampoco hay atajo.'],
+    tg:['Puerta de herramientas','permisos y credenciales','Los agentes no pueden tocar Git ni correr comandos. Las tareas se reintentan; no hay un atajo que los salte.'],
+    sb:['Gestor de sandboxes','espacios aislados','No se crea ningún espacio de trabajo y, por tanto, ningún agente corre código. Es más seguro detenerse que ejecutar sin aislamiento.'],
+    git:['Git (Gitea)','código y pull requests','No se pueden crear ramas ni fusionar. El código ya escrito está a salvo en sus repositorios.'],
+    ent:['Motor de releases','publica y restaura','No se puede publicar ni restaurar. Lo ya publicado sigue sirviendo, porque no depende del motor.'],
+    web:['Servidor web','staging y producción','El sitio publicado deja de responder. El despliegue falla sin cambiar el puntero de versión.']
+  };
+  const V=[
+    ['Petición por la CLI',['api']],
+    ['El plano de control guarda misión y evento',['api','pg']],
+    ['Se despacha a la orquestación',['api','pg','tm']],
+    ['El analista de producto escribe la spec',['tm','wk','sb','mg','tg']],
+    ['Lucía aprueba el alcance',['api','pg','tm']],
+    ['Se diseña y se construye en una rama',['tm','wk','sb','mg','tg','git']],
+    ['Revisión independiente',['tm','wk','sb','mg','tg']],
+    ['Pull request, merge y construcción',['wk','git','ent']],
+    ['Staging y aprobación de producción',['ent','web','api','pg','tm']],
+    ['Producción y release r-0001',['ent','web','pg','tm']]];
+  $('#f3b-comp').innerHTML=Object.keys(C).map(k=>`<label><input type="checkbox" data-k="${k}"> <span>${C[k][0]}<small>${C[k][1]}</small></span></label>`).join('');
+  function pintar(){
+    const off=new Set([...document.querySelectorAll('#f3b-comp input:checked')].map(x=>x.dataset.k));
+    let corte=-1;
+    const li=V.map(([n,req],i)=>{
+      const falta=req.filter(r=>off.has(r));
+      if(corte<0&&falta.length)corte=i;
+      const cls=corte<0?'ok':(corte===i?'corta':'esp');
+      const et=corte<0?'avanza':(corte===i?'se detiene':'espera');
+      return `<li class="${cls}"><i>${i+1}</i><span>${n}</span><span class="e">${et}</span>${corte===i?`<span class="falta">Necesita: ${falta.map(f=>C[f][0]).join(', ')} (apagado)</span>`:''}</li>`;}).join('');
+    $('#f3b-viaje').innerHTML=li;
+    let h;
+    if(corte<0)h='<span class="ok">Los diez pasos avanzan: está todo encendido. Apaga algo para ver dónde se corta.</span>';
+    else{
+      const falt=V[corte][1].filter(r=>off.has(r));
+      h=`<span class="big">El viaje se detiene en el paso ${corte+1}: ${V[corte][0]}</span><span>Los pasos anteriores quedaron hechos y guardados; los siguientes esperan.</span><ul class="f3b-cons">${[...off].map(k=>`<li><b>${C[k][0]}.</b> ${C[k][2]}</li>`).join('')}</ul><span class="ok">Al volver a encender ${falt.map(f=>C[f][0]).join(' y ')}, la misión continúa desde el paso ${corte+1}, sin rehacer los anteriores ni duplicar nada.</span>`;
+    }
+    $('#f3b-out').innerHTML=h;
+  }
+  $('#f3b-comp').addEventListener('change',pintar);
+  $('#f3b-todo').addEventListener('click',()=>{document.querySelectorAll('#f3b-comp input').forEach(x=>x.checked=false);pintar();});
+  pintar();
+})();
+</script>
+</body>
+</html>

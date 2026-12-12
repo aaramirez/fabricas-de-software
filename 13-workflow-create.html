@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crear un sitio · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="workflow-create">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 13 DE 26</span><h1>El workflow Create: de la solicitud al sitio en staging</h1><p class="lede">Crear un producto no es una llamada a un modelo: es un recorrido de quince pasos con dos personas que aprueban, un revisor que puede devolver el trabajo y un artefacto que viaja intacto hasta producción. Este capítulo sigue ese recorrido con la misión M-0001.</p><p class="descargas"><a href="13-workflow-create.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Registrar el producto y escribir la especificación</h2><div class="prose"><p>El lunes 1 de febrero de 2027 a las 09:10, Joaquín Ferrer, administrador de Clínica Ejemplo, le pide a Código Ejemplo un sitio corporativo. Gaspar Rebolledo, ingeniero de plataforma, lo lanza desde la terminal de la fábrica:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">factory run static-web --request "Construye el sitio corporativo de la clínica"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El comando no ejecuta nada por sí mismo: llama al plano de control (capítulo 6) y recibe una respuesta de <b>aceptación</b> (<code>202 Accepted</code>) con el identificador <code>M-0001</code>. El recorrido termina en <b>staging</b> (<i>staging</i>, un entorno de ensayo igual al de producción donde las personas miran el sitio antes que el público). Detrás ocurre lo que los capítulos anteriores prepararon:</p><ol class="steps"><li><span>El plano de control <b>registra el producto</b> <code>sitio-clinica</code> en el registro de productos, en estado <code>draft</code> (borrador): existe en la fábrica, pero todavía no tiene repositorio ni sitio. Un producto es permanente; la misión que lo crea es temporal.</span></li><li><span>Crea la <b>misión</b> <code>M-0001</code> de tipo <code>create</code>, con presupuesto de 5 USD y la <b>clave de idempotencia</b> (<i>idempotency key</i>, un identificador que hace que repetir el pedido no cree otra misión) <code>sitio-clinica-create-001</code>. Si Gaspar repite el comando por un corte de red, la misma clave devuelve la misma misión en vez de crear otra.</span></li><li><span>Guarda la misión y el evento de inicio en una sola transacción (el patrón <b>outbox</b> del capítulo 6, en español «bandeja de salida»: el aviso queda guardado junto con los datos y un despachador lo entrega después), y ese despachador arranca el workflow en <b>Temporal</b> (<i>Temporal</i>, el motor de orquestación persistente del capítulo 11) con el identificador determinista <code>mission-M-0001</code>, en la cola <code>fabrica-misiones</code>. Una misión, un workflow (capítulo 11).</span></li></ol></div><div class="analogia"><b>Imagínalo así</b><p>Al abrir una cuenta en un banco, primero se llena un formulario de apertura: quién eres, qué producto quieres, con qué condiciones. Nadie empieza a mover dinero hasta que ese formulario existe y está firmado. La especificación es el formulario de apertura de un producto: antes de gastar un <b>token</b> (<i>token</i>, la unidad de texto que cobra un modelo) en construir, se escribe qué se va a construir.</p></div><div class="prose"><p>El primer agente en actuar es el analista de producto (capítulo 12). Lee el pedido y el contexto del producto, y entrega <code>spec.json</code>: cuatro páginas, dos servicios con su duración y precio, el horario, el contacto y cinco criterios de aceptación. Pide los datos que no tiene; en este caso, el horario y los servicios los toma de la ficha de la clínica y deja fuera de alcance las citas en línea, porque son otro producto. La misión pasa a <code>awaiting_approval</code>, y el analista termina con un costo simulado de 0,12 USD en unos 45 segundos.</p><p>Dos propiedades de este paso importan más que el contenido del archivo:</p><ul><li><b>La especificación se valida contra su esquema</b> antes de seguir. Un criterio sin comprobación asociada se devuelve al analista, sin molestar a una persona.</li><li><b>Queda con huella.</b> El plano de control calcula la huella (<i>digest</i>) del archivo con <b>SHA-256</b> (<i>Secure Hash Algorithm</i> de 256 bits: una función que convierte cualquier archivo en una cadena fija de caracteres que cambia por completo si el archivo cambia un solo carácter), abreviada aquí como <code>sha256:b81d4e07c9a2</code>. Esa huella viaja con la misión: es la identidad del contrato que se va a aprobar.</li></ul></div><figure class="fig fig-flujo" id="13-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:660px" role="img" aria-label="El workflow Create en quince pasos y tres filas: registrar producto, especificación, aprobación del alcance, diseño y generar repositorio; construir, QA, pull request, merge y build reproducible; staging, aprobación de producción, promoción, pruebas de humo y registro del release; humanos en rojo ladrillo, agentes en violeta, servicios de la plataforma en verde; QA puede devolver el trabajo al desarrollador">
+  <defs><marker id="d131-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d131-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d131-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d131-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d131-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d131-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <rect x="20" y="20" width="140" height="64" rx="10" class="c-enl" />
+  <text x="90.0" y="48" text-anchor="middle" class="t t-b k-enl">1 · Registrar</text>
+  <text x="90.0" y="64" text-anchor="middle" class="t t-s t-m">el producto</text>
+  <line x1="160" y1="52" x2="188" y2="52" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="190" y="20" width="140" height="64" rx="10" class="c-tra" />
+  <text x="260.0" y="48" text-anchor="middle" class="t t-b k-tra">2 · Especificación</text>
+  <text x="260.0" y="64" text-anchor="middle" class="t t-s t-m">analista</text>
+  <line x1="330" y1="52" x2="358" y2="52" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="360" y="20" width="140" height="64" rx="10" class="d-sis" />
+  <text x="430.0" y="48" text-anchor="middle" class="t t-b k-sis">3 · Aprobar alcance</text>
+  <text x="430.0" y="64" text-anchor="middle" class="t t-s t-m">Lucía</text>
+  <line x1="500" y1="52" x2="528" y2="52" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="530" y="20" width="140" height="64" rx="10" class="c-tra" />
+  <text x="600.0" y="48" text-anchor="middle" class="t t-b k-tra">4 · Diseño</text>
+  <text x="600.0" y="64" text-anchor="middle" class="t t-s t-m">diseñador</text>
+  <line x1="670" y1="52" x2="698" y2="52" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="700" y="20" width="140" height="64" rx="10" class="c-enl" />
+  <text x="770.0" y="48" text-anchor="middle" class="t t-b k-enl">5 · Generar</text>
+  <text x="770.0" y="64" text-anchor="middle" class="t t-s t-m">el repositorio</text>
+  <rect x="20" y="170" width="140" height="64" rx="10" class="c-tra" />
+  <text x="90.0" y="198" text-anchor="middle" class="t t-b k-tra">6 · Construir</text>
+  <text x="90.0" y="214" text-anchor="middle" class="t t-s t-m">desarrollador</text>
+  <line x1="160" y1="202" x2="188" y2="202" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="190" y="170" width="140" height="64" rx="10" class="c-tra" />
+  <text x="260.0" y="198" text-anchor="middle" class="t t-b k-tra">7 · QA</text>
+  <text x="260.0" y="214" text-anchor="middle" class="t t-s t-m">revisor</text>
+  <line x1="330" y1="202" x2="358" y2="202" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="360" y="170" width="140" height="64" rx="10" class="c-enl" />
+  <text x="430.0" y="198" text-anchor="middle" class="t t-b k-enl">8 · Pull request</text>
+  <text x="430.0" y="214" text-anchor="middle" class="t t-s t-m">con evidencia</text>
+  <line x1="500" y1="202" x2="528" y2="202" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="530" y="170" width="140" height="64" rx="10" class="c-enl" />
+  <text x="600.0" y="198" text-anchor="middle" class="t t-b k-enl">9 · Merge</text>
+  <text x="600.0" y="214" text-anchor="middle" class="t t-s t-m">autorizado</text>
+  <line x1="670" y1="202" x2="698" y2="202" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="700" y="170" width="140" height="64" rx="10" class="c-enl" />
+  <text x="770.0" y="198" text-anchor="middle" class="t t-b k-enl">10 · Build</text>
+  <text x="770.0" y="214" text-anchor="middle" class="t t-s t-m">reproducible</text>
+  <rect x="20" y="330" width="140" height="64" rx="10" class="c-enl" />
+  <text x="90.0" y="358" text-anchor="middle" class="t t-b k-enl">11 · Staging</text>
+  <text x="90.0" y="374" text-anchor="middle" class="t t-s t-m">puntero staging</text>
+  <line x1="160" y1="362" x2="188" y2="362" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="190" y="330" width="140" height="64" rx="10" class="d-sis" />
+  <text x="260.0" y="358" text-anchor="middle" class="t t-b k-sis">12 · Producción</text>
+  <text x="260.0" y="374" text-anchor="middle" class="t t-s t-m">aprueba Lucía</text>
+  <line x1="330" y1="362" x2="358" y2="362" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="360" y="330" width="140" height="64" rx="10" class="c-enl" />
+  <text x="430.0" y="358" text-anchor="middle" class="t t-b k-enl">13 · Promoción</text>
+  <text x="430.0" y="374" text-anchor="middle" class="t t-s t-m">mismo artefacto</text>
+  <line x1="500" y1="362" x2="528" y2="362" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="530" y="330" width="140" height="64" rx="10" class="c-enl" />
+  <text x="600.0" y="358" text-anchor="middle" class="t t-b k-enl">14 · Pruebas</text>
+  <text x="600.0" y="374" text-anchor="middle" class="t t-s t-m">de humo</text>
+  <line x1="670" y1="362" x2="698" y2="362" class="ln" style="stroke-width:1.8" marker-end="url(#d131-m)"/>
+  <rect x="700" y="330" width="140" height="64" rx="10" class="c-enl" />
+  <text x="770.0" y="358" text-anchor="middle" class="t t-b k-enl">15 · Registrar</text>
+  <text x="770.0" y="374" text-anchor="middle" class="t t-s t-m">el release</text>
+  <path d="M 790 84 V 127.0 H 90 V 168" class="ln" style="stroke-width:1.6;stroke:var(--muted)" marker-end="url(#d131-m)"/>
+  <path d="M 790 234 V 282.0 H 90 V 328" class="ln" style="stroke-width:1.6;stroke:var(--muted)" marker-end="url(#d131-m)"/>
+  <path d="M 260 236 V 256 H 90 V 238" class="ln" style="stroke-width:1.8;stroke:var(--d-sis)" marker-end="url(#d131-s)"/>
+  <text x="175" y="272" text-anchor="middle" class="t t-s k-sis" >QA rechaza: vuelve al desarrollador (máx. 3)</text>
+  <text x="430" y="410" text-anchor="middle" class="t t-s t-m" >Verde: servicios de la plataforma · violeta: agentes · rojo ladrillo: personas que aprueban</text>
+</svg></div><figcaption><b>El workflow Create de punta a punta.</b> Tres filas que se leen de izquierda a derecha y de arriba abajo. Cada fila tiene cinco pasos, los quince de la misión. Primera fila: registrar el producto, especificación, aprobación del alcance, diseño y generar el repositorio. Segunda: construcción, QA, pull request, merge y build reproducible. Tercera: staging, aprobación de producción, promoción del mismo artefacto, pruebas de humo y registro del release. Los pasos en rojo ladrillo son puertas humanas (Lucía), en violeta los agentes, en verde los servicios deterministas de la plataforma. La flecha de QA al desarrollador es la vuelta cuando QA rechaza.</figcaption></figure></section>
+<section><h2>Aprobar el alcance antes de construir</h2><div class="prose"><p>La razón de pedir una aprobación aquí y no al final es económica. Si el analista entendió mal el pedido, corregirlo cuesta un par de líneas de JSON y unos minutos de Lucía. Si se descubre después de construir, cuesta el diseño, el código, la revisión y el rehacer. <b>Las aprobaciones valen más cuando se piden cuanto antes se puede equivocar uno.</b></p><p>Lucía Paredes, dueña de producto de la clínica, recibe la especificación y la lee. Su aprobación no es un clic genérico, es un registro (entidad <code>Approval</code> del capítulo 2) con cuatro datos:</p><div class="tbl"><table><thead><tr><th>Campo</th><th>Valor en M-0001</th></tr></thead><tbody><tr><td>Actor</td><td>Lucía Paredes, con su identidad de persona</td></tr><tr><td>Alcance</td><td><code>scope</code>: el contenido del <code>spec.json</code></td></tr><tr><td>Huella aprobada</td><td><code>sha256:b81d4e07c9a2</code></td></tr><tr><td>Fecha</td><td>1-2-2027, 09:25</td></tr></tbody></table></div><p>La huella es lo que hace seria la aprobación. Si después alguien cambia el archivo, aunque sea una coma, su huella ya no coincide y la aprobación deja de valer: el workflow no avanza hasta que Lucía vuelva a aprobar <i>ese</i> contenido. También quien aprueba es una persona identificada por el sistema, no un nombre que escribe un agente en un campo. La identidad la saca la plataforma de la credencial verificada (capítulo 19); el analista no puede «firmar» por Lucía.</p><p>Lucía puede hacer tres cosas: aprobar, devolver con comentarios o rechazar. Devolver lleva el flujo de regreso al analista, que corrige y produce una especificación nueva con otra huella y otra aprobación pendiente. Si rechaza, la misión se cancela (<code>cancelled</code>) y nada más se gasta. Mientras espera, la misión no consume nada: el workflow está dormido en Temporal esperando una señal, como viste en el capítulo 11. Puede esperar un día o una semana.</p></div><figure class="fig fig-esquema" id="13-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 300" style="min-width:660px" role="img" aria-label="Tres carriles de estado durante M-0001 el 1-2-2027: la misión pasa por queued, running, awaiting_approval, running, awaiting_approval, running y succeeded; el producto sitio-clinica es draft hasta las 15:44 y luego active; el despliegue de staging queda healthy a las 10:02 y el de producción pasa por deploying a las 15:43 y healthy a las 15:44">
+  <defs><marker id="d132-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d132-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d132-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d132-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d132-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d132-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <text x="20" y="78" text-anchor="start" class="t t-xs t-b t-m" >MISIÓN</text>
+  <text x="20" y="158" text-anchor="start" class="t t-xs t-b t-m" >PRODUCTO</text>
+  <text x="20" y="238" text-anchor="start" class="t t-xs t-b t-m" >DESPLIEGUE</text>
+  <text x="144" y="44" text-anchor="start" class="t t-s t-mono t-m" >09:10</text>
+  <rect x="140" y="52" width="96" height="54" rx="10" class="caja" />
+  <text x="188.0" y="83" text-anchor="middle" class="t t-s t-mono t-b">queued</text>
+  <text x="244" y="44" text-anchor="start" class="t t-s t-mono t-m" >09:10</text>
+  <rect x="240" y="52" width="96" height="54" rx="10" class="c-enl" />
+  <text x="288.0" y="83" text-anchor="middle" class="t t-s t-mono t-b">running</text>
+  <text x="344" y="44" text-anchor="start" class="t t-s t-mono t-m" >09:12</text>
+  <rect x="340" y="52" width="96" height="54" rx="10" class="d-sis" />
+  <text x="388.0" y="66" text-anchor="middle" class="t t-s t-mono t-b">awaiting_</text>
+  <text x="388.0" y="83" text-anchor="middle" class="t t-s t-mono t-b">approval</text>
+  <text x="388.0" y="100" text-anchor="middle" class="t t-s t-m">alcance</text>
+  <text x="444" y="44" text-anchor="start" class="t t-s t-mono t-m" >09:25</text>
+  <rect x="440" y="52" width="96" height="54" rx="10" class="c-enl" />
+  <text x="488.0" y="83" text-anchor="middle" class="t t-s t-mono t-b">running</text>
+  <text x="544" y="44" text-anchor="start" class="t t-s t-mono t-m" >10:02</text>
+  <rect x="540" y="52" width="96" height="54" rx="10" class="d-sis" />
+  <text x="588.0" y="66" text-anchor="middle" class="t t-s t-mono t-b">awaiting_</text>
+  <text x="588.0" y="83" text-anchor="middle" class="t t-s t-mono t-b">approval</text>
+  <text x="588.0" y="100" text-anchor="middle" class="t t-s t-m">producción</text>
+  <text x="644" y="44" text-anchor="start" class="t t-s t-mono t-m" >15:40</text>
+  <rect x="640" y="52" width="96" height="54" rx="10" class="c-enl" />
+  <text x="688.0" y="83" text-anchor="middle" class="t t-s t-mono t-b">running</text>
+  <text x="744" y="44" text-anchor="start" class="t t-s t-mono t-m" >15:44</text>
+  <rect x="740" y="52" width="96" height="54" rx="10" class="c-enl" />
+  <text x="788.0" y="83" text-anchor="middle" class="t t-s t-mono t-b">succeeded</text>
+  <rect x="140" y="132" width="596" height="46" rx="10" class="c-fis" />
+  <text x="438.0" y="150" text-anchor="middle" class="t t-s t-mono t-b">draft</text>
+  <text x="438.0" y="168" text-anchor="middle" class="t t-s t-m">sin release saludable</text>
+  <rect x="740" y="132" width="96" height="46" rx="10" class="c-enl" />
+  <text x="788.0" y="159" text-anchor="middle" class="t t-s t-mono t-b">active</text>
+  <rect x="440" y="212" width="96" height="46" rx="10" class="c-enl" />
+  <text x="488.0" y="230" text-anchor="middle" class="t t-s t-mono t-b">staging</text>
+  <text x="488.0" y="248" text-anchor="middle" class="t t-s t-mono">healthy</text>
+  <rect x="640" y="212" width="96" height="46" rx="10" class="c-fis" />
+  <text x="688.0" y="230" text-anchor="middle" class="t t-s t-mono t-b">producción</text>
+  <text x="688.0" y="248" text-anchor="middle" class="t t-s t-mono">deploying</text>
+  <rect x="740" y="212" width="96" height="46" rx="10" class="c-enl" />
+  <text x="788.0" y="230" text-anchor="middle" class="t t-s t-mono t-b">producción</text>
+  <text x="788.0" y="248" text-anchor="middle" class="t t-s t-mono">healthy</text>
+  <line x1="788" y1="106" x2="788" y2="130" class="ln" style="stroke-width:1.8"/>
+  <text x="430" y="288" text-anchor="middle" class="t t-s t-m" >Hora de Quito, 1-2-2027. La misión no es succeeded hasta que el despliegue es healthy.</text>
+</svg></div><figcaption><b>Los tres estados que cambian durante M-0001.</b> Una línea de tiempo con tres carriles. Arriba, el estado de la misión: <code>queued</code>, <code>running</code>, <code>awaiting_approval</code> (esperando el alcance), <code>running</code>, <code>awaiting_approval</code> (esperando producción), <code>running</code> y <code>succeeded</code>. En medio, el estado del producto: <code>draft</code> hasta el primer release saludable, y <code>active</code> desde entonces. Abajo, el estado del despliegue de staging y de producción: <code>pending</code>, <code>deploying</code> y <code>healthy</code>. Las horas son las del 1-2-2027, hora de Quito. Mira que la misión no se declara exitosa hasta que el despliegue está sano.</figcaption></figure></section>
+<section><h2>Diseño y estructura del sitio</h2><div class="prose"><p>Con el alcance aprobado, el trabajo pasa al <b>diseñador</b> (<i>designer</i>), que lee <code>spec.json</code> y la plantilla <code>astro-corporativo</code>, y entrega un documento de diseño: el mapa del sitio, qué componentes de la plantilla usa cada página, qué tokens de marca se cambian y el texto de los títulos y descripciones de cada página. No escribe código del sitio: escribe un plan que el desarrollador seguirá.</p><p>¿Por qué separar diseño y construcción en dos agentes? Por dos razones prácticas.</p><ul><li><b>Las decisiones de estructura se pueden revisar.</b> Un diseño es un archivo corto; si el diseñador pone «Horarios» dentro de «Contacto» cuando el contrato pide páginas separadas, el error se ve aquí y no en doscientas líneas de código.</li><li><b>Cada agente carga menos contexto.</b> El desarrollador no necesita las ideas descartadas del diseño; recibe el resultado. Menos contexto es menos costo y menos distracciones.</li></ul><p>El diseño de M-0001 cuesta en la simulación 0,30 USD y unos 70 segundos. En él, <code>Servicios</code> usa el componente <code>Tarjeta</code> una vez por servicio, <code>Horarios</code> usa una tabla con encabezados y <code>Contacto</code> usa el correo <code>contacto@clinica.ejemplo.com</code> como enlace. Todos los colores son tokens de la plantilla: el diseñador no inventa colores, y por eso la accesibilidad de fábrica sobrevive.</p></div></section>
+<section><h2>Construir en una rama aislada dentro del sandbox</h2><div class="prose"><p>Ahora entra el <b>desarrollador</b> (<code>static-web-developer</code>). Lo que hace distinto a una fábrica de un asistente de código es <i>dónde</i> trabaja y <i>qué puede tocar</i>.</p><ol class="steps"><li><span>La fábrica crea un <b>repositorio</b> en el Git de la fábrica, <code>git.codigo.ejemplo.com/fabrica/sitio-clinica</code>, a partir de la plantilla. El primer <b>commit</b> (<i>commit</i>, una foto guardada de los cambios en Git) de <code>main</code> es la plantilla sin cambios.</span></li><li><span>El plano de control pide un <b>sandbox</b> (<i>sandbox</i>, un espacio de trabajo aislado y desechable; capítulo 10) con la huella de la imagen de trabajo y el commit base. El sandbox clona el repositorio, sin acceso a la red salvo lo autorizado y sin ningún secreto.</span></li><li><span>El agente trabaja en una <b>rama exclusiva</b> de la misión, <code>mission/M-0001</code>. Una rama es una línea de historia separada de <code>main</code>; lo que ocurre en ella no afecta a nadie más hasta que se une con un <i>merge</i>. Las credenciales de Git del desarrollador solo permiten empujar a ramas <code>mission/*</code>: aunque quisiera, no podría escribir en <code>main</code>.</span></li><li><span>Lee el diseño, edita páginas, contenido y tokens, corre el build y las pruebas de la plantilla dentro del sandbox, y hace uno o varios commits con el formato de <code>git-workflow</code>. Lo que cambió entre dos puntos de la historia es el <b>diff</b> (<i>diff</i>, la comparación línea a línea): es lo que leerá QA.</span></li></ol></div><figure class="fig fig-arquitectura" id="13-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 390" style="min-width:660px" role="img" aria-label="Dónde se construye: a la izquierda el repositorio de la fábrica con la rama main protegida y la rama mission/M-0001; a la derecha el sandbox de M-0001 con el clon, el agente y el build; del repositorio al sandbox va un git clone y del sandbox a la rama de la misión un git push; el sandbox no puede escribir en main, ni leer secretos ni salir a internet">
+  <defs><marker id="d133-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d133-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d133-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d133-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d133-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d133-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <rect x="14" y="30" width="270" height="250" rx="14" class="c-red" style="fill-opacity:.35"/>
+  <text x="28" y="52" text-anchor="start" class="t t-xs t-b k-red" >REPOSITORIO DE LA FÁBRICA</text>
+  <text x="28" y="266" text-anchor="start" class="t t-s t-mono t-m" >fabrica/sitio-clinica</text>
+  <rect x="34" y="72" width="230" height="62" rx="10" class="d-sis" />
+  <text x="149.0" y="90" text-anchor="middle" class="t t-s t-mono t-b">main</text>
+  <text x="149.0" y="107" text-anchor="middle" class="t t-s t-m">protegida: solo el</text>
+  <text x="149.0" y="124" text-anchor="middle" class="t t-s t-m">motor de releases escribe</text>
+  <rect x="34" y="172" width="230" height="62" rx="10" class="c-tra" />
+  <text x="149.0" y="198" text-anchor="middle" class="t t-s t-mono t-b">mission/M-0001</text>
+  <text x="149.0" y="216" text-anchor="middle" class="t t-s t-m">rama exclusiva de la misión</text>
+  <rect x="440" y="30" width="406" height="250" rx="14" class="c-enl" style="fill-opacity:.35"/>
+  <text x="454" y="52" text-anchor="start" class="t t-xs t-b k-enl" >SANDBOX DE M-0001  ·  desechable, sin secretos</text>
+  <rect x="456" y="70" width="176" height="56" rx="10" class="c-tra" />
+  <text x="544.0" y="94" text-anchor="middle" class="t t-b k-tra">Agente</text>
+  <text x="544.0" y="110" text-anchor="middle" class="t t-s t-mono">static-web-developer</text>
+  <rect x="652" y="70" width="176" height="56" rx="10" class="caja" />
+  <text x="740.0" y="94" text-anchor="middle" class="t t-b">Build y pruebas</text>
+  <text x="740.0" y="110" text-anchor="middle" class="t t-s t-mono">npm ci · astro build</text>
+  <rect x="456" y="160" width="372" height="56" rx="10" class="caja" />
+  <text x="642.0" y="184" text-anchor="middle" class="t t-b">Espacio de trabajo</text>
+  <text x="642.0" y="200" text-anchor="middle" class="t t-s t-mono">clon de main + rama mission/M-0001</text>
+  <line x1="544" y1="126" x2="544" y2="158" class="ln" style="stroke-width:1.8" marker-end="url(#d133-m)"/>
+  <line x1="740" y1="126" x2="740" y2="158" class="ln" style="stroke-width:1.8" marker-end="url(#d133-m)"/>
+  <path d="M 264 122 H 380 V 180 H 454" class="ln" style="stroke-width:1.8;stroke:var(--muted)" marker-end="url(#d133-m)"/>
+  <text x="322" y="114" text-anchor="middle" class="t t-s t-mono" >git clone</text>
+  <line x1="454" y1="205" x2="266" y2="205" class="ln" style="stroke-width:2.4;stroke:var(--c-enl)" marker-end="url(#d133-e)"/>
+  <text x="360" y="224" text-anchor="middle" class="t t-s t-mono k-enl" >git push (única salida)</text>
+  <line x1="440" y1="84" x2="266" y2="84" class="ln ln-d" style="stroke-width:1.6;stroke:var(--d-sis)"/>
+  <text x="353" y="76" text-anchor="middle" class="t t-s t-b k-sis" >✖ escribir en main</text>
+  <rect x="456" y="318" width="176" height="46" rx="10" class="caja" style="stroke-dasharray:4 3"/>
+  <text x="544.0" y="345" text-anchor="middle" class="t t-b">Secretos del host</text>
+  <rect x="652" y="318" width="176" height="46" rx="10" class="caja" style="stroke-dasharray:4 3"/>
+  <text x="740.0" y="345" text-anchor="middle" class="t t-b">Internet abierto</text>
+  <line x1="544" y1="280" x2="544" y2="316" class="ln ln-d" style="stroke-width:1.6;stroke:var(--d-sis)" marker-end="url(#d133-s)"/>
+  <line x1="740" y1="280" x2="740" y2="316" class="ln ln-d" style="stroke-width:1.6;stroke:var(--d-sis)" marker-end="url(#d133-s)"/>
+  <text x="552" y="300" text-anchor="start" class="t t-s t-b k-sis" >✖ no</text>
+  <text x="748" y="300" text-anchor="start" class="t t-s t-b k-sis" >✖ red cerrada</text>
+</svg></div><figcaption><b>Dónde ocurre la construcción.</b> A la izquierda, <code>main</code> en el repositorio de la fábrica, que nadie del flujo de desarrollo puede escribir. A la derecha, el sandbox de M-0001: un espacio de trabajo desechable con el clon, la rama <code>mission/M-0001</code>, el build y las pruebas. El agente entra al sandbox solo por la puerta de herramientas, y la única cosa que sale es un <code>git push</code> a la rama de la misión (flecha verde). Las flechas rojas cruzadas son lo que el sandbox no permite: leer secretos, salir a internet y escribir en <code>main</code>.</figcaption></figure><div class="prose"><p>El tiempo y el dinero de esta tarea están acotados por los límites del agente: 3 intentos, 900 segundos y 5 USD por tarea, dentro de los 5 USD de la misión. En la simulación del curso, el primer intento del desarrollador cuesta 1,10 USD y tarda unos 310 segundos; los reintentos son más baratos porque solo corrigen lo que el revisor señaló, y cuestan 0,70 USD cada uno. Esas cifras son <b>simuladas</b>: dependen del modelo, del tamaño del sitio y de los precios del momento.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Genera una página en una rama nueva, revisa el diff con Git y ábrela localmente</h3></div><p>Vas a hacer, a mano, lo que hace el desarrollador en su sandbox: trabajar en una rama de misión sin tocar <code>main</code>. Parte del sitio que creaste en el capítulo 12 (<code>fabrica-practicas/cap12/sitio-clinica</code>). La variante «con un agente» necesita una clave de un proveedor de modelos y un agente de código en la terminal; aquí no hace falta nada de eso: el agente eres tú, y el procedimiento de Git es idéntico.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>cd fabrica-practicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd cap12</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd sitio-clinica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git init -b main</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git config user.name "Practica"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git config user.email "practica@ejemplo.com"</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea un archivo <code>.gitignore</code> con dos líneas (<code>node_modules/</code> y <code>dist/</code>), y haz el commit inicial y la rama de la misión:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git add -A</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git commit -m "chore: sitio base"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git switch -c mission/M-0001</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea <code>src/pages/horarios.astro</code> con este contenido:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">---</span>
+<span class="ln">&lt;html lang="es"&gt;</span>
+<span class="ln">  &lt;head&gt;&lt;meta charset="utf-8" /&gt;&lt;title&gt;Horarios · Clínica Ejemplo&lt;/title&gt;&lt;/head&gt;</span>
+<span class="ln">  &lt;body&gt;</span>
+<span class="ln">    &lt;h1&gt;Horarios&lt;/h1&gt;</span>
+<span class="ln">    &lt;p&gt;Lunes a viernes de 08:00 a 17:00, con almuerzo de 12:00 a 13:00.&lt;/p&gt;</span>
+<span class="ln">  &lt;/body&gt;</span>
+<span class="ln">&lt;/html&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ahora mira qué cambió antes de guardarlo, guárdalo y compara contra <code>main</code>:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git status --short</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git add src/pages/horarios.astro</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git commit -m "feat(sitio): página de horarios"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git diff main --stat</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git log --oneline --graph --decorate --all</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Por último, comprueba que <code>main</code> no se enteró de nada:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git switch main</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Lista <code>src/pages</code> (<code>dir src\pages</code> en Windows, <code>ls src/pages</code> en macOS y Linux): <code>horarios.astro</code> no está. Vuelve a la rama de la misión y mira la página en el navegador:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git switch mission/M-0001</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npm run build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npm run preview -- --host 127.0.0.1 --port 8081</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Compara las dos listas de <code>src/pages</code>: en <code>main</code>, <code>horarios.astro</code> desapareció; al volver a la rama, regresó.</span></li><li><span>Abre <code>http://127.0.0.1:8081/horarios/</code>. Detén el servidor con Ctrl+C.</span></li><li><span>Lee la salida de <code>git diff main --stat</code>: es lo que recibiría el revisor de QA y lo que verá Lucía en el pull request.</span></li><li><span>Cambia una palabra de la página, sin hacer commit, y corre <code>git diff</code>: ese es el cambio sin guardar.</span></li></ol><p><b>Qué observar:</b> una rama separa el trabajo de la misión de la historia que ya está aceptada. El diff es la evidencia de lo que cambió y la única cosa que el revisor tiene que leer. Si algo sale mal, se descarta la rama sin haber tocado <code>main</code>. Si ya tienes un agente de código, puedes pedirle que haga el mismo cambio en una rama y comparar su diff con el tuyo.</p></div></section>
+<section><h2>QA independiente y vuelta al desarrollador cuando falla</h2><div class="prose"><p>Cuando el desarrollador termina, <b>no se aprueba a sí mismo</b>: el workflow pasa al <b>revisor de QA</b> (<code>qa-reviewer</code>). Es otro agente, con otro alias de modelo, otros skills y permisos de solo lectura más ejecución de pruebas. Recibe tres cosas: el diff de la rama contra <code>main</code>, la especificación aprobada y el resultado del build. No recibe el relato del desarrollador sobre lo que cree haber hecho. Lee el contrato y lee el diff, y compara.</p><p>El revisor corre las puertas del capítulo 14 y lee lo que ninguna herramienta lee: si el precio de «Control» en la página es el del contrato, si una página nueva quedó sin enlace en el menú, si el agente tocó archivos que no debía. Entrega <code>qa-report.json</code>: una lista de hallazgos, cada uno con el criterio de aceptación que viola, su evidencia y una decisión final: <code>pass</code> o <code>fail</code>.</p><p>En M-0001, el primer informe es <code>fail</code>: el menú del encabezado apunta a <code>/horario</code> y la página se llama <code>/horarios</code>, lo que viola AC-3 (sin enlaces internos rotos). Esa evidencia vuelve al desarrollador como entrada. Se ejecuta un <b>segundo intento</b>, que cambia una línea; el segundo informe es <code>pass</code>.</p></div><div class="analogia"><b>Imagínalo así</b><p>En una imprenta, la persona que compone el texto no es la que corrige las pruebas. Una prueba de imprenta que vuelve marcada con una corrección es normal y barata. Lo caro es el libro ya impreso con la errata en la portada. La vuelta de QA al desarrollador es la corrección de pruebas, no un fracaso.</p></div><div class="prose"><p>La vuelta tiene reglas, porque un bucle sin salida es un incendio de dinero:</p><ul><li><b>Máximo de intentos.</b> El desarrollador tiene 3. Al tercer rechazo la tarea falla y la misión pasa a <code>failed</code> sin publicar nada.</li><li><b>Presupuesto.</b> Cada intento y cada revisión suman al costo de la misión. Si el siguiente paso no cabe en lo que queda de los 5 USD, la misión se cancela: no se empieza un trabajo que no se puede terminar.</li><li><b>El informe lleva evidencia</b>, no opiniones: una ruta, un criterio, una salida de prueba. El desarrollador corrige hallazgos, no adivina.</li><li><b>Los hallazgos repetidos escalan.</b> Si el mismo criterio falla dos veces seguidas, es probable que el desarrollador no lo entienda o que la especificación esté mal, y el siguiente reintento lo ve el analista antes que el desarrollador.</li></ul></div><figure class="fig fig-flujo" id="13-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:660px" role="img" aria-label="El bucle entre desarrollador y QA en M-0001: el intento 1 del desarrollador cuesta 1,10 USD y QA emite fail por el enlace roto a /horario (acumulado 1,77 USD); el intento 2 cuesta 0,70 USD y QA emite pass (acumulado 2,72 USD); un tercer intento sería el último y, si fallara, la misión pasaría a failed; la barra inferior compara el gasto con el presupuesto de 5 USD">
+  <defs><marker id="d134-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d134-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d134-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d134-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d134-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d134-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <text x="150" y="28" text-anchor="middle" class="t t-b" >Intento 1</text>
+  <rect x="30" y="40" width="240" height="56" rx="10" class="c-tra" />
+  <text x="150.0" y="64" text-anchor="middle" class="t t-b k-tra">Desarrollador</text>
+  <text x="150.0" y="80" text-anchor="middle" class="t t-s t-m">1,10 USD · commit inicial</text>
+  <rect x="30" y="150" width="240" height="56" rx="10" class="d-sis" />
+  <text x="150.0" y="174" text-anchor="middle" class="t t-b k-sis">QA: fail</text>
+  <text x="150.0" y="190" text-anchor="middle" class="t t-s t-m">AC-3: menú apunta a /horario</text>
+  <line x1="150" y1="96" x2="150" y2="148" class="ln" style="stroke-width:1.8" marker-end="url(#d134-m)"/>
+  <text x="150" y="232" text-anchor="middle" class="t t-s t-mono t-b" >acumulado 1,77 USD</text>
+  <text x="420" y="28" text-anchor="middle" class="t t-b" >Intento 2</text>
+  <rect x="300" y="40" width="240" height="56" rx="10" class="c-tra" />
+  <text x="420.0" y="64" text-anchor="middle" class="t t-b k-tra">Desarrollador</text>
+  <text x="420.0" y="80" text-anchor="middle" class="t t-s t-m">0,70 USD · corrige una línea</text>
+  <rect x="300" y="150" width="240" height="56" rx="10" class="c-enl" />
+  <text x="420.0" y="174" text-anchor="middle" class="t t-b k-enl">QA: pass</text>
+  <text x="420.0" y="190" text-anchor="middle" class="t t-s t-m">cinco criterios cumplidos</text>
+  <line x1="420" y1="96" x2="420" y2="148" class="ln" style="stroke-width:1.8" marker-end="url(#d134-m)"/>
+  <text x="420" y="232" text-anchor="middle" class="t t-s t-mono t-b" >acumulado 2,72 USD</text>
+  <text x="690" y="28" text-anchor="middle" class="t t-b" >Intento 3 (el último)</text>
+  <rect x="570" y="40" width="240" height="56" rx="10" class="caja" style="stroke-dasharray:4 3"/>
+  <text x="690.0" y="64" text-anchor="middle" class="t t-b">Desarrollador</text>
+  <text x="690.0" y="80" text-anchor="middle" class="t t-s t-m">si hiciera falta</text>
+  <rect x="570" y="150" width="240" height="56" rx="10" class="caja" style="stroke-dasharray:4 3"/>
+  <text x="690.0" y="174" text-anchor="middle" class="t t-b">QA</text>
+  <text x="690.0" y="190" text-anchor="middle" class="t t-s t-m">si falla: misión failed</text>
+  <line x1="690" y1="96" x2="690" y2="148" class="ln" style="stroke-width:1.8" marker-end="url(#d134-m)"/>
+  <text x="690" y="232" text-anchor="middle" class="t t-s t-mono t-b" >hasta 3,67 USD</text>
+  <path d="M 270 178 H 285 V 68 H 298" class="ln" style="stroke-width:1.8;stroke:var(--d-sis)" marker-end="url(#d134-s)"/>
+  <path d="M 540 178 H 555 V 68 H 568" class="ln ln-d" style="stroke-width:1.4;stroke:var(--muted)" marker-end="url(#d134-m)"/>
+  <text x="30" y="280" text-anchor="start" class="t t-xs t-b t-m" >PRESUPUESTO DE LA MISIÓN: 5 USD</text>
+  <rect x="30" y="292" width="67" height="30" class="c-fis"/>
+  <rect x="97" y="292" width="176" height="30" class="c-tra"/>
+  <rect x="273" y="292" width="40" height="30" class="c-enl"/>
+  <rect x="313" y="292" width="112" height="30" class="c-tra"/>
+  <rect x="425" y="292" width="40" height="30" class="c-enl"/>
+  <rect x="30" y="292" width="800" height="30" rx="4" class="caja" style="fill:none;stroke-width:1.6"/>
+  <line x1="830" y1="284" x2="830" y2="332" class="ln" style="stroke-width:2;stroke:var(--d-sis)"/>
+  <text x="830" y="348" text-anchor="end" class="t t-s t-b k-sis" >tope 5,00</text>
+  <text x="97.2" y="342" text-anchor="start" class="t t-s" ></text>
+  <text x="30" y="372" text-anchor="start" class="t t-s t-m" >Gastado: 2,72 USD (54 %). Colores: ámbar analista y diseñador, violeta desarrollador, verde QA.</text>
+</svg></div><figcaption><b>El bucle del desarrollador y QA.</b> A la izquierda, el desarrollador produce un commit; a la derecha, QA emite su informe. Una columna por intento. El intento 1 termina en <code>fail</code> por el enlace roto; el intento 2 en <code>pass</code>. Debajo de cada intento, el costo acumulado en dólares simulados contra la línea del presupuesto de 5 USD: 1,77, 2,72. Una flecha punteada indica el límite de tres intentos: pasar de ahí es una falla y no una publicación.</figcaption></figure><div class="prose"><p>Los números de M-0001 son: analista 0,12 USD, diseñador 0,30, primer intento del desarrollador 1,10, primera revisión 0,25, reintento 0,70 y segunda revisión 0,25. Total simulado: <b>2,72 USD</b>, el 54 % del presupuesto. Prueba qué pasa cuando QA es más exigente o el presupuesto es más corto.</p></div><div class="lab" id="13-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>QA rechaza una vez, o varias: mira los intentos, el costo acumulado y el límite</h3></div><p class="hint">Empieza con un rechazo, como en M-0001 (2,72 USD). Elige cuántas veces rechaza QA, cuántos intentos permite el desarrollador y cuánto presupuesto tiene la misión. Mira cada intento, el costo acumulado frente al presupuesto y qué resultado final tiene la misión. Busca la combinación en que se acaba el presupuesto antes que los intentos, y la que termina en <code>failed</code>.</p><style>
+[id="13-lab-1"] .c13b-intentos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+[id="13-lab-1"] .c13b-int{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);display:grid;gap:4px;font:600 .8rem/1.3 var(--f-display)}
+[id="13-lab-1"] .c13b-int small{font:400 .76rem/1.3 var(--f-display);color:var(--muted)}
+[id="13-lab-1"] .c13b-int .qa{padding:4px 6px;border-radius:6px}
+[id="13-lab-1"] .c13b-int .qa.f{background:var(--warm-soft);color:var(--warm)}
+[id="13-lab-1"] .c13b-int .qa.p{background:var(--good-soft);color:var(--good)}
+[id="13-lab-1"] .c13b-int .qa.c{background:var(--paper);color:var(--muted)}
+[id="13-lab-1"] .c13b-int.no{border-style:dashed;opacity:.55}
+[id="13-lab-1"] .c13b-barra{position:relative;display:flex;height:30px;border:1px solid var(--line);border-radius:6px;background:var(--paper);overflow:visible}
+[id="13-lab-1"] .c13b-barra i{display:block;height:100%;border-right:1px solid var(--card)}
+[id="13-lab-1"] .c13b-tope{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--warm)}
+[id="13-lab-1"] .c13b-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 .78rem var(--f-display);color:var(--muted)}
+[id="13-lab-1"] .c13b-ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+</style>
+<div class="ctls">
+  <label class="ctl">Veces que QA rechaza antes de aprobar <output id="c13b-vr"></output><input type="range" id="c13b-r" min="0" max="6" step="1" value="1"></label>
+  <label class="ctl">Intentos permitidos al desarrollador <output id="c13b-va"></output><input type="range" id="c13b-a" min="1" max="6" step="1" value="3"></label>
+  <label class="ctl">Presupuesto de la misión <output id="c13b-vb"></output><input type="range" id="c13b-b" min="2" max="8" step="0.5" value="5"></label>
+</div>
+<div class="c13b-intentos" id="c13b-int"></div>
+<div class="c13b-barra" id="c13b-bar" role="img" aria-label="Gasto acumulado contra el presupuesto"></div>
+<div class="c13b-ley"><span><i style="background:var(--c-fis)"></i>analista y diseñador</span><span><i style="background:var(--c-tra)"></i>desarrollador</span><span><i style="background:var(--warm)"></i>QA rechaza</span><span><i style="background:var(--good)"></i>QA aprueba</span></div>
+<div class="readout texto" id="c13b-out" aria-live="polite"></div></div></section>
+<section><h2>Pull request, merge autorizado y build reproducible</h2><div class="prose"><p>Con el informe en <code>pass</code>, el desarrollador <b>no hace el merge</b>. La fábrica abre un <b>pull request</b> (PR, solicitud de integración): una propuesta formal de unir <code>mission/M-0001</code> a <code>main</code>, con el diff, la especificación, el informe de QA y los resultados de las puertas adjuntos. Es el registro permanente de por qué el cambio entró. El de M-0001 es el PR #1.</p><p>El <b>merge autorizado</b> lo ejecuta un servicio de la plataforma, el motor de releases, con su propia identidad de servicio (capítulo 19), y solo si se cumplen todas estas condiciones a la vez:</p><ul><li>el informe de QA es <code>pass</code> y corresponde al <b>commit exacto</b> del PR (si el desarrollador empuja otro commit después, el informe ya no vale);</li><li>todas las puertas obligatorias pasaron sobre ese commit;</li><li>la aprobación del alcance sigue vigente (misma huella de la especificación);</li><li><code>main</code> no avanzó desde el commit base; si avanzó, se revalida sobre la base nueva (el tema del capítulo 17).</li></ul><p>Ninguna de estas condiciones la juzga un agente. Son reglas del servicio, escritas en política (capítulo 19).</p><p>Con <code>main</code> actualizado, ocurre el <b>build reproducible</b>: el servicio, en un sandbox propio y no en el del desarrollador, hace <code>npm ci</code> (instala exactamente las versiones del archivo de bloqueo, sin recalcular), corre <code>astro build</code>, y empaqueta la carpeta <code>dist</code> en un archivo con orden fijo de entradas, fechas fijas y sin datos de la máquina. Un build es <b>reproducible</b> (<i>reproducible</i>) si, con las mismas entradas, produce byte por byte el mismo resultado; esa propiedad es la que permite que una huella identifique un artefacto. Para M-0001 resulta <code>sha256:3f9a7c21e0b4</code>, y a ese release se le asigna el identificador <code>r-0001</code>, en el commit <code>a41c9e7</code>. Cómo se calcula y por qué importa que sea reproducible, en el capítulo 15. El reproducible build es un tema general que estudia el proyecto de <i>Reproducible Builds</i>: https://reproducible-builds.org/docs/definition/.</p><p>La integración continua (CI) general, y cómo se escriben sus flujos, es de DevOps: https://aaramirez.github.io/devops/03-integracion-continua.html. Aquí lo que importa es la <b>separación</b>: quien construye el artefacto de publicación no es quien escribió el código.</p></div><figure class="fig fig-flujo" id="13-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:660px" role="img" aria-label="Del pull request 1 al mismo artefacto en producción: el pull request con evidencia, el merge autorizado por el motor de releases y el build reproducible que produce r-0001 con sha256:3f9a7c21e0b4; el mismo artefacto se copia a staging, donde pasan las pruebas de humo, y después a producción, tras la aprobación de Lucía sobre esa huella; no hay un segundo build">
+  <defs><marker id="d135-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d135-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d135-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d135-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d135-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d135-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <rect x="20" y="40" width="130" height="64" rx="10" class="c-tra" />
+  <text x="85.0" y="68" text-anchor="middle" class="t t-b k-tra">PR #1</text>
+  <text x="85.0" y="84" text-anchor="middle" class="t t-s t-m">diff + QA + puertas</text>
+  <rect x="190" y="40" width="130" height="64" rx="10" class="c-enl" />
+  <text x="255.0" y="68" text-anchor="middle" class="t t-b k-enl">Merge</text>
+  <text x="255.0" y="84" text-anchor="middle" class="t t-s t-m">autorizado por servicio</text>
+  <rect x="360" y="40" width="130" height="64" rx="10" class="c-enl" />
+  <text x="425.0" y="68" text-anchor="middle" class="t t-b k-enl">Build</text>
+  <text x="425.0" y="84" text-anchor="middle" class="t t-s t-m">npm ci · astro build</text>
+  <rect x="530" y="40" width="130" height="64" rx="10" class="c-red" />
+  <text x="595.0" y="68" text-anchor="middle" class="t t-b k-red">Staging</text>
+  <text x="595.0" y="84" text-anchor="middle" class="t t-s t-m">127.0.0.1:8081</text>
+  <rect x="700" y="40" width="130" height="64" rx="10" class="c-red" />
+  <text x="765.0" y="68" text-anchor="middle" class="t t-b k-red">Producción</text>
+  <text x="765.0" y="84" text-anchor="middle" class="t t-s t-m">puntero actual</text>
+  <line x1="150" y1="72" x2="188" y2="72" class="ln" style="stroke-width:1.8" marker-end="url(#d135-m)"/>
+  <line x1="320" y1="72" x2="358" y2="72" class="ln" style="stroke-width:1.8" marker-end="url(#d135-m)"/>
+  <rect x="560" y="176" width="250" height="72" rx="10" class="c-fis" />
+  <text x="685.0" y="199" text-anchor="middle" class="t t-s t-mono t-b">r-0001</text>
+  <text x="685.0" y="216" text-anchor="middle" class="t t-s t-mono">sha256:3f9a7c21e0b4</text>
+  <text x="685.0" y="233" text-anchor="middle" class="t t-s t-mono">commit a41c9e7</text>
+  <path d="M 425 104 V 212 H 558" class="ln" style="stroke-width:1.8;stroke:var(--muted)" marker-end="url(#d135-m)"/>
+  <line x1="610" y1="174" x2="596" y2="106" class="ln" style="stroke-width:1.8;stroke:var(--c-enl)" marker-end="url(#d135-e)"/>
+  <line x1="760" y1="174" x2="766" y2="106" class="ln" style="stroke-width:1.8;stroke:var(--c-enl)" marker-end="url(#d135-e)"/>
+  <text x="580" y="150" text-anchor="end" class="t t-s" >copiar y apuntar</text>
+  <text x="580" y="164" text-anchor="end" class="t t-s t-mono" >staging</text>
+  <text x="776" y="150" text-anchor="start" class="t t-s" >el mismo</text>
+  <text x="776" y="164" text-anchor="start" class="t t-s" >artefacto</text>
+  <rect x="500" y="290" width="190" height="60" rx="10" class="c-enl" />
+  <text x="595.0" y="316" text-anchor="middle" class="t t-b k-enl">Pruebas de humo</text>
+  <text x="595.0" y="332" text-anchor="middle" class="t t-s t-m">4 páginas 200 · versión</text>
+  <line x1="595" y1="290" x2="595" y2="250" class="ln ln-d" style="stroke-width:1.4;stroke:var(--c-enl)" marker-end="url(#d135-e)"/>
+  <rect x="710" y="290" width="130" height="60" rx="10" class="d-sis" />
+  <text x="775.0" y="316" text-anchor="middle" class="t t-b k-sis">Lucía aprueba</text>
+  <text x="775.0" y="332" text-anchor="middle" class="t t-s t-m">esa huella</text>
+  <line x1="775" y1="290" x2="775" y2="250" class="ln ln-d" style="stroke-width:1.4;stroke:var(--d-sis)" marker-end="url(#d135-s)"/>
+  <text x="20" y="300" text-anchor="start" class="t t-s t-b" >No hay un segundo build:</text>
+  <text x="20" y="318" text-anchor="start" class="t t-s" >lo que se probó es lo que se publica.</text>
+</svg></div><figcaption><b>Del pull request al mismo artefacto en producción.</b> Cinco cuadros de izquierda a derecha: PR #1 con sus adjuntos, merge autorizado por el motor de releases, build reproducible que produce <code>r-0001</code> con <code>sha256:3f9a7c21e0b4</code>, staging y producción. Las dos flechas finales salen del mismo cuadro del artefacto: no hay un segundo build para producción. Debajo, las dos personas y las comprobaciones: las pruebas de humo en staging y la aprobación de Lucía antes de promover.</figcaption></figure></section>
+<section><h2>Staging, aprobación de producción y promoción del mismo artefacto</h2><div class="prose"><p>El motor de releases <b>despliega el artefacto en staging</b>: copia el contenido a <code>releases/sitio-clinica/r-0001/</code> y apunta el puntero <code>staging</code> a esa carpeta. El despliegue pasa de <code>pending</code> a <code>deploying</code> y, cuando las pruebas de humo (<i>smoke tests</i>) pasan, a <code>healthy</code>. Las pruebas de humo son comprobaciones rápidas de que el sitio responde: la portada, <code>/servicios/</code>, <code>/horarios/</code> y <code>/contacto/</code> dan 200, y un archivo de versión dice el commit esperado. Staging está en <code>http://127.0.0.1:8081</code>. Esa pieza completa, con el puntero, es el capítulo 15.</p><p>En staging Lucía abre el sitio, hace clic en el menú, lee los precios y compara con lo que pidió. Aquí también aparece el valor de los criterios de aceptación: Lucía no tiene que adivinar qué mirar; la especificación se lo dice.</p><p>Después viene la <b>segunda aprobación</b>: la de producción. Es otro registro <code>Approval</code>, esta vez atado a <code>r-0001</code> y a su huella <code>sha256:3f9a7c21e0b4</code>. Lucía lo firma a las 15:40, y es obligatoria siempre: producción nunca se publica sin una persona, ni siquiera cuando todas las puertas pasaron. Aprobar la huella exacta del artefacto significa que lo que Lucía vio en staging es <b>bit por bit</b> lo que se publica.</p><p>La <b>promoción</b> (<i>promotion</i>) mueve el mismo artefacto: no se vuelve a construir, no se vuelve a correr el agente, no se vuelve a instalar nada. El motor apunta el puntero de producción, <code>actual</code>, a <code>r-0001</code> (15:43), corre las pruebas de humo contra producción y cuando dan <code>healthy</code> (15:44) registra el release. Recién entonces:</p><ul><li>el despliegue de producción queda <code>healthy</code>;</li><li>el producto <code>sitio-clinica</code> pasa de <code>draft</code> a <code>active</code>;</li><li>la misión M-0001 pasa de <code>running</code> a <code>succeeded</code>.</li></ul><p>Ese orden importa: <b>generar el sitio no es publicarlo</b>. Una misión puede producir un sitio perfecto y fallar en el despliegue; el sistema no debe llamar a eso un éxito.</p></div><div class="lab" id="13-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El workflow Create completo: aprueba o rechaza en cada puerta y mira el camino que toma la misión</h3></div><p class="hint">Avanza paso a paso por los quince pasos de M-0001. En cada puerta (alcance, QA, merge y producción) decide si aprobar o rechazar. Mira el estado de la misión, el del producto, el costo acumulado, el puntero de producción y el registro de auditoría. En la puerta del alcance puedes aprobar, devolver con comentarios (vuelve al analista y la especificación cambia de huella) o rechazar (la misión se cancela). Prueba a devolver el alcance dos veces, o a rechazar la producción después de ver staging.</p><style>
+[id="13-lab-2"] .c13a-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+@media (max-width:760px){[id="13-lab-2"] .c13a-cols{grid-template-columns:minmax(0,1fr)}}
+[id="13-lab-2"] .c13a-pasos{list-style:none;margin:0;padding:0;display:grid;gap:3px;font:500 .8rem/1.3 var(--f-display)}
+[id="13-lab-2"] .c13a-pasos li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;padding:3px 6px;border-radius:6px;border:1px solid transparent;color:var(--muted)}
+[id="13-lab-2"] .c13a-pasos li.hecho{color:var(--ink)}
+[id="13-lab-2"] .c13a-pasos li.hecho b{color:var(--good)}
+[id="13-lab-2"] .c13a-pasos li.actual{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:700}
+[id="13-lab-2"] .c13a-pasos li.salto{text-decoration:line-through;opacity:.5}
+[id="13-lab-2"] .c13a-pasos li.hum span:nth-child(2)::after{content:" · persona";color:var(--warm)}
+[id="13-lab-2"] .c13a-pan{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:grid;gap:8px}
+[id="13-lab-2"] .c13a-pan h4{margin:0;font:700 .95rem var(--f-display)}
+[id="13-lab-2"] .c13a-pan p{margin:0;font:400 .86rem/1.4 var(--f-display);color:var(--muted)}
+[id="13-lab-2"] .c13a-est{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+[id="13-lab-2"] .c13a-est div{background:var(--paper);border-radius:8px;padding:6px 8px;font:600 .76rem var(--f-display);color:var(--muted)}
+[id="13-lab-2"] .c13a-est b{display:block;font:700 .84rem var(--f-mono);color:var(--ink);overflow-wrap:anywhere}
+[id="13-lab-2"] .c13a-log{margin:0;padding:0;list-style:none;font:400 .76rem/1.4 var(--f-mono);max-height:150px;overflow:auto;background:var(--paper);border-radius:8px;padding:6px 8px;color:var(--muted)}
+</style>
+<div class="c13a-cols">
+  <ol class="c13a-pasos" id="c13a-pasos"></ol>
+  <div style="display:grid;gap:10px;align-content:start">
+    <div class="c13a-pan" id="c13a-pan"></div>
+    <div class="c13a-est" id="c13a-est"></div>
+  </div>
+</div>
+<div class="btns"><button type="button" id="c13a-rei">Volver a empezar</button></div>
+<div class="readout texto" id="c13a-out" aria-live="polite"></div>
+<ol class="c13a-log" id="c13a-log" aria-label="Registro de auditoría"></ol></div><div class="caso"><b>Un caso real</b><p>Un operador de software con una fábrica parecida decidió, para ir más rápido, que las aprobaciones de alcance fueran opcionales cuando el pedido «parecía claro». Durante un mes ahorró unos minutos por misión. La primera vez que el analista interpretó mal un pedido (entendió «una página de sucursales» como un buscador con mapa), el desarrollador construyó, QA aprobó lo construido contra una especificación equivocada y el cliente lo rechazó en staging. Se perdió el costo completo de la misión. Volvieron a hacer obligatoria la aprobación del alcance, con la huella.</p></div><div class="ml"><b>En la práctica</b><p>Muchos equipos tratan el pull request como un trámite de revisión humana. En una fábrica es además un <b>registro de evidencia</b>: contiene el diff, la especificación, el informe de QA, el resultado de cada puerta y el identificador de la misión. Seis meses después, cuando alguien pregunta por qué el menú de la clínica tiene tres enlaces y no cuatro, la respuesta está en un PR que enlaza a una misión que enlaza a una especificación aprobada. La auditoría del capítulo 20 se alimenta de eso.</p></div><div class="prose"><p><b>Un workflow de creación con aprobaciones en los puntos de riesgo.</b> Una especificación que se aprueba por su huella, un desarrollador que trabaja aislado, un revisor que no es él, un merge y un build que hace la plataforma, y una promoción que mueve el mismo artefacto. El capítulo 14 abre las puertas de calidad que decidieron en este recorrido, y el 15 el mecanismo de releases.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué se pide la aprobación del alcance antes de construir y no al final?</summary><p>Porque un error de interpretación cuesta unas líneas de JSON y unos minutos de una persona si se corrige en la especificación, y cuesta diseño, código y revisión si se descubre después.</p></details><details><summary>¿Qué hace que la aprobación de Lucía valga solo para una especificación concreta?</summary><p>Va atada a la huella (SHA-256) del <code>spec.json</code>. Si el archivo cambia, la huella cambia y la aprobación deja de valer.</p></details><details><summary>¿Qué recibe el revisor de QA y qué no?</summary><p>Recibe el diff, la especificación aprobada y el resultado del build. No recibe el relato del desarrollador sobre lo que cree haber hecho.</p></details><details><summary>Si QA rechaza tres veces, ¿qué pasa con la misión?</summary><p>El desarrollador agotó sus tres intentos: la tarea falla, la misión pasa a <code>failed</code> y no se publica nada.</p></details><details><summary>¿Por qué el merge lo hace un servicio y no el desarrollador?</summary><p>Porque debe comprobar condiciones que un agente no puede certificar sobre sí mismo: informe de QA del commit exacto, puertas pasadas, aprobación vigente y base actual.</p></details><details><summary>¿Por qué producción no vuelve a construir el sitio?</summary><p>Porque lo que se publica debe ser el mismo artefacto, byte por byte, que se probó en staging y aprobó Lucía. Un segundo build podría dar otro resultado.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es una cola de tareas (<i>task queue</i>) como <code>fabrica-misiones</code> en un motor como Temporal y cómo la toma un trabajador (<i>worker</i>)?<small>Pista: busca «Temporal task queue worker».</small></li><li>¿Qué diferencias hay entre un <i>merge</i>, un <i>rebase</i> y un <i>squash</i> en Git y qué historia deja cada uno?<small>Pista: busca «git merge vs rebase vs squash».</small></li><li>¿Qué es el patrón <i>outbox</i> y qué problema resuelve cuando se guarda en una base de datos y se avisa a otro sistema?</li><li>¿Cómo se calcula SHA-256 y por qué dos archivos distintos casi nunca dan la misma huella?</li><li>¿Qué significan los códigos HTTP 200 y 202 y cuándo se usa cada uno?</li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://git-scm.com/book/es/v2/Ramificaciones-en-Git-%C2%BFQu%C3%A9-es-una-rama%3F" target="_blank" rel="noopener">Documentación de Git: ramas <small>libro Pro Git, en español</small></a><a class="vid" href="https://reproducible-builds.org/docs/definition/" target="_blank" rel="noopener">Reproducible Builds: definición <small>documentación, en inglés</small></a><a class="vid" href="https://docs.gitea.com/usage/access-control/protected-branches" target="_blank" rel="noopener">Gitea: ramas protegidas <small>documentación, en inglés</small></a><a class="vid" href="11-orquestacion-persistente.html" target="_blank" rel="noopener">Cómo orquestar la espera de una aprobación (capítulo 11 de este curso) <small>otro capítulo del curso</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const f2=v=>v.toFixed(2).replace('.',',');
+  const HALL=['AC-3: el menú apunta a /horario, que no existe','AC-4: una imagen sin texto alternativo','AC-2: el precio de Control no coincide con el contrato','AC-5: Lighthouse rendimiento en 84','AC-1: falta el enlace a Contacto','AC-3: enlace roto en el pie'];
+  function simular(rej,lim,pres){
+    let gasto=0.42;const segs=[{v:0.42,c:'--c-fis'}],ints=[];let fin=null,a=0;
+    while(true){
+      a++;const dev=a===1?1.10:0.70;
+      if(gasto+dev>pres+1e-9){fin={e:'cancelled',t:'Presupuesto agotado: el siguiente intento ('+f2(dev)+' USD) no cabe.'};break;}
+      gasto+=dev;segs.push({v:dev,c:'--c-tra'});
+      const it={a,dev,qa:null};ints.push(it);
+      if(gasto+0.25>pres+1e-9){it.qa={x:true};fin={e:'cancelled',t:'Presupuesto agotado antes de terminar la revisión del intento '+a+'.'};break;}
+      gasto+=0.25;const falla=a<=rej;it.qa={f:falla,h:HALL[(a-1)%HALL.length]};segs.push({v:0.25,c:falla?'--warm':'--good'});
+      if(!falla){fin={e:'succeeded',t:'QA aprueba en el intento '+a+'.'};break;}
+      if(a>=lim){fin={e:'failed',t:'El desarrollador agotó sus '+lim+' intentos.'};break;}
+    }
+    return {gasto,segs,ints,fin};
+  }
+  function pintar(){
+    const rej=+$('#c13b-r').value,lim=+$('#c13b-a').value,pres=+$('#c13b-b').value;
+    $('#c13b-vr').textContent=rej===6?'siempre':rej+(rej===1?' vez':' veces');$('#c13b-va').textContent=lim;$('#c13b-vb').textContent=f2(pres)+' USD';
+    const S=simular(rej,lim,pres);
+    $('#c13b-int').innerHTML=S.ints.map(i=>{
+      const q=i.qa.x?'<div class="qa c">QA: cancelada</div>':i.qa.f?`<div class="qa f">QA: fail<br><small>${i.qa.h}</small></div>`:'<div class="qa p">QA: pass<br><small>cinco criterios cumplidos</small></div>';
+      return `<div class="c13b-int"><span>Intento ${i.a}</span><small>desarrollador · ${f2(i.dev)} USD</small>${q}</div>`;}).join('')
+      +(S.fin.e==='succeeded'?'':'<div class="c13b-int no"><span>Sin más intentos</span><small>no se empieza lo que no se puede terminar</small></div>');
+    const max=Math.max(pres,S.gasto)*1.02;
+    $('#c13b-bar').innerHTML=S.segs.map(s=>`<i style="width:${s.v/max*100}%;background:var(${s.c})"></i>`).join('')+`<span class="c13b-tope" style="left:${pres/max*100}%" title="tope"></span>`;
+    const E={succeeded:['ok','Misión: running → sigue al pull request'],failed:['warn','Misión: failed. No se publica nada.'],cancelled:['warn','Misión: cancelled. No se publica nada.']}[S.fin.e];
+    $('#c13b-out').innerHTML=`<span class="big">Gastado ${f2(S.gasto)} USD de ${f2(pres)} (${Math.round(S.gasto/pres*100)} %) · ${S.ints.length} intento${S.ints.length===1?'':'s'}</span><span class="${E[0]}">${E[1]}</span><span>${S.fin.t}</span>`
+      +(S.fin.e!=='succeeded'?'<span>Lo gastado queda registrado: un fallo cuesta, pero no se publica un sitio que QA no aprobó.</span>':(rej===0?'<span>Con cero rechazos el costo es el mínimo: analista, diseñador, un intento y una revisión (1,77 USD).</span>':'<span>Cada rechazo agrega un reintento (0,70) y una revisión (0,25): casi un dólar por vuelta.</span>'));
+  }
+  ['r','a','b'].forEach(k=>$('#c13b-'+k).addEventListener('input',pintar));pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const f2=v=>v.toFixed(2).replace('.',',');
+  const P=[
+    ['Registrar el producto','servicio',0,'El plano de control crea el producto sitio-clinica (draft) y la misión M-0001 con la clave sitio-clinica-create-001.'],
+    ['Especificación','analista de producto',0.12,'El analista entrega spec.json y el plano de control calcula su huella.'],
+    ['Aprobar el alcance','Lucía',0,'Lucía decide sobre la huella de la especificación.','gate'],
+    ['Diseño','diseñador',0.30,'El diseñador entrega el mapa del sitio y el uso de componentes.'],
+    ['Generar el repositorio','servicio',0,'El repositorio se crea a partir de la plantilla; main queda con la plantilla sola.'],
+    ['Construir en el sandbox','desarrollador',0,'El desarrollador trabaja en la rama mission/M-0001, dentro del sandbox.'],
+    ['QA independiente','revisor de QA',0.25,'El revisor compara el diff con la especificación aprobada.','qa'],
+    ['Pull request','servicio',0,'Se abre el PR #1 con diff, especificación, informe de QA y puertas.'],
+    ['Merge autorizado','servicio',0,'El motor de releases comprueba QA del commit exacto, puertas y aprobación vigente, y une a main.'],
+    ['Build reproducible','servicio',0,'npm ci y astro build en un sandbox propio; sale r-0001 con sha256:3f9a7c21e0b4.'],
+    ['Staging','servicio',0,'El puntero staging apunta a r-0001 y las pruebas de humo pasan.'],
+    ['Aprobar producción','Lucía',0,'Lucía mira staging y decide sobre la huella del artefacto.','gate2'],
+    ['Promoción','servicio',0,'El puntero actual pasa a r-0001: el mismo artefacto, sin otro build.'],
+    ['Pruebas de humo','servicio',0,'Las cuatro páginas responden 200 y la versión coincide con el commit.'],
+    ['Registrar el release','servicio',0,'r-0001 queda registrado; el despliegue es healthy.']
+  ];
+  const HU=['sha256:b81d4e07c9a2','sha256:4e7c19a0d3f5','sha256:c92a60e1b7d8','sha256:1f5e3b88a04c'];
+  let S;
+  function nuevo(){S={i:0,gasto:0,rAlc:0,int:0,spec:1,fin:null,mis:'queued',prod:'draft',dep:'—',act:'—',stg:'—',log:[],estado:P.map(()=>'')};}
+  function log(t){S.log.push(t);}
+  function avanzar(){S.estado[S.i]='hecho';S.i++;}
+  function ejecutar(dec){
+    if(S.fin)return;
+    const p=P[S.i],k=p[4];
+    if(S.i===0)S.mis='running';
+    if(k==='gate'){
+      if(dec==='ok'){S.mis='running';log('Lucía aprueba el alcance · spec v'+S.spec+' '+HU[Math.min(S.spec,HU.length)-1]);avanzar();}
+      else if(dec==='ret'){S.rAlc++;log('Lucía devuelve el alcance con comentarios · vuelve al analista');S.estado[S.i]='salto';S.estado[1]='';S.spec++;S.i=1;S.mis='running';}
+      else{S.fin='cancelled';S.mis='cancelled';log('Lucía rechaza el alcance · misión cancelled, nada más se gasta');S.estado[S.i]='hecho';}
+      return;
+    }
+    if(k==='qa'){
+      S.gasto+=p[2];
+      if(dec==='ok'){log('QA pass · intento '+S.int);avanzar();}
+      else{log('QA fail · intento '+S.int+' · AC-3 enlace roto a /horario');
+        if(S.int>=3){S.fin='failed';S.mis='failed';log('Tres intentos agotados · misión failed, nada se publica');S.estado[S.i]='hecho';}
+        else{S.estado[S.i]='salto';S.estado[5]='';S.i=5;}}
+      return;
+    }
+    if(k==='gate2'){
+      if(dec==='ok'){S.mis='running';log('Lucía aprueba producción · sha256:3f9a7c21e0b4');avanzar();}
+      else{S.fin='cancelled';S.mis='cancelled';log('Lucía rechaza producción · r-0001 queda en staging, el producto sigue draft');S.estado[S.i]='hecho';}
+      return;
+    }
+    S.gasto+=p[2];
+    if(S.i===1)S.mis='running';
+    if(S.i===5){S.int++;S.gasto+=S.int===1?1.10:0.70;log('Desarrollador · intento '+S.int);}
+    else log(p[0]+' · '+p[1]);
+    if(S.i===10){S.dep='staging healthy';S.stg='r-0001';}
+    if(S.i===12){S.dep='producción deploying';S.act='r-0001';}
+    if(S.i===13)S.dep='producción healthy';
+    if(S.i===14){S.mis='succeeded';S.prod='active';S.fin='succeeded';log('Misión succeeded · producto active');}
+    avanzar();
+    if(P[S.i]&&P[S.i][4]==='gate'||P[S.i]&&P[S.i][4]==='gate2')S.mis='awaiting_approval';
+  }
+  function pintar(){
+    $('#c13a-pasos').innerHTML=P.map((p,i)=>{const cl=(S.fin&&i===S.i&&S.estado[i]!=='hecho'?'':'')+(i===S.i&&!S.fin?'actual':S.estado[i]==='hecho'?'hecho':S.estado[i]==='salto'?'salto':'')+((p[1]==='Lucía')?' hum':'');
+      return `<li class="${cl}"><b>${S.estado[i]==='hecho'?'✔':i+1}</b><span>${p[0]}</span><span>${p[2]?f2(p[2])+' USD':''}</span></li>`;}).join('');
+    const p=P[Math.min(S.i,P.length-1)],k=p[4];let h='';
+    if(S.fin){h=`<h4>Fin: misión ${S.fin}</h4><p>${S.fin==='succeeded'?'r-0001 está en producción, con el mismo artefacto que se vio en staging.':'No se publicó nada en producción.'}</p>`;}
+    else{
+      h=`<h4>Paso ${S.i+1} de 15 · ${p[0]}</h4><p>${p[3]}</p>`;
+      if(S.i===1&&S.spec>1)h+='<p>Versión '+S.spec+' de la especificación: otra huella y otra aprobación pendiente.</p>';
+      if(S.i===5&&S.int>0)h+='<p>Reintento: QA devolvió el hallazgo AC-3; este intento cuesta 0,70 USD.</p>';
+      if(k==='gate')h+='<div class="btns"><button type="button" class="primary" data-d="ok">Aprobar</button><button type="button" data-d="ret">Devolver con comentarios</button><button type="button" data-d="no">Rechazar (cancela la misión)</button></div>';
+      else if(k==='gate2')h+='<div class="btns"><button type="button" class="primary" data-d="ok">Aprobar producción</button><button type="button" data-d="no">Rechazar (cancela la misión)</button></div>';
+      else if(k==='qa')h+='<div class="btns"><button type="button" class="primary" data-d="ok">QA aprueba</button><button type="button" data-d="no">QA rechaza (enlace roto)</button></div>';
+      else h+='<div class="btns"><button type="button" class="primary" data-d="ok">Ejecutar este paso</button></div>';
+    }
+    $('#c13a-pan').innerHTML=h;
+    $('#c13a-pan').querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{ejecutar(b.dataset.d);pintar();}));
+    $('#c13a-est').innerHTML=[['Misión',S.mis],['Producto',S.prod],['Despliegue',S.dep],['Gastado',f2(S.gasto)+' / 5,00 USD'],['Puntero staging',S.stg],['Puntero actual',S.act]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+    $('#c13a-log').innerHTML=S.log.map((t,i)=>`<li>${String(i+1).padStart(2,'0')} ${t}</li>`).join('');
+    const o=$('#c13a-out');
+    o.innerHTML=`<span class="big">Misión ${S.mis} · producto ${S.prod}</span>`+(S.fin==='succeeded'?`<span class="ok">Camino completo por ${S.int} intento(s) del desarrollador y ${S.rAlc} devolución(es) del alcance: ${f2(S.gasto)} USD.</span>`:S.fin?`<span class="warn">El camino terminó sin publicar. Gastado: ${f2(S.gasto)} USD.</span>`:`<span>Una aprobación es una puerta: la misión espera ahí sin gastar nada.</span>`);
+  }
+  $('#c13a-rei').addEventListener('click',()=>{nuevo();pintar();});
+  nuevo();pintar();
+})();
+</script>
+</body>
+</html>

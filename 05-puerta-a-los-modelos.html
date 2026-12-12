@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La puerta a los modelos · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="puerta-a-los-modelos">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 26</span><h1>La puerta a los modelos (model gateway)</h1><p class="lede">En una fábrica trabajan varios agentes a la vez, cada uno con su tarea y su presupuesto. Ninguno habla con un proveedor de modelos: todos piden un alias a una sola puerta, que guarda las claves, cuenta el gasto, reintenta y cambia de proveedor cuando uno falla.</p><p class="descargas"><a href="05-puerta-a-los-modelos.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Por qué ningún agente llama a un proveedor directo</h2><div class="prose"><p>Gaspar Rebolledo, el ingeniero de plataforma de Código Ejemplo, tiene la fábrica casi lista para su primera misión: construir el sitio de la clínica. Antes de lanzarla se hace una pregunta práctica. Hay cuatro agentes que van a usar modelos de lenguaje, y cada uno puede llegar a hacer decenas de llamadas por misión. ¿Con qué clave llama cada uno? ¿Quién se entera de cuánto gastó? ¿Qué pasa si el proveedor se cae un martes a media misión?</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una empresa que compra por una sola ventanilla de compras. Los departamentos no tienen tarjeta de crédito propia: piden «papel» o «tóner» a compras, y compras decide a qué tienda ir, paga con la tarjeta de la empresa, anota cada gasto en el centro de costo del departamento y, si la tienda habitual no tiene stock, compra en otra. Si un departamento se pasa de su cupo, compras dice que no. La puerta a los modelos es esa ventanilla.</p></div><div class="prose"><p>La <b>puerta a los modelos</b> (<i>model gateway</i>, también llamada <i>LLM gateway</i>) es un servicio que se pone entre los agentes y los proveedores de modelos. Los agentes le hablan a la puerta con un formato único; la puerta le habla a cada proveedor en el suyo. Si ningún agente llama a un proveedor directo, se consiguen cinco cosas que de otro modo habría que repetir en cada agente:</p><ul><li><b>Las claves de los proveedores viven en un solo lugar.</b> Un agente que se equivoca, o que recibe una instrucción maliciosa escondida en un repositorio, no tiene una clave de proveedor que filtrar.</li><li><b>El gasto se mide igual para todos.</b> Cada llamada deja el costo y los <b>tokens</b> (<i>tokens</i>, las piezas de texto en que un modelo divide lo que lee y lo que escribe, y por las que cobra), con la misión a la que pertenece.</li><li><b>El modelo se puede cambiar sin tocar a los agentes.</b> Los agentes piden un <i>alias</i> y la puerta decide qué modelo real lo atiende.</li><li><b>La falla de un proveedor no tumba la misión.</b> La puerta reintenta y, si hace falta, pasa a un respaldo.</li><li><b>Los límites son del servidor, no de la buena voluntad del agente.</b> Un tope de gasto en la puerta se cumple aunque el agente no sepa que existe.</li></ul></div><figure class="fig fig-arquitectura" id="05-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:688px" role="img" aria-label="La puerta a los modelos en la fábrica: cuatro agentes piden un alias a la puerta, que guarda las claves de los proveedores, aplica presupuesto, respaldo y reintentos, registra el costo y llama a un proveedor remoto A, a un proveedor remoto B o, de forma opcional, a un servidor local de vLLM">
+  <defs><marker id="d51-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d51-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d51-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker></defs>
+  <text x="20" y="28" class="t t-xs t-b t-m">AGENTES DE LA FÁBRICA</text>
+  <rect x="20" y="42" width="210" height="58" rx="10" class="c-apl"/>
+  <text x="125.0" y="68.0" class="t t-s t-mono" text-anchor="middle">product-analyst</text>
+  <text x="125.0" y="82.0" class="t t-s" text-anchor="middle">alias: general-default</text>
+  <line x1="230" y1="71" x2="300" y2="150" class="ln" style="stroke-width:1.6" marker-end="url(#d51-muted)"/>
+  <rect x="20" y="116" width="210" height="58" rx="10" class="c-apl"/>
+  <text x="125.0" y="142.0" class="t t-s t-mono" text-anchor="middle">designer</text>
+  <text x="125.0" y="156.0" class="t t-s" text-anchor="middle">alias: general-default</text>
+  <line x1="230" y1="145" x2="300" y2="190" class="ln" style="stroke-width:1.6" marker-end="url(#d51-muted)"/>
+  <rect x="20" y="190" width="210" height="58" rx="10" class="c-apl"/>
+  <text x="125.0" y="216.0" class="t t-s t-mono" text-anchor="middle">static-web-developer</text>
+  <text x="125.0" y="230.0" class="t t-s" text-anchor="middle">alias: coding-default</text>
+  <line x1="230" y1="219" x2="300" y2="230" class="ln" style="stroke-width:1.6" marker-end="url(#d51-muted)"/>
+  <rect x="20" y="264" width="210" height="58" rx="10" class="c-apl"/>
+  <text x="125.0" y="290.0" class="t t-s t-mono" text-anchor="middle">qa-reviewer</text>
+  <text x="125.0" y="304.0" class="t t-s" text-anchor="middle">alias: general-default</text>
+  <line x1="230" y1="293" x2="300" y2="270" class="ln" style="stroke-width:1.6" marker-end="url(#d51-muted)"/>
+  <rect x="300" y="42" width="270" height="296" rx="14" class="c-red"/>
+  <text x="435" y="66" class="t t-b k-red" text-anchor="middle">Puerta a los modelos</text>
+  <text x="435" y="82" class="t t-s t-mono" text-anchor="middle">LiteLLM · 127.0.0.1:4000</text>
+  <rect x="316" y="96" width="238" height="48" rx="8" class="caja"/>
+  <text x="435.0" y="117.0" class="t t-s t-b" text-anchor="middle">1. Alias</text>
+  <text x="435.0" y="131.0" class="t t-s" text-anchor="middle">coding-default → modelo real</text>
+  <rect x="316" y="154" width="238" height="48" rx="8" class="caja"/>
+  <text x="435.0" y="175.0" class="t t-s t-b" text-anchor="middle">2. Clave virtual y presupuesto</text>
+  <text x="435.0" y="189.0" class="t t-s" text-anchor="middle">una clave por misión</text>
+  <rect x="316" y="212" width="238" height="48" rx="8" class="caja"/>
+  <text x="435.0" y="233.0" class="t t-s t-b" text-anchor="middle">3. Reintentos y respaldo</text>
+  <text x="435.0" y="247.0" class="t t-s" text-anchor="middle">si un proveedor falla</text>
+  <rect x="316" y="270" width="238" height="48" rx="8" class="caja"/>
+  <text x="435.0" y="291.0" class="t t-s t-b" text-anchor="middle">4. Registro de costos</text>
+  <text x="435.0" y="305.0" class="t t-s" text-anchor="middle">tokens y USD por llamada</text>
+  <text x="20" y="360" class="t t-s t-b">Ningún agente tiene la clave de un proveedor:</text>
+  <text x="20" y="376" class="t t-s t-m">solo la clave virtual de su misión, que vale en la puerta.</text>
+  <text x="630" y="28" class="t t-xs t-b t-m">PROVEEDORES (EJEMPLOS DEL MERCADO)</text>
+  <rect x="630" y="42" width="210" height="62" rx="10" class="d-inet"/>
+  <text x="735.0" y="70.0" class="t t-b" text-anchor="middle">Proveedor remoto A</text>
+  <text x="735.0" y="84.0" class="t t-s" text-anchor="middle">modelo grande de código</text>
+  <rect x="630" y="124" width="210" height="62" rx="10" class="d-inet"/>
+  <text x="735.0" y="152.0" class="t t-b" text-anchor="middle">Proveedor remoto B</text>
+  <text x="735.0" y="166.0" class="t t-s" text-anchor="middle">modelo de otra empresa</text>
+  <rect x="630" y="206" width="210" height="62" rx="10" class="caja ln-d"/>
+  <text x="735.0" y="234.0" class="t t-b" text-anchor="middle">vLLM local (opcional)</text>
+  <text x="735.0" y="248.0" class="t t-s" text-anchor="middle">modelo abierto, tu GPU</text>
+  <line x1="570" y1="120" x2="628" y2="73" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#d51-enl)"/>
+  <line x1="570" y1="168" x2="628" y2="155" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#d51-enl)"/>
+  <line x1="570" y1="216" x2="628" y2="237" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#d51-muted)"/>
+  <rect x="630" y="290" width="210" height="48" rx="10" class="c-red"/>
+  <text x="735.0" y="311.0" class="t t-b" text-anchor="middle">PostgreSQL</text>
+  <text x="735.0" y="325.0" class="t t-s" text-anchor="middle">gasto por clave y misión</text>
+  <line x1="570" y1="290" x2="628" y2="312" class="ln ln-d" style="stroke-width:1.8;stroke:var(--d-sis)" marker-end="url(#d51-sis)"/>
+  <text x="630" y="366" class="t t-s t-m">Líneas punteadas: el gasto de cada</text>
+  <text x="630" y="382" class="t t-s t-m">llamada; el capítulo 20 lo suma.</text>
+</svg></div><figcaption><b>La puerta a los modelos en la fábrica.</b> A la izquierda, los agentes de la línea de sitios estáticos, cada uno con el alias que su definición declara. En el centro, la puerta (el ejemplo es LiteLLM, un proxy de código abierto) con sus cuatro tareas: resolver el alias, revisar la clave virtual y el presupuesto, reintentar y pasar al respaldo, y registrar el costo. A la derecha, los proveedores: dos remotos y un servidor local opcional (vLLM, un motor para servir modelos abiertos en una máquina propia, que se explica más abajo). Un <b>alias</b> es un nombre estable que representa un tipo de tarea, y la <b>clave virtual</b> es la credencial propia de cada misión: ambos se explican en las secciones siguientes. La línea punteada baja a la base de datos (PostgreSQL, un sistema de bases de datos de código abierto), donde queda el gasto de cada llamada.</figcaption></figure><div class="prose"><p>El mecanismo general de una puerta a los modelos (la interfaz de proveedor, los adaptadores, el conteo de tokens, la caché de prompts) está en el curso Cómo construir un arnés: <a href="https://aaramirez.github.io/arneses/04-puerta-a-los-modelos.html" target="_blank" rel="noopener">la puerta a los modelos</a>. Aquí interesa el ángulo de la fábrica: una puerta <b>compartida por muchos agentes y por muchas misiones</b>, con alias por tipo de tarea y presupuesto por misión. Cómo se llama a un modelo desde una aplicación está en <a href="https://aaramirez.github.io/aplicaciones-con-ia/temario.html" target="_blank" rel="noopener">Aplicaciones con IA</a>.</p></div><div class="ml"><b>En la práctica</b><p>La puerta no es una pieza exótica: es un patrón común en las plataformas de IA de las empresas. Hay proyectos de código abierto, como <a href="https://docs.litellm.ai/docs/simple_proxy" target="_blank" rel="noopener">LiteLLM</a>, y servicios administrados que cumplen el mismo papel. En este curso se usa LiteLLM como ejemplo del mercado porque corre en un solo proceso en tu máquina y habla el mismo formato que casi todos los proveedores. Ningún proveedor de modelos es «el» de la fábrica: se nombran solo como ejemplos.</p></div></section>
+<section><h2>LiteLLM como proxy: alias como coding-default y general-default</h2><div class="prose"><p><b>LiteLLM</b> es una biblioteca de Python y un servidor proxy que expone una interfaz compatible con la de OpenAI (<code>/v1/chat/completions</code>) y traduce cada llamada al formato del proveedor que corresponda. Un <b>proxy</b> (<i>proxy</i>) es un servidor que recibe una petición en nombre de otro. Al momento de escribir este curso la versión es la 1.113.3, con licencia MIT (<i>MIT License</i>, una licencia de código abierto muy permisiva), y exige Python 3.10 o más nuevo.</p><p>La pieza central es el <b>alias</b> (<i>model alias</i>, también <i>model group</i>): un nombre estable que los agentes usan en lugar del nombre real del modelo. La fábrica de Código Ejemplo define dos:</p><div class="tbl"><table><thead><tr><th>Alias</th><th>Para qué tareas</th><th>Quién lo usa</th></tr></thead><tbody><tr><td><code>coding-default</code></td><td>Escribir, modificar y entender código: construir páginas, arreglar enlaces, actualizar dependencias, analizar un repositorio</td><td><code>static-web-developer</code>, <code>repository-analyst</code></td></tr><tr><td><code>general-default</code></td><td>Razonar sobre texto y estructura: especificar, diseñar, revisar, diagnosticar</td><td><code>product-analyst</code>, <code>designer</code>, <code>qa-reviewer</code>, <code>maintenance-analyst</code></td></tr></tbody></table></div><p>¿Por qué por <i>tipo de tarea</i> y no por agente? Porque la pregunta que se contesta cada vez que sale un modelo nuevo es «¿rinde mejor en código?» o «¿rinde mejor revisando?», no «¿rinde mejor para el <code>designer</code>?». Con dos alias hay dos decisiones que tomar, no seis. Y hay una razón de calidad: el <code>qa-reviewer</code> usa <code>general-default</code> y el desarrollador usa <code>coding-default</code>, de modo que, si se quiere, quien revisa no es el mismo modelo que escribió el código y no comparte sus puntos ciegos. Esa independencia se vuelve a ver en el capítulo 14.</p><p>Así se declaran en el archivo de configuración de la puerta. Es <b>YAML</b> (<i>YAML Ain't Markup Language</i>, «YAML no es un lenguaje de marcado»), un formato de texto con sangrías que se lee fácil. Los nombres de los modelos reales son ejemplos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">model_list:</span>
+<span class="ln">  - model_name: coding-default            # el alias que ven los agentes</span>
+<span class="ln">    litellm_params:</span>
+<span class="ln">      model: proveedor-a/modelo-de-codigo  # el modelo real</span>
+<span class="ln">      api_key: os.environ/PROVEEDOR_A_KEY  # la clave sale del entorno, no del archivo</span>
+<span class="ln">  - model_name: general-default</span>
+<span class="ln">    litellm_params:</span>
+<span class="ln">      model: proveedor-b/modelo-general</span>
+<span class="ln">      api_key: os.environ/PROVEEDOR_B_KEY</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La clave no está escrita en el archivo: <code>os.environ/…</code> le dice a LiteLLM que la lea de una variable de entorno. El archivo, entonces, se puede guardar en Git (carpeta <code>infrastructure/litellm/</code> del monorepo) sin secretos, y los cambios de alias se revisan como cualquier otro cambio de código.</p><p>Un agente de la fábrica llama a la puerta como llamaría a OpenAI, pero con su dirección y su clave virtual:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">POST http://127.0.0.1:4000/v1/chat/completions</span>
+<span class="ln">Authorization: Bearer &lt;clave virtual de la misión M-0001&gt;</span>
+<span class="ln">{"model": "coding-default", "messages": [{"role": "user", "content": "…"}]}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La puerta responde con el mismo formato y agrega cabeceras <b>HTTP</b> (<i>HyperText Transfer Protocol</i>, protocolo de transferencia de hipertexto, el idioma de la web) con información de la llamada: qué grupo de modelos contestó, cuántos reintentos y respaldos hubo y cuánto se ha gastado con esa clave. Esas cabeceras te van a servir en la práctica de abajo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Instala LiteLLM, define un alias y llama a un modelo por la puerta</h3></div><p>Vas a levantar la puerta en tu máquina con dos alias y un respaldo. Para que nadie quede fuera, esta práctica <b>no necesita ninguna clave</b>: los modelos son respuestas simuladas (<code>mock_response</code>) y el proveedor primario es una dirección que no existe, a propósito, para que veas el respaldo. Necesitas Python 3.10 o más nuevo (con 3.12 se probó). Usa dos terminales: una para la puerta y otra para las llamadas. La instalación descarga muchas dependencias y tarda unos minutos.</p><p>En la terminal 1, crea la carpeta de trabajo y el entorno virtual:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fabrica-practicas\cap05</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas\cap05</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\python -m pip install "litellm[proxy]"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap05</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap05</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv/bin/python -m pip install "litellm[proxy]"</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea el archivo <code>config.yaml</code> con este contenido:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">model_list:</span>
+<span class="ln">  - model_name: coding-default</span>
+<span class="ln">    litellm_params:</span>
+<span class="ln">      model: openai/modelo-que-no-existe</span>
+<span class="ln">      api_base: http://127.0.0.1:9/v1</span>
+<span class="ln">      api_key: "no-hace-falta"</span>
+<span class="ln">  - model_name: coding-respaldo</span>
+<span class="ln">    litellm_params:</span>
+<span class="ln">      model: openai/modelo-de-respaldo</span>
+<span class="ln">      mock_response: "Respuesta simulada del respaldo."</span>
+<span class="ln">  - model_name: general-default</span>
+<span class="ln">    litellm_params:</span>
+<span class="ln">      model: openai/modelo-general</span>
+<span class="ln">      mock_response: "Respuesta simulada del modelo general."</span>
+<span class="ln"></span>
+<span class="ln">litellm_settings:</span>
+<span class="ln">  num_retries: 1</span>
+<span class="ln">  fallbacks: [{"coding-default": ["coding-respaldo"]}]</span>
+<span class="ln"></span>
+<span class="ln">general_settings:</span>
+<span class="ln">  master_key: sk-fabrica-local-ejemplo</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 21 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea también <code>pedido.json</code>, el cuerpo de la llamada de un agente:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{"model": "coding-default", "messages": [{"role": "user", "content": "Escribe un saludo para el sitio de la clínica."}]}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Arranca la puerta. En Windows hay que forzar UTF-8 antes, porque el arranque imprime caracteres que la consola no entiende:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>$env:PYTHONUTF8 = "1"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\litellm --config config.yaml --host 127.0.0.1 --port 4000</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>.venv/bin/litellm --config config.yaml --host 127.0.0.1 --port 4000</code><button type="button" class="copiar">Copiar</button></div></div></div><p>El arranque puede tardar casi un minuto. Cuando veas «Application startup complete», abre la terminal 2, entra a la misma carpeta y llama a la puerta con el alias <code>coding-default</code>. La opción <code>-i</code> muestra las cabeceras de la respuesta:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -s -i http://127.0.0.1:4000/v1/chat/completions -H "Authorization: Bearer sk-fabrica-local-ejemplo" -H "Content-Type: application/json" -d "@pedido.json"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -s -i http://127.0.0.1:4000/v1/chat/completions -H "Authorization: Bearer sk-fabrica-local-ejemplo" -H "Content-Type: application/json" -d @pedido.json</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Busca en las cabeceras <code>x-litellm-model-group</code>, <code>x-litellm-attempted-retries</code> y <code>x-litellm-attempted-fallbacks</code>. ¿Qué alias contestó realmente? ¿Cuántos reintentos y cuántos respaldos hubo? Verás también <code>x-litellm-key-spend</code>, el gasto acumulado de la clave: sin una base de datos conectada no hay un total que mostrar, y por eso el capítulo lo deja para la sección de presupuestos. (La primera llamada tarda unos segundos porque la puerta calienta; las siguientes son rápidas).</span></li><li><span>Lee el campo <code>model</code> del cuerpo. Cuando contestó el respaldo, es el modelo que respondió, no el alias que pediste. Solo vale en este caso: si el alias no cae al respaldo, <code>model</code> trae el alias tal cual, como verás en el paso siguiente.</span></li><li><span>Cambia <code>coding-default</code> por <code>general-default</code> en <code>pedido.json</code> y repite. Ahora no hay respaldo, y <code>model</code> trae el alias <code>general-default</code>.</span></li><li><span>Pregúntale a la puerta qué alias ofrece: llama a <code>http://127.0.0.1:4000/v1/models</code> con el mismo encabezado <code>Authorization</code>.</span></li><li><span>Para usar un modelo real, reemplaza el <code>model</code> y el <code>api_key: os.environ/…</code> del alias por los de un proveedor tuyo, quita <code>mock_response</code> y <code>api_base</code>, y exporta la clave en una variable de entorno. El resto de la práctica no cambia.</span></li><li><span>Cuando termines, vuelve a la terminal 1 y detén la puerta con Ctrl+C.</span></li></ol><p><b>Qué observar:</b> el agente (tu <code>curl</code>) pidió <code>coding-default</code> y nunca supo que el proveedor primario estaba caído: la puerta cambió de proveedor y devolvió una respuesta con el nombre del modelo que contestó. Eso es lo que hace posible que un agente siga trabajando cuando un proveedor falla. La clave <code>sk-fabrica-local-ejemplo</code> es de ejemplo y solo vale en tu máquina.</p></div></section>
+<section><h2>Respaldo entre modelos, reintentos y límites de tasa</h2><div class="prose"><p>Un modelo en un servicio remoto falla de formas distintas, y cada una pide una respuesta distinta:</p><ul><li><b>Error de red o tiempo agotado</b> (<i>timeout</i>): la llamada no llegó o no volvió. Se reintenta la misma llamada.</li><li><b>Límite de tasa</b> (<i>rate limit</i>, código HTTP 429): el proveedor dice «estás pidiendo demasiado rápido». Los proveedores limitan las peticiones por minuto (<i>RPM</i>, <i>requests per minute</i>) y los tokens por minuto (<i>TPM</i>, <i>tokens per minute</i>). Se espera un poco y se reintenta, o se pasa a otro proveedor.</li><li><b>Servicio no disponible</b> (500, 502, 503): el proveedor tiene un problema. Se reintenta una o dos veces y, si sigue, se pasa al respaldo.</li><li><b>Error del cliente</b> (400, 401, 403): la petición está mal hecha o la clave no sirve. Reintentar no ayuda: se informa.</li></ul><p>En LiteLLM hay tres ajustes que cubren casi todo. <code>num_retries</code> es cuántas veces se repite una llamada que falló con un error que vale la pena reintentar. <code>fallbacks</code> es la lista de aliases a los que se pasa cuando el grupo de modelos se agotó: <code>[{"coding-default": ["coding-respaldo"]}]</code> dice «si <code>coding-default</code> falla después de los reintentos, usa <code>coding-respaldo</code>». Y el <b>enfriamiento</b> (<i>cooldown</i>) saca temporalmente del reparto a un despliegue que viene fallando, para no seguir golpeándolo. Si en un grupo hay varios despliegues del mismo alias (por ejemplo, dos cuentas del mismo proveedor), la puerta reparte la carga entre ellos y puede respetar los RPM y TPM de cada uno.</p><p>Un patrón general de los clientes de red es que las esperas entre reintentos no sean fijas: se alargan en cada intento (por ejemplo 1 segundo, luego 2, luego 4, como ilustración del patrón) y llevan un poco de azar, para que cien llamadas que fallaron a la vez no vuelvan todas en el mismo instante. Cada biblioteca lo configura a su manera; en LiteLLM, las esperas y los ajustes de reintento se revisan en la documentación de fiabilidad que está al final del capítulo.</p></div><figure class="fig fig-flujo" id="05-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 470" style="min-width:688px" role="img" aria-label="Una llamada por la puerta con reintento y respaldo: el agente pide coding-default con la clave de su misión, la puerta traduce el alias al proveedor A, recibe un 429 de límite de tasa, espera y reintenta, recibe un 503, pasa al proveedor B, que responde; la puerta devuelve la respuesta al agente y registra el costo">
+  <defs><marker id="d52-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d52-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d52-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker></defs>
+  <rect x="20" y="14" width="140" height="46" rx="8" class="c-apl"/>
+  <text x="90.0" y="34.0" class="t t-b" text-anchor="middle">Agente</text>
+  <text x="90.0" y="48.0" class="t t-s" text-anchor="middle">static-web-developer</text>
+  <line x1="90" y1="60" x2="90" y2="440" class="vida" style="stroke-width:1.4"/>
+  <rect x="260" y="14" width="140" height="46" rx="8" class="c-red"/>
+  <text x="330.0" y="34.0" class="t t-b" text-anchor="middle">Puerta</text>
+  <text x="330.0" y="48.0" class="t t-s" text-anchor="middle">LiteLLM</text>
+  <line x1="330" y1="60" x2="330" y2="440" class="vida" style="stroke-width:1.4"/>
+  <rect x="490" y="14" width="140" height="46" rx="8" class="d-inet"/>
+  <text x="560.0" y="34.0" class="t t-b" text-anchor="middle">Proveedor A</text>
+  <text x="560.0" y="48.0" class="t t-s" text-anchor="middle">primario</text>
+  <line x1="560" y1="60" x2="560" y2="440" class="vida" style="stroke-width:1.4"/>
+  <rect x="710" y="14" width="140" height="46" rx="8" class="d-inet"/>
+  <text x="780.0" y="34.0" class="t t-b" text-anchor="middle">Proveedor B</text>
+  <text x="780.0" y="48.0" class="t t-s" text-anchor="middle">respaldo</text>
+  <line x1="780" y1="60" x2="780" y2="440" class="vida" style="stroke-width:1.4"/>
+  <line x1="94" y1="96" x2="326" y2="96" class="ln" style="stroke-width:1.8" marker-end="url(#d52-muted)"/>
+  <text x="210.0" y="89" class="t t-s t-b" text-anchor="middle">① POST model=coding-default</text>
+  <text x="210.0" y="110" class="t t-s t-m" text-anchor="middle">clave virtual de la misión M-0001</text>
+  <text x="338" y="138" class="t t-s k-red t-b">② alias → proveedor A</text>
+  <text x="338" y="152" class="t t-s t-m">revisa clave y presupuesto</text>
+  <line x1="334" y1="180" x2="556" y2="180" class="ln" style="stroke-width:1.8" marker-end="url(#d52-muted)"/>
+  <text x="445.0" y="173" class="t t-s t-b" text-anchor="middle">③ llamada al modelo</text>
+  <line x1="556" y1="214" x2="334" y2="214" class="ln ln-d s-warm" style="stroke-width:1.8" marker-end="url(#d52-warm)"/>
+  <text x="445.0" y="207" class="t t-s t-b" text-anchor="middle">④ 429 límite de tasa</text>
+  <text x="338" y="244" class="t t-s k-red t-b">⑤ espera y reintenta (1 de 1)</text>
+  <line x1="334" y1="274" x2="556" y2="274" class="ln" style="stroke-width:1.8" marker-end="url(#d52-muted)"/>
+  <text x="445.0" y="267" class="t t-s t-b" text-anchor="middle">⑥ llamada de nuevo</text>
+  <line x1="556" y1="308" x2="334" y2="308" class="ln ln-d s-warm" style="stroke-width:1.8" marker-end="url(#d52-warm)"/>
+  <text x="445.0" y="301" class="t t-s t-b" text-anchor="middle">⑦ 503 no disponible</text>
+  <text x="338" y="338" class="t t-s k-red t-b">⑧ respaldo: coding-respaldo</text>
+  <line x1="334" y1="368" x2="776" y2="368" class="ln" style="stroke-width:1.8" marker-end="url(#d52-muted)"/>
+  <text x="555.0" y="361" class="t t-s t-b" text-anchor="middle">⑨ llamada al respaldo</text>
+  <line x1="776" y1="402" x2="334" y2="402" class="ln ln-d s-enl" style="stroke-width:1.8" marker-end="url(#d52-enl)"/>
+  <text x="555.0" y="395" class="t t-s t-b" text-anchor="middle">⑩ 200 respuesta</text>
+  <line x1="326" y1="432" x2="94" y2="432" class="ln ln-d s-enl" style="stroke-width:1.8" marker-end="url(#d52-enl)"/>
+  <text x="210.0" y="425" class="t t-s t-b" text-anchor="middle">⑪ 200 + costo en la cabecera</text>
+  <text x="20" y="458" class="t t-s t-m">La respuesta lleva el nombre del modelo que contestó: el agente sabe que fue el respaldo.</text>
+</svg></div><figcaption><b>Una llamada con reintento y respaldo.</b> De arriba hacia abajo corre el tiempo. El agente pide <code>coding-default</code> con la clave virtual de su misión (①). La puerta resuelve el alias y llama al proveedor A (②, ③). Este responde 429 (④); la puerta espera y reintenta (⑤, ⑥); recibe un 503 (⑦) y, agotado el único reintento, usa el respaldo (⑧, ⑨). El proveedor B responde (⑩) y la puerta devuelve la respuesta con el costo (⑪). Para el agente es una sola llamada que tardó más.</figcaption></figure><div class="prose"><p>Dos cuidados que importan en una fábrica y no tanto en una demostración:</p><ol class="steps"><li><span><b>El respaldo cambia el costo y la calidad.</b> Un respaldo que cuesta el doble o que rinde peor no es gratis. La puerta registra qué modelo contestó, y la fábrica puede decidir, con una política, qué hacer: seguir con el respaldo, o detener la misión si la tarea exige el modelo principal.</span></li><li><span><b>Un reintento puede cobrar dos veces.</b> Si la llamada se cortó después de que el proveedor ya había generado la respuesta, el reintento paga otra vez. Por eso los reintentos tienen un máximo bajo y la misión tiene un presupuesto, que es el tema de la sección siguiente.</span></li></ol><p>Prueba el comportamiento con los controles del laboratorio. Verás por qué un solo reintento y un respaldo hacen mucha diferencia, y cuándo ninguno de los dos alcanza.</p></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Simula la puerta: cae el proveedor principal y mira el respaldo, la latencia y el costo</h3></div><p class="hint">Elige cómo está el proveedor A (sano, con límite de tasa o caído), cuántos reintentos permite la puerta y si hay respaldo. Mira los intentos de una llamada, el tiempo total y el costo, y cuántas de cien llamadas terminan bien. Después apaga el respaldo con el proveedor caído, y busca cuántos reintentos hacen falta cuando el proveedor solo está limitado.</p><style>
+[id="05-lab-1"] .c5l1-lienzo{overflow-x:auto;border-radius:8px}
+[id="05-lab-1"] .c5l1-svg{min-width:540px;width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="05-lab-1"] .c5l1-svg text{font:500 11px var(--f-display);fill:var(--muted)}
+[id="05-lab-1"] .c5l1-svg text.b{font-weight:700;fill:var(--ink)}
+[id="05-lab-1"] .c5l1-fila{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 .86rem var(--f-display);align-items:center}
+[id="05-lab-1"] .c5l1-fila label{display:flex;align-items:center;gap:6px}
+[id="05-lab-1"] .c5l1-fila select{font:inherit;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+<div class="c5l1-fila">
+  <label>Proveedor A (el de coding-default)
+    <select id="c5l1-modo">
+      <option value="sano">sano</option>
+      <option value="limitado" selected>con límite de tasa (429)</option>
+      <option value="lento">lento: se pasa del plazo</option>
+      <option value="caido">caído (503)</option>
+    </select></label>
+  <label><input type="checkbox" id="c5l1-resp" checked> Respaldo configurado (coding-respaldo)</label>
+</div>
+<div class="ctls">
+  <label class="ctl">Reintentos antes de pasar al respaldo <output id="c5l1-vr"></output><input type="range" id="c5l1-r" min="0" max="3" step="1" value="1"></label>
+</div>
+<div class="c5l1-lienzo"><svg class="c5l1-svg" id="c5l1-svg" viewBox="0 0 620 260" role="img" aria-label="Línea de tiempo de una llamada con sus intentos al proveedor A, las esperas y el respaldo, y debajo una barra con el resultado de cien llamadas"></svg></div>
+<div class="legend"><span><i style="background:var(--c-enl)"></i>respondió bien</span><span><i style="background:var(--warm)"></i>falló</span><span><i style="background:var(--c-tra)"></i>respaldo</span></div>
+<div class="readout texto" id="c5l1-out" aria-live="polite"></div></div></section>
+<section><h2>Claves virtuales y presupuestos por equipo, por fábrica y por misión</h2><div class="prose"><p>Las claves reales de los proveedores se quedan en la puerta. A los agentes, y a las personas, les da <b>claves virtuales</b> (<i>virtual keys</i>): credenciales que solo valen en la puerta y que llevan sus propias reglas. Una clave virtual de LiteLLM puede traer, entre otras cosas, la lista de alias que permite, un presupuesto máximo (<code>max_budget</code>), un periodo de renovación del presupuesto (<code>budget_duration</code>), una duración (<code>duration</code>) y metadatos (<code>metadata</code>). Las crea una llamada a <code>/key/generate</code> con la clave maestra, y requieren que la puerta tenga una base de datos <b>PostgreSQL</b> (el sistema de bases de datos de código abierto que ya viste en el diagrama de la puerta) conectada, la que el capítulo 6 incorpora a la fábrica (por eso la práctica de este capítulo no las usa).</p><p>Las claves se agrupan en una jerarquía que sigue la de la organización:</p><ul><li>La <b>plataforma</b> tiene un tope mensual de gasto en modelos: es el que revisa Gaspar con finanzas.</li><li>Cada <b>fábrica</b> (la de sitios estáticos, más adelante la de aplicaciones web) tiene el suyo. Una fábrica que se desboca no se come el presupuesto de las otras.</li><li>El <b>equipo de plataforma</b> tiene una clave para sus pruebas: así lo que gasta Gaspar probando no se mezcla con lo que gastan las misiones.</li><li>Cada <b>misión</b> recibe su propia clave, creada al empezar y válida solo hasta que termine. Su presupuesto sale de la solicitud de la misión (<code>budgetUsd</code>); el desarrollador de la línea de sitios tiene un límite de 5 USD por misión.</li></ul></div><figure class="fig fig-esquema" id="05-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:688px" role="img" aria-label="Jerarquía de claves y presupuestos: la plataforma tiene un tope mensual; de ahí cuelgan la fábrica static-web, con su tope, y las claves del equipo de plataforma; de la fábrica cuelga una clave virtual por misión, cada una con su presupuesto de 5 USD y su vencimiento">
+  <defs><marker id="d53-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+  <rect x="300" y="14" width="260" height="54" rx="10" class="c-red"/>
+  <text x="430.0" y="38.0" class="t t-b" text-anchor="middle">Plataforma</text>
+  <text x="430.0" y="52.0" class="t t-s" text-anchor="middle">tope mensual de todos los modelos</text>
+  <rect x="120" y="110" width="260" height="54" rx="10" class="c-tra"/>
+  <text x="250.0" y="134.0" class="t t-b" text-anchor="middle">Fábrica static-web</text>
+  <text x="250.0" y="148.0" class="t t-s" text-anchor="middle">tope mensual de la fábrica</text>
+  <rect x="480" y="110" width="260" height="54" rx="10" class="d-casa"/>
+  <text x="610.0" y="134.0" class="t t-b" text-anchor="middle">Equipo de plataforma</text>
+  <text x="610.0" y="148.0" class="t t-s" text-anchor="middle">clave de Gaspar para pruebas</text>
+  <path d="M430 68 L430 90 L250 90 L250 108" class="ln" style="stroke-width:1.8" marker-end="url(#d53-muted)"/>
+  <path d="M430 68 L430 90 L610 90 L610 108" class="ln" style="stroke-width:1.8" marker-end="url(#d53-muted)"/>
+  <rect x="20" y="220" width="160" height="76" rx="10" class="c-fis"/>
+  <text x="100.0" y="248.0" class="t t-s t-b" text-anchor="middle">clave de M-0001</text>
+  <text x="100.0" y="262.0" class="t t-s" text-anchor="middle">tipo: create</text>
+  <text x="100.0" y="276.0" class="t t-s" text-anchor="middle">tope: 5 USD</text>
+  <path d="M250 164 L250 190 L100 190 L100 218" class="ln" style="stroke-width:1.8" marker-end="url(#d53-muted)"/>
+  <rect x="190" y="220" width="160" height="76" rx="10" class="c-fis"/>
+  <text x="270.0" y="248.0" class="t t-s t-b" text-anchor="middle">clave de M-0002</text>
+  <text x="270.0" y="262.0" class="t t-s" text-anchor="middle">tipo: update</text>
+  <text x="270.0" y="276.0" class="t t-s" text-anchor="middle">tope: 5 USD</text>
+  <path d="M250 164 L250 190 L270 190 L270 218" class="ln" style="stroke-width:1.8" marker-end="url(#d53-muted)"/>
+  <rect x="360" y="220" width="160" height="76" rx="10" class="c-fis"/>
+  <text x="440.0" y="248.0" class="t t-s t-b" text-anchor="middle">clave de M-0003</text>
+  <text x="440.0" y="262.0" class="t t-s" text-anchor="middle">tipo: fix</text>
+  <text x="440.0" y="276.0" class="t t-s" text-anchor="middle">tope: 5 USD</text>
+  <path d="M250 164 L250 190 L440 190 L440 218" class="ln" style="stroke-width:1.8" marker-end="url(#d53-muted)"/>
+  <rect x="530" y="220" width="310" height="76" rx="10" class="caja"/>
+  <text x="685.0" y="241.0" class="t t-s t-b" text-anchor="middle">Qué lleva cada clave</text>
+  <text x="685.0" y="255.0" class="t t-s" text-anchor="middle">modelos: coding-default y general-default</text>
+  <text x="685.0" y="269.0" class="t t-s" text-anchor="middle">vence al terminar la misión</text>
+  <text x="685.0" y="283.0" class="t t-s" text-anchor="middle">metadatos: misión y producto</text>
+  <text x="20" y="330" class="t t-s">Al llegar al tope, la puerta rechaza la llamada: la clave deja de servir, aunque la plataforma tenga saldo.</text>
+  <text x="20" y="348" class="t t-s">El tope más bajo manda: el de la misión protege a la fábrica, y el de la fábrica protege a la plataforma.</text>
+  <text x="20" y="372" class="t t-s t-m">Los 5 USD de cada misión son el límite del desarrollador de la ficha del curso.</text>
+</svg></div><figcaption><b>Las claves virtuales y sus topes.</b> Arriba, el tope mensual de la plataforma; de él cuelgan la fábrica <code>static-web</code> y la clave del equipo de plataforma. De la fábrica cuelga una clave por misión (<code>M-0001</code>, <code>M-0002</code>, <code>M-0003</code>), cada una con su tope de 5 USD, los alias permitidos y un vencimiento. Al llegar a cualquiera de los topes, la puerta rechaza la llamada: el más bajo es el que manda.</figcaption></figure><div class="prose"><p>La clave por misión resuelve tres problemas a la vez. Primero, <b>el costo de una misión se mide solo</b>: todo lo que gastó la clave <code>M-0001</code> es lo que costó <code>M-0001</code>, sin repartir facturas a mano. Segundo, <b>un agente descontrolado se detiene solo</b>: si una instrucción mal entendida lo lleva a un bucle de llamadas, el tope de la clave lo corta en 5 USD, no en la factura del mes. Tercero, <b>una clave filtrada vale poco</b>: solo sirve para dos alias, tiene un tope y vence al terminar la misión.</p><p>¿Qué hace la fábrica cuando la puerta rechaza una llamada porque se acabó el presupuesto? No lo decide la puerta: lo decide el workflow, con una política. La opción de v0.1 es la más prudente. La tarea falla con el motivo «presupuesto agotado», la misión pasa a <code>awaiting_approval</code> y se le pregunta a una persona si amplía el tope o si cancela. Si cancela, no se publica nada: lo que el agente alcanzó a escribir queda en una rama aislada, sin release.</p></div><div class="caso"><b>Un caso real</b><p>En equipos que empiezan a usar agentes de código, es frecuente descubrir el costo en la factura del mes, cuando una sola tarea que se quedó en un bucle de reintentos ya consumió una parte grande del presupuesto. Con una clave por tarea y un tope bajo, el mismo error cuesta lo que dice el tope y deja un registro: qué agente, qué misión y en qué llamada se cortó.</p></div><div class="prose"><p>En el laboratorio de abajo, la misión M-0001 llama a la puerta unas veinte veces: el analista, el diseñador, el desarrollador (cuyas llamadas se encarecen porque cada una lleva más historia que la anterior) y el revisor. Con los valores iniciales la misión cuesta 2,72 USD de los 5 que tiene. Mueve el tope y mira en qué llamada se corta. Los costos son <b>simulados</b>.</p></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Fija un presupuesto por misión y mira en qué llamada se corta</h3></div><p class="hint">Mueve el presupuesto de la misión M-0001 y el costo base de las llamadas del desarrollador. La gráfica suma el gasto llamada tras llamada; la línea punteada es el tope. Mira qué agente se queda sin presupuesto, qué pasa con la misión y cuánto de lo gastado no sirvió de nada. Cambia el modo de la puerta de «cortar» a «avisar» y compara.</p><style>
+[id="05-lab-2"] .c5l2-lienzo{overflow-x:auto;border-radius:8px}
+[id="05-lab-2"] .c5l2-svg{min-width:540px;width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="05-lab-2"] .c5l2-svg text{font:500 11px var(--f-display);fill:var(--muted)}
+[id="05-lab-2"] .c5l2-svg text.b{font-weight:700;fill:var(--ink)}
+[id="05-lab-2"] .c5l2-fila{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 .86rem var(--f-display);align-items:center}
+[id="05-lab-2"] .c5l2-fila select{font:inherit;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+<div class="ctls">
+  <label class="ctl">Presupuesto de la misión M-0001 <output id="c5l2-vb"></output><input type="range" id="c5l2-b" min="1" max="8" step="0.5" value="5"></label>
+  <label class="ctl">Costo base de una llamada del desarrollador <output id="c5l2-vc"></output><input type="range" id="c5l2-c" min="0.02" max="0.20" step="0.01" value="0.05"></label>
+</div>
+<div class="c5l2-fila">
+  <label>Cuando se llega al tope, la puerta
+    <select id="c5l2-modo">
+      <option value="cortar">rechaza la llamada y la misión espera a una persona</option>
+      <option value="avisar">solo avisa y deja pasar</option>
+    </select></label>
+</div>
+<div class="c5l2-lienzo"><svg class="c5l2-svg" id="c5l2-svg" viewBox="0 0 620 262" role="img" aria-label="Gasto acumulado de la misión llamada por llamada, con barras en tonos de rosa por agente y una línea punteada en el presupuesto"></svg></div>
+<div class="legend"><span><i style="background:color-mix(in srgb,var(--c-apl) 30%,var(--card))"></i>product-analyst (tono más claro)</span><span><i style="background:color-mix(in srgb,var(--c-apl) 50%,var(--card))"></i>designer</span><span><i style="background:color-mix(in srgb,var(--c-apl) 90%,var(--card))"></i>static-web-developer (el más oscuro)</span><span><i style="background:color-mix(in srgb,var(--c-apl) 65%,var(--card))"></i>qa-reviewer</span></div>
+<div class="readout texto" id="c5l2-out" aria-live="polite"></div></div></section>
+<section><h2>Inferencia local con vLLM: cuándo vale la pena y cuándo se difiere</h2><div class="prose"><p>Hasta aquí, todos los modelos están en la nube de un proveedor. Hay otra posibilidad: correr un modelo de pesos abiertos en una máquina propia. <b>vLLM</b> es un motor de inferencia (<i>inference engine</i>) de código abierto para servir modelos de lenguaje con eficiencia; expone, como la puerta, una interfaz compatible con la de OpenAI. La versión actual al escribir este curso es la 0.35.0, con licencia Apache 2.0 (<i>Apache License 2.0</i>, otra licencia de código abierto permisiva). Para la puerta, un servidor vLLM es un proveedor más: se agrega a la lista con su <code>api_base</code>, y un alias puede apuntarle.</p><p>La pregunta que importa no es si se puede, sino <b>si conviene ahora</b>. La inferencia local tiene ventajas reales: los datos no salen de la empresa, no hay cuota de un proveedor, el costo por token baja cuando el uso es alto y constante, y se puede ajustar el modelo. También tiene costos que no se ven en la demostración: una o más <b>GPU</b> (<i>Graphics Processing Unit</i>, unidad de procesamiento gráfico: las tarjetas que aceleran los modelos), que se pagan se usen o no; alguien que actualice y vigile el servidor; y un hecho incómodo, que los modelos abiertos que caben en una GPU modesta suelen rendir menos que los modelos más grandes de los proveedores, y esa brecha se mide con las tareas de la fábrica, no se supone.</p><p>Un cálculo de equilibrio ayuda a ver la escala. Supón (cifras <b>simuladas</b>) una GPU alquilada a 1.500 USD al mes y una API que cobra 3 USD por millón de tokens: el servidor propio empata con la API a 500 millones de tokens por mes, y eso sin contar el trabajo de operarlo. Una fábrica que arranca con una misión a la vez está muy lejos de ese volumen.</p></div><figure class="fig fig-esquema" id="05-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 360" style="min-width:688px" role="img" aria-label="Cuándo vale la pena la inferencia local con vLLM: cuatro preguntas en orden; si los datos no pueden salir, el volumen es alto y constante, hay GPU con quien la opere y el modelo abierto pasa el conjunto fijo de tareas, se usa vLLM para esa tarea; en cualquier otro caso se sigue con la API de un proveedor por la puerta">
+  <defs><marker id="d54-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+  <rect x="20" y="30" width="190" height="66" rx="10" class="d-inet"/>
+  <text x="115.0" y="53.0" class="t t-b k-sis" text-anchor="middle">1</text>
+  <text x="115.0" y="67.0" class="t t-s" text-anchor="middle">¿Hay datos que no</text>
+  <text x="115.0" y="81.0" class="t t-s" text-anchor="middle">pueden salir de la empresa?</text>
+  <line x1="210" y1="63" x2="232" y2="63" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#d54-enl)"/>
+  <text x="115" y="118" class="t t-s t-m" text-anchor="middle">sí ↓ sigue</text>
+  <rect x="232" y="30" width="190" height="66" rx="10" class="d-inet"/>
+  <text x="327.0" y="53.0" class="t t-b k-sis" text-anchor="middle">2</text>
+  <text x="327.0" y="67.0" class="t t-s" text-anchor="middle">¿El volumen es alto</text>
+  <text x="327.0" y="81.0" class="t t-s" text-anchor="middle">y constante todo el mes?</text>
+  <line x1="422" y1="63" x2="444" y2="63" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#d54-enl)"/>
+  <text x="327" y="118" class="t t-s t-m" text-anchor="middle">sí ↓ sigue</text>
+  <rect x="444" y="30" width="190" height="66" rx="10" class="d-inet"/>
+  <text x="539.0" y="53.0" class="t t-b k-sis" text-anchor="middle">3</text>
+  <text x="539.0" y="67.0" class="t t-s" text-anchor="middle">¿Hay GPU y alguien</text>
+  <text x="539.0" y="81.0" class="t t-s" text-anchor="middle">que la opere y actualice?</text>
+  <line x1="634" y1="63" x2="656" y2="63" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#d54-enl)"/>
+  <text x="539" y="118" class="t t-s t-m" text-anchor="middle">sí ↓ sigue</text>
+  <rect x="656" y="30" width="190" height="66" rx="10" class="d-inet"/>
+  <text x="751.0" y="53.0" class="t t-b k-sis" text-anchor="middle">4</text>
+  <text x="751.0" y="67.0" class="t t-s" text-anchor="middle">¿Un modelo abierto pasa</text>
+  <text x="751.0" y="81.0" class="t t-s" text-anchor="middle">el conjunto fijo de tareas?</text>
+  <text x="751" y="118" class="t t-s t-m" text-anchor="middle">sí ↓</text>
+  <rect x="20" y="140" width="818" height="56" rx="10" class="d-inet"/>
+  <text x="429.0" y="165.0" class="t t-b" text-anchor="middle">Se usa vLLM local para esa tarea</text>
+  <text x="429.0" y="179.0" class="t t-s" text-anchor="middle">el alias apunta a tu servidor; el resto sigue por la API de un proveedor</text>
+  <rect x="20" y="226" width="818" height="62" rx="10" class="caja"/>
+  <text x="429.0" y="254.0" class="t t-b" text-anchor="middle">Si alguna respuesta es «no»: se sigue con la API de un proveedor por la puerta</text>
+  <text x="429.0" y="268.0" class="t t-s" text-anchor="middle">es el caso de la primera versión de la fábrica: la inferencia local se difiere hasta tener datos</text>
+  <text x="20" y="318" class="t t-s">Para el primer sitio de Código Ejemplo la respuesta a la pregunta 1 es «no»: los datos de la clínica son de su sitio público.</text>
+  <text x="20" y="336" class="t t-s t-m">Las cuatro respuestas «sí» juntas son raras al empezar; por eso la inferencia local se difiere.</text>
+</svg></div><figcaption><b>Cuándo vale la pena vLLM.</b> Cuatro preguntas, en orden: si hay datos que no pueden salir de la empresa, si el volumen es alto y constante, si hay GPU y quien la opere, y si un modelo abierto pasa el conjunto fijo de tareas de la fábrica. Con cuatro «sí», una tarea se atiende en local. Con cualquier «no», se sigue con la API de un proveedor por la puerta. Es el caso de la primera versión de la fábrica, y por eso el diseño difiere la inferencia local.</figcaption></figure><div class="prose"><p>Para Código Ejemplo, la respuesta de hoy es «diferir». Los datos de la clínica que entran al sitio son los de su página pública, el volumen es el de unas pocas misiones al día y no hay GPU. Pero el diseño no se cierra la puerta: como la puerta ya existe, el día que una tarea cumpla las cuatro condiciones (por ejemplo, el análisis de repositorios de un cliente que exige que el código no salga de su red), se agrega un alias y se prueba, sin cambiar un solo agente.</p></div></section>
+<section><h2>Cambiar de modelo sin tocar a los agentes</h2><div class="prose"><p>Cada pocos meses sale un modelo mejor, más barato o ambas cosas, y de vez en cuando se retira uno que la fábrica usaba. Una fábrica que depende de un nombre de modelo escrito en cada agente tendría que editar y volver a revisar seis archivos. Con la puerta, el cambio es una línea en un archivo.</p><p>Pero que sea fácil no significa que sea gratis de verificar. El procedimiento es:</p><ol class="steps"><li><span><b>Editar el alias</b> en una rama: <code>coding-default</code> apunta al modelo nuevo.</span></li><li><span><b>Correr el conjunto fijo de tareas</b> de la fábrica (capítulo 21), las mismas de siempre, con el modelo nuevo.</span></li><li><span><b>Comparar</b> puntajes, costo y tiempo contra los de la versión actual.</span></li><li><span><b>Publicar el cambio o volver atrás.</b> Las misiones que ya están corriendo no cambian: su versión de la configuración se fijó al empezar, como se fijan las versiones de agentes y skills (capítulo 7).</span></li></ol></div><figure class="fig fig-esquema" id="05-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:688px" role="img" aria-label="Cambiar de modelo sin tocar a los agentes: los cuatro agentes siempre piden el mismo alias; la tabla de la puerta, que vive en Git, apunta coding-default al modelo grande del proveedor A en la versión 1 y a otro modelo en la versión 2 después de pasar el conjunto fijo de tareas; los agentes no cambian">
+  <defs><marker id="d55-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+  <rect x="20" y="20" width="220" height="150" rx="10" class="c-apl"/>
+  <text x="130.0" y="71.0" class="t t-b" text-anchor="middle">Agentes (sin cambios)</text>
+  <text x="130.0" y="85.0" class="t t-s t-mono" text-anchor="middle">static-web-developer</text>
+  <text x="130.0" y="99.0" class="t t-s t-mono" text-anchor="middle">model: coding-default</text>
+  <text x="130.0" y="113.0" class="t t-s t-mono" text-anchor="middle">qa-reviewer</text>
+  <text x="130.0" y="127.0" class="t t-s t-mono" text-anchor="middle">model: general-default</text>
+  <rect x="330" y="20" width="200" height="150" rx="10" class="c-red"/>
+  <text x="430.0" y="78.0" class="t t-b" text-anchor="middle">Puerta</text>
+  <text x="430.0" y="92.0" class="t t-s" text-anchor="middle">tabla de alias</text>
+  <text x="430.0" y="106.0" class="t t-s t-mono" text-anchor="middle">infrastructure/litellm/</text>
+  <text x="430.0" y="120.0" class="t t-s t-mono" text-anchor="middle">config.yaml</text>
+  <line x1="240" y1="95" x2="328" y2="95" class="ln" style="stroke-width:1.8" marker-end="url(#d55-muted)"/>
+  <rect x="620" y="20" width="220" height="62" rx="10" class="d-inet"/>
+  <text x="730.0" y="41.0" class="t t-s t-b" text-anchor="middle">v1 · hoy</text>
+  <text x="730.0" y="55.0" class="t t-s" text-anchor="middle">coding-default → modelo X</text>
+  <text x="730.0" y="69.0" class="t t-s" text-anchor="middle">del proveedor A</text>
+  <rect x="620" y="108" width="220" height="62" rx="10" class="d-inet ln-d"/>
+  <text x="730.0" y="129.0" class="t t-s t-b" text-anchor="middle">v2 · propuesta</text>
+  <text x="730.0" y="143.0" class="t t-s" text-anchor="middle">coding-default → modelo Y</text>
+  <text x="730.0" y="157.0" class="t t-s" text-anchor="middle">de otro proveedor</text>
+  <line x1="530" y1="70" x2="618" y2="50" class="ln" style="stroke-width:1.8" marker-end="url(#d55-muted)"/>
+  <line x1="530" y1="120" x2="618" y2="138" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#d55-muted)"/>
+  <text x="20" y="214" class="t t-xs t-b t-m">LOS PASOS DEL CAMBIO</text>
+  <rect x="20" y="228" width="196" height="70" rx="8" class="caja"/>
+  <text x="118.0" y="260.0" class="t t-s t-b" text-anchor="middle">1. Editar el alias</text>
+  <text x="118.0" y="274.0" class="t t-s" text-anchor="middle">un cambio de una línea en Git</text>
+  <line x1="216" y1="263" x2="232" y2="263" class="ln" style="stroke-width:1.8" marker-end="url(#d55-muted)"/>
+  <rect x="232" y="228" width="196" height="70" rx="8" class="caja"/>
+  <text x="330.0" y="260.0" class="t t-s t-b" text-anchor="middle">2. Correr el conjunto fijo</text>
+  <text x="330.0" y="274.0" class="t t-s" text-anchor="middle">mismas tareas, modelo nuevo</text>
+  <line x1="428" y1="263" x2="444" y2="263" class="ln" style="stroke-width:1.8" marker-end="url(#d55-muted)"/>
+  <rect x="444" y="228" width="196" height="70" rx="8" class="caja"/>
+  <text x="542.0" y="260.0" class="t t-s t-b" text-anchor="middle">3. Comparar</text>
+  <text x="542.0" y="274.0" class="t t-s" text-anchor="middle">puntaje, costo y tiempo</text>
+  <line x1="640" y1="263" x2="656" y2="263" class="ln" style="stroke-width:1.8" marker-end="url(#d55-muted)"/>
+  <rect x="656" y="228" width="196" height="70" rx="8" class="caja"/>
+  <text x="754.0" y="260.0" class="t t-s t-b" text-anchor="middle">4. Publicar o volver</text>
+  <text x="754.0" y="274.0" class="t t-s" text-anchor="middle">misiones en curso intactas</text>
+  <text x="20" y="332" class="t t-s">Ningún archivo de agente, skill ni workflow se modifica. Si el modelo nuevo rinde peor, se vuelve a la v1 con otro cambio de una línea.</text>
+  <text x="20" y="352" class="t t-s t-m">El conjunto fijo de tareas y las métricas honestas son del capítulo 21.</text>
+</svg></div><figcaption><b>Cambiar de modelo sin tocar a los agentes.</b> Arriba a la izquierda, los agentes no cambian: siguen pidiendo <code>coding-default</code> y <code>general-default</code>. En el centro, la puerta con su tabla de alias, que vive en Git. A la derecha, la versión 1 (modelo X del proveedor A) y la propuesta de la versión 2 (modelo Y de otro proveedor). Abajo, los cuatro pasos del cambio: editar, correr el conjunto fijo, comparar y publicar o volver.</figcaption></figure><div class="prose"><p>Hay una trampa que el alias no resuelve por sí solo. Dos modelos pueden aceptar el mismo formato de pedido y comportarse distinto: uno es más obediente con las instrucciones largas, otro llama herramientas con más frecuencia, otro gasta más tokens en la misma tarea. Por eso el paso 2 no es opcional, y por eso el alias nunca se cambia «porque el otro está de oferta». También hay que cuidar lo que se envía como instrucciones: algunas funciones (como la caché de prompts o el modo de razonamiento extendido) son propias de un proveedor, y la puerta las traduce solo en parte.</p><p><b>Una sola puerta a los modelos, con alias y presupuesto.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué un agente de la fábrica no tiene la clave real de un proveedor?</summary><p>Porque las claves viven solo en la puerta. Un agente que se equivoca, o que recibe una instrucción maliciosa, no tiene qué filtrar; solo tiene una clave virtual con tope y vencimiento.</p></details><details><summary>¿Para qué sirve un alias como <code>coding-default</code>?</summary><p>Para que los agentes pidan un tipo de tarea y no un modelo concreto. La puerta decide qué modelo real lo atiende, y cambiarlo es editar una línea de configuración, sin tocar a los agentes.</p></details><details><summary>¿Por qué el <code>qa-reviewer</code> usa <code>general-default</code> y no <code>coding-default</code>?</summary><p>Para que quien revisa pueda ser un modelo distinto del que escribió el código y no comparta sus puntos ciegos.</p></details><details><summary>Una llamada recibe un 429 y después un 503. ¿Qué hace la puerta con <code>num_retries: 1</code> y un respaldo configurado?</summary><p>Reintenta una vez; si el fallo sigue, pasa al alias de respaldo y devuelve su respuesta con el nombre del modelo que contestó.</p></details><details><summary>¿Qué resuelve una clave virtual por misión que una clave por equipo no resuelve?</summary><p>El costo de cada misión se mide solo, un bucle descontrolado se corta en el tope de esa misión y una clave filtrada solo sirve para esa misión y hasta que termine.</p></details><details><summary>¿Qué hace la fábrica cuando la puerta rechaza una llamada por presupuesto agotado?</summary><p>La tarea falla con ese motivo y el workflow, por política, deja la misión a la espera de una persona que amplíe el tope o cancele. Nada se publica.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un <i>token</i> y por qué dos modelos cuentan distinto el mismo texto?<small>Pista: busca «byte-pair encoding» y «tokenizer».</small></li><li>¿Qué significa que una interfaz sea «compatible con OpenAI» y qué partes suelen no serlo entre proveedores?<small>Pista: mira la documentación de compatibilidad de un proveedor y busca qué parámetros ignora.</small></li><li>¿Qué es la caché de prompts (<i>prompt caching</i>) y cuándo abarata una llamada?<small>Pista: busca «prompt caching» y «cached input tokens» en la documentación de un proveedor.</small></li><li>¿Qué hace el <i>batching continuo</i> (<i>continuous batching</i>) de vLLM y por qué importa para el costo por token?<small>Pista: busca «PagedAttention» y «continuous batching».</small></li><li>¿Qué es la cuantización (<i>quantization</i>) de un modelo y qué se pierde al hacerla?<small>Pista: busca «LLM quantization 4-bit».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.litellm.ai/docs/proxy/configs" target="_blank" rel="noopener">LiteLLM: configuración del proxy <small>documentación, en inglés</small></a><a class="vid" href="https://docs.litellm.ai/docs/proxy/virtual_keys" target="_blank" rel="noopener">LiteLLM: claves virtuales y presupuestos <small>documentación, en inglés</small></a><a class="vid" href="https://docs.litellm.ai/docs/proxy/reliability" target="_blank" rel="noopener">LiteLLM: respaldo y reintentos <small>documentación, en inglés</small></a><a class="vid" href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener">vLLM: servidor compatible con OpenAI <small>documentación, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/arneses/04-puerta-a-los-modelos.html" target="_blank" rel="noopener">Cómo construir un arnés: la puerta a los modelos <small>curso hermano, el mecanismo general</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const MODOS={
+    sano:    {p:0,  tf:0,   fac:0,    err:''},
+    limitado:{p:.6, tf:.2,  fac:0,    err:'429'},
+    lento:   {p:1,  tf:8,   fac:.03,  err:'plazo'},
+    caido:   {p:1,  tf:.3,  fac:0,    err:'503'}
+  };
+  const TOK=2,TB=2.5,CA=.03,CB=.04;
+  const f1=v=>v.toFixed(1).replace('.',',');
+  const usd=v=>'US$ '+v.toFixed(3).replace('.',',');
+  const C=v=>'var('+v+')';
+  function unaLlamada(m,r,resp){
+    // secuencia determinista de la llamada de ejemplo
+    const ev=[];let t=0,ok=false,costo=0;
+    for(let i=0;i<=r;i++){
+      const falla=m.p===0?false:(m.p===.6?i<2:true);
+      if(!falla){ev.push({k:'ok',a:t,b:t+TOK,txt:'A intento '+(i+1)});t+=TOK;costo+=CA;ok=true;break;}
+      ev.push({k:'mal',a:t,b:t+m.tf,txt:'A intento '+(i+1)+(m.err?' · '+(m.err==='plazo'?'plazo':m.err):'')});t+=m.tf;costo+=m.fac;
+      if(i<r){const w=Math.pow(2,i);ev.push({k:'esp',a:t,b:t+w,txt:'espera'});t+=w;}
+    }
+    let porB=false;
+    if(!ok&&resp){ev.push({k:'resp',a:t,b:t+TB,txt:'respaldo B'});t+=TB;costo+=CB;ok=true;porB=true;}
+    return {ev,t,ok,costo,porB};
+  }
+  function cien(m,r,resp){
+    const p=m.p;let okA=0,tprom=0,cprom=0;
+    let tfail=0;                                   // tiempo gastado en intentos fallidos y esperas hasta agotar A
+    for(let i=0;i<=r;i++){
+      const pi=Math.pow(p,i);                      // prob. de llegar al intento i
+      okA+=pi*(1-p);
+      tprom+=pi*(1-p)*(tfail+TOK);
+      cprom+=pi*(1-p)*(i*m.fac+CA);
+      tfail+=m.tf+(i<r?Math.pow(2,i):0);
+    }
+    const agot=Math.pow(p,r+1);
+    const cA=r*0;                                   // (sin uso)
+    const costoFalla=(r+1)*m.fac;
+    if(resp){tprom+=agot*(tfail+TB);cprom+=agot*(costoFalla+CB);}
+    else{tprom+=agot*tfail;cprom+=agot*costoFalla;}
+    return {okA:okA*100,porB:resp?agot*100:0,mal:resp?0:agot*100,t:tprom,c:cprom};
+  }
+  function pintar(){
+    const m=MODOS[$('#c5l1-modo').value],r=+$('#c5l1-r').value,resp=$('#c5l1-resp').checked;
+    $('#c5l1-vr').textContent=r;
+    const L=unaLlamada(m,r,resp),S=cien(m,r,resp);
+    const X0=120,W=480,T=Math.max(L.t*1.05,4),X=t=>X0+t/T*W;
+    let s='<text x="10" y="16" class="b">Una llamada: intentos y esperas</text>';
+    L.ev.forEach((e,i)=>{
+      const y=26+i*26,col=e.k==='ok'?'--c-enl':(e.k==='mal'?'--warm':(e.k==='resp'?'--c-tra':'--muted'));
+      s+=`<text x="10" y="${y+15}">${e.txt}</text>`;
+      if(e.k==='esp')s+=`<rect x="${X(e.a)}" y="${y+6}" width="${Math.max(X(e.b)-X(e.a),2)}" height="8" rx="3" style="fill:none;stroke:var(--muted);stroke-dasharray:3 3"/><text x="${X(e.b)+4}" y="${y+15}">${f1(e.b-e.a)} s</text>`;
+      else s+=`<rect x="${X(e.a)}" y="${y+2}" width="${Math.max(X(e.b)-X(e.a),3)}" height="20" rx="4" style="fill:var(${col});opacity:.75;stroke:var(${col})"/><text x="${X(e.b)+4}" y="${y+16}">${f1(e.b-e.a)} s</text>`;
+    });
+    if(!L.ok)s+=`<text x="${X0}" y="${26+L.ev.length*26+14}" style="fill:var(--warm);font-weight:700">la llamada falla: no hay respaldo y se acabaron los reintentos</text>`;
+    s+=`<text x="610" y="16" text-anchor="end" class="b">total ${f1(L.t)} s</text>`;
+    // cien llamadas
+    const yb=190;
+    s+=`<text x="10" y="${yb-8}" class="b">Cien llamadas seguidas</text>`;
+    let x=X0;
+    [[S.okA,'--c-enl'],[S.porB,'--c-tra'],[S.mal,'--warm']].forEach(([v,c])=>{const w=v/100*W;if(w>0.4){s+=`<rect x="${x}" y="${yb}" width="${w}" height="26" style="fill:var(${c});opacity:.8"/>`;if(w>34)s+=`<text x="${x+w/2}" y="${yb+17}" text-anchor="middle" style="fill:var(--card);font-weight:700">${Math.round(v)}</text>`;x+=w;}});
+    s+=`<rect x="${X0}" y="${yb}" width="${W}" height="26" fill="none" style="stroke:var(--line)"/>`;
+    s+=`<text x="${X0}" y="${yb+44}">tiempo medio ${f1(S.t)} s · costo medio ${usd(S.c)} por llamada</text>`;
+    $('#c5l1-svg').innerHTML=s;
+    let h=`<span class="big">${L.ok?(L.porB?'La llamada terminó en el respaldo':'La llamada terminó en el proveedor A'):'La llamada falló'} · ${f1(L.t)} s · ${usd(L.costo)}</span>`;
+    h+=`<span>De cada cien llamadas: ${Math.round(S.okA)} terminan en A, ${Math.round(S.porB)} en el respaldo y ${Math.round(S.mal)} fallan.</span>`;
+    if(S.mal>0.5)h+=`<span class="warn">Sin respaldo, ${Math.round(S.mal)} de cada 100 llamadas fallan: cada una es una tarea que se detiene a media misión.</span>`;
+    if(L.porB)h+=`<span>El respaldo cuesta ${usd(CB)} por llamada contra ${usd(CA)} del proveedor A: pasar a él encarece la misión un ${Math.round((CB/CA-1)*100)} %.</span>`;
+    if($('#c5l1-modo').value==='lento'){h+=`<span class="warn">Con el proveedor lento, cada intento se corta a los 8 s pero el proveedor igual lo cobra: cada reintento suma ${usd(m.fac)} sin dar respuesta.</span>`;}
+    if($('#c5l1-modo').value==='limitado'&&r<2&&!resp)h+='<span>Con límite de tasa, un solo reintento no alcanza: en esta llamada hacen falta dos esperas. Sube los reintentos a 2.</span>';
+    if($('#c5l1-modo').value==='caido'&&r>0&&resp)h+='<span>Con el proveedor caído, los reintentos solo alargan la espera antes del respaldo. Baja los reintentos a 0 y mira el tiempo.</span>';
+    h+='<span>Cifras simuladas: A responde en 2 s y cuesta US$ 0,030 por llamada; B, en 2,5 s y US$ 0,040. Esperas de 1, 2 y 4 s entre reintentos.</span>';
+    $('#c5l1-out').innerHTML=h;
+  }
+  $('#c5l1-modo').addEventListener('change',pintar);
+  $('#c5l1-r').addEventListener('input',pintar);
+  $('#c5l1-resp').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const usd=v=>'US$ '+v.toFixed(2).replace('.',',');
+  const AG={a:{n:'product-analyst',e:'analista',t:30},d:{n:'designer',e:'diseñador',t:50},w:{n:'static-web-developer',e:'desarrollador',t:90},q:{n:'qa-reviewer',e:'QA',t:65}};
+  function llamadas(base){
+    const L=[];
+    for(let i=0;i<2;i++)L.push({a:'a',c:0.06});
+    for(let i=0;i<3;i++)L.push({a:'d',c:0.10});
+    for(let k=1;k<=14;k++)L.push({a:'w',c:base+0.0105*k});
+    for(let i=0;i<2;i++)L.push({a:'q',c:0.25});
+    return L;
+  }
+  function pintar(){
+    const B=+$('#c5l2-b').value,base=+$('#c5l2-c').value,modo=$('#c5l2-modo').value;
+    $('#c5l2-vb').textContent=usd(B);$('#c5l2-vc').textContent=usd(base);
+    const L=llamadas(base),N=L.length;
+    let acc=0,corte=-1;const pts=[];
+    L.forEach((l,i)=>{
+      if(corte<0&&modo==='cortar'&&acc+l.c>B){corte=i;}
+      if(corte<0||modo==='avisar'){acc+=l.c;}
+      pts.push({acc,ok:corte<0||modo==='avisar'});
+    });
+    const total=L.reduce((s,l)=>s+l.c,0);
+    const X0=46,Y0=205,W=560,H=170,mx=Math.max(B,modo==='avisar'?total:Math.min(total,B))*1.15;
+    const bw=W/N,Y=v=>Y0-v/mx*H;
+    let s=`<text x="${X0}" y="16" class="b">Gasto acumulado de la clave de M-0001 (USD)</text>`;
+    for(let i=0;i<=4;i++){const v=mx*i/4;s+=`<line x1="${X0}" y1="${Y(v)}" x2="${X0+W}" y2="${Y(v)}" style="stroke:var(--grid)"/><text x="${X0-5}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1).replace('.',',')}</text>`;}
+    L.forEach((l,i)=>{
+      const p=pts[i],x=X0+i*bw,h=Math.max(Y0-Y(p.acc),0);
+      const rech=i>=corte&&corte>=0&&modo==='cortar';
+      s+=`<rect x="${x+1}" y="${Y(p.acc)}" width="${Math.max(bw-2,1)}" height="${h}" style="fill:color-mix(in srgb,var(--c-apl) ${AG[l.a].t}%,var(--card));opacity:${rech?0.3:1}"/>`;
+    });
+    let ini=0;
+    for(let i=1;i<=N;i++){
+      if(i===N||L[i].a!==L[ini].a){
+        const cx=X0+(ini+i)/2*bw;
+        s+=`<text x="${cx}" y="${Y0+16}" text-anchor="middle" class="b">${AG[L[ini].a].e}</text>`;
+        ini=i;
+      }
+    }
+    s+=`<line x1="${X0}" y1="${Y(B)}" x2="${X0+W}" y2="${Y(B)}" style="stroke:var(--warm);stroke-width:2;stroke-dasharray:6 4"/><text x="${X0+W}" y="${Y(B)-5}" text-anchor="end" style="fill:var(--warm);font-weight:700">tope ${usd(B)}</text>`;
+    if(corte>=0&&modo==='cortar')s+=`<line x1="${X0+corte*bw}" y1="${Y(B)}" x2="${X0+corte*bw}" y2="${Y0}" style="stroke:var(--warm);stroke-width:2"/><text x="${X0+corte*bw-4}" y="${Y0+46}" text-anchor="end" style="fill:var(--warm);font-weight:700">se corta aquí</text>`;
+    s+=`<text x="${X0}" y="${Y0+32}">llamada 1</text><text x="${X0+W}" y="${Y0+32}" text-anchor="end">llamada ${N}</text>`;
+    $('#c5l2-svg').innerHTML=s;
+    let h='';
+    if(modo==='cortar'&&corte>=0){
+      const a=AG[L[corte].a].n,gast=pts[corte-1]?pts[corte-1].acc:0;
+      h+=`<span class="big">Se corta en la llamada ${corte+1} de ${N}: la hacía ${a}</span>`;
+      h+=`<span class="warn">La clave gastó ${usd(gast)} y la puerta rechazó la siguiente llamada. La tarea falla con «presupuesto agotado» y la misión pasa a <b>awaiting_approval</b>: una persona decide si amplía el tope o cancela.</span>`;
+      h+=`<span>${N-corte===1?'Faltaba 1 llamada':'Faltaban '+(N-corte)+' llamadas'} (${usd(total-gast)}). Si se cancela, los ${usd(gast)} gastados no producen un release.</span>`;
+    }else{
+      h+=`<span class="big">La misión termina las ${N} llamadas · ${usd(total)}</span>`;
+      if(total>B)h+=`<span class="warn">Pasó el tope de ${usd(B)} por ${usd(total-B)}: en modo «solo avisa», el control depende de que alguien mire la alerta.</span>`;
+      else h+=`<span class="ok">Quedó dentro del tope: sobran ${usd(B-total)}.</span>`;
+    }
+    const dev=L.filter(l=>l.a==='w').reduce((s,l)=>s+l.c,0);
+    h+=`<span>El desarrollador concentra el ${Math.round(dev/total*100)} % del gasto: cada llamada lleva más historia que la anterior y cuesta un poco más (costos simulados).</span>`;
+    $('#c5l2-out').innerHTML=h;
+  }
+  ['b','c'].forEach(k=>$('#c5l2-'+k).addEventListener('input',pintar));
+  $('#c5l2-modo').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

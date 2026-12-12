@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Releases y rollback · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="releases-y-rollback">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 15 DE 26</span><h1>Releases, despliegue y rollback</h1><p class="lede">Publicar un sitio estático es dejar de apuntar a una carpeta y apuntar a otra. Si cada versión es una carpeta que nunca cambia y la versión activa es un puntero que se mueve de una sola vez, restaurar una versión anterior tarda segundos y no necesita ni un modelo ni una línea de código nueva.</p><p class="descargas"><a href="15-releases-y-rollback.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Git y Gitea como fuente de verdad; Gitea Actions como CI</h2><div class="prose"><p>El capítulo 13 terminó con un sitio publicado y el 14 con una cadena de puertas que lo precedió. Este cierra el ciclo de la línea: cómo se guarda lo que se publicó, cómo se publica y cómo se deshace. Para eso hay que dejar claro <b>dónde vive cada cosa</b>, porque una fábrica tiene cuatro tipos de verdad y no deben mezclarse:</p><div class="tbl"><table><thead><tr><th>Qué</th><th>Dónde vive</th><th>Quién la escribe</th></tr></thead><tbody><tr><td>El código y la documentación versionada</td><td><b>Git</b>, en el servidor <b>Gitea</b></td><td>Los agentes en ramas <code>mission/*</code>; el motor de releases en <code>main</code></td></tr><tr><td>El estado del negocio (productos, misiones, releases, despliegues)</td><td>Base de datos del plano de control</td><td>El plano de control</td></tr><tr><td>El estado de ejecución de una misión</td><td>Historia de eventos de <b>Temporal</b> (<i>Temporal</i>, el motor de orquestación persistente del capítulo 11)</td><td>La orquestación</td></tr><tr><td>Los artefactos construidos</td><td>Almacén de artefactos, por huella</td><td>El servicio de build</td></tr></tbody></table></div><p><b>Git</b> es el sistema que guarda la historia de un proyecto como una cadena de <i>commits</i>; <b>Gitea</b> (<i>Gitea</i>) es un servidor de Git de código abierto y autoalojado, con <i>pull requests</i>, incidencias y un sistema de integración continua. En la fábrica, Git es la <b>fuente de verdad</b> (<i>source of truth</i>) del código: si hay una discrepancia entre lo que dice la base de datos del plano de control y lo que dice Git sobre un archivo del sitio, manda Git. Los repositorios viven en <code>git.codigo.ejemplo.com/fabrica/</code>, uno por producto.</p><p>La <b>integración continua</b> (<i>continuous integration</i>, CI) es el servicio que ejecuta las mismas comprobaciones sobre cada cambio, en una máquina neutral y siempre igual. <b>Gitea Actions</b> es la que trae Gitea: sus flujos se escriben en <b>YAML</b> (<i>YAML Ain't Markup Language</i>, un formato de texto para configuración) dentro del repositorio (en <code>.gitea/workflows/</code>), con una sintaxis pensada para ser compatible con la de GitHub Actions, y los ejecuta un programa aparte, el <b>Gitea Runner</b> (antes llamado <code>act_runner</code>; hoy se inicia con <code>gitea-runner daemon</code>), que se registra en el servidor. Así es la forma de un flujo de la fábrica:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">name: ci</span>
+<span class="ln">on:</span>
+<span class="ln">  pull_request:</span>
+<span class="ln">jobs:</span>
+<span class="ln">  verificar:</span>
+<span class="ln">    runs-on: fabrica-sandbox</span>
+<span class="ln">    steps:</span>
+<span class="ln">      # el runner trae el código del commit del PR</span>
+<span class="ln">      - run: npm ci</span>
+<span class="ln">      - run: npm run build</span>
+<span class="ln">      - run: npm test</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Una advertencia que el curso no quiere dejar pasar. Un runner de Gitea puede ejecutar los trabajos <b>directamente en la máquina</b> (etiqueta <code>host</code>) o dentro de contenedores. La documentación de Gitea dice sin rodeos que los trabajos del modo <code>host</code> corren con el usuario del runner y sin aislamiento, y que deben usarse solo con repositorios de confianza. El código de un agente <b>no es</b> un repositorio de confianza (acaba de escribirlo un modelo, y puede venir de un archivo que contenía una orden escondida). Por eso la fábrica corre los trabajos de CI del cambio en el sandbox del capítulo 10, con red cerrada y sin secretos, y no en la máquina del runner. Para el diseño de CI/CD en general (cachés, matrices, <i>pipelines</i> de varias etapas) está DevOps: https://aaramirez.github.io/devops/03-integracion-continua.html.</p></div><figure class="fig fig-arquitectura" id="15-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 300" style="min-width:660px" role="img" aria-label="De Git al visitante: el repositorio en Gitea, la CI que construye en un sandbox, el almacén de artefactos por huella, el motor de releases y el servidor NGINX que entrega las carpetas de releases; debajo el plano de control que guarda Release y Deployment, recibe el estado de cada commit desde Gitea y autoriza al motor; a la derecha el visitante">
+  <defs><marker id="d151-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d151-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d151-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d151-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d151-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d151-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <rect x="20" y="40" width="140" height="70" rx="10" class="c-tra" />
+  <text x="90.0" y="70" text-anchor="middle" class="t t-b k-tra">Gitea</text>
+  <text x="90.0" y="88" text-anchor="middle" class="t t-s t-m">repositorio y PR</text>
+  <line x1="160" y1="75" x2="188" y2="75" class="ln" style="stroke-width:1.8;stroke:var(--c-red)" marker-end="url(#d151-r)"/>
+  <rect x="190" y="40" width="140" height="70" rx="10" class="c-enl" />
+  <text x="260.0" y="70" text-anchor="middle" class="t t-b k-enl">CI en sandbox</text>
+  <text x="260.0" y="88" text-anchor="middle" class="t t-s t-m">npm ci · build · pruebas</text>
+  <line x1="330" y1="75" x2="358" y2="75" class="ln" style="stroke-width:1.8;stroke:var(--c-red)" marker-end="url(#d151-r)"/>
+  <rect x="360" y="40" width="140" height="70" rx="10" class="c-fis" />
+  <text x="430.0" y="70" text-anchor="middle" class="t t-b k-fis">Artefactos</text>
+  <text x="430.0" y="88" text-anchor="middle" class="t t-s t-m">por huella sha256</text>
+  <line x1="500" y1="75" x2="528" y2="75" class="ln" style="stroke-width:1.8;stroke:var(--c-red)" marker-end="url(#d151-r)"/>
+  <rect x="530" y="40" width="140" height="70" rx="10" class="c-red" />
+  <text x="600.0" y="70" text-anchor="middle" class="t t-b k-red">Motor de releases</text>
+  <text x="600.0" y="88" text-anchor="middle" class="t t-s t-m">mueve punteros</text>
+  <line x1="670" y1="75" x2="698" y2="75" class="ln" style="stroke-width:1.8;stroke:var(--c-red)" marker-end="url(#d151-r)"/>
+  <rect x="700" y="40" width="140" height="70" rx="10" class="c-red" />
+  <text x="770.0" y="70" text-anchor="middle" class="t t-b k-red">NGINX</text>
+  <text x="770.0" y="88" text-anchor="middle" class="t t-s t-m">sirve releases/</text>
+  <rect x="170" y="190" width="420" height="66" rx="10" class="caja" />
+  <text x="380.0" y="218" text-anchor="middle" class="t t-b">Plano de control</text>
+  <text x="380.0" y="236" text-anchor="middle" class="t t-s t-mono">Release · Deployment · Approval</text>
+  <path d="M 90 110 V 190" class="ln" style="stroke-width:1.8;stroke:var(--muted)" marker-end="url(#d151-m)"/>
+  <text x="98" y="160" text-anchor="start" class="t t-s t-m" >estado de cada commit</text>
+  <line x1="530" y1="190" x2="530" y2="112" class="ln ln-d" style="stroke-width:1.6;stroke:var(--d-sis)" marker-end="url(#d151-s)"/>
+  <text x="538" y="150" text-anchor="start" class="t t-s k-sis" >autoriza y registra</text>
+  <rect x="700" y="190" width="140" height="52" rx="10" class="d-sis" />
+  <text x="770.0" y="212" text-anchor="middle" class="t t-b k-sis">Visitante</text>
+  <text x="770.0" y="228" text-anchor="middle" class="t t-s t-m">www.clinica…</text>
+  <line x1="770" y1="190" x2="770" y2="112" class="ln" style="stroke-width:1.8;stroke:var(--muted)" marker-end="url(#d151-m)"/>
+  <text x="778" y="150" text-anchor="start" class="t t-s t-m" >visita</text>
+</svg></div><figcaption><b>De Git al visitante.</b> De izquierda a derecha: el repositorio en Gitea, la CI que construye en un sandbox, el almacén de artefactos (identificados por huella), el motor de releases (que registra y mueve punteros) y el servidor NGINX que entrega las carpetas de <code>releases/</code>. Debajo, el plano de control guarda el estado de negocio (Release, Deployment) y recibe de Gitea el estado de cada commit. Las flechas azules llevan datos; las punteadas rojas llevan autorización.</figcaption></figure><div class="prose"><p>El papel de la CI en la fábrica merece precisión: <b>entrega evidencia, no decide</b>. El flujo termina y publica en Gitea un estado por cada commit (verde o rojo, con un enlace al detalle). El plano de control lee ese estado por la API de Gitea, guarda los archivos de evidencia de las puertas del capítulo 14 y deja que el servicio de merge decida. El archivo <code>.gitea/workflows/ci.yaml</code> es una <b>ruta protegida</b> (capítulo 12): un cambio ahí no entra por el flujo normal, porque un agente que pudiera editarlo podría hacer que sus propios cambios «pasaran».</p></div></section>
+<section><h2>El artefacto identificado por su huella</h2><div class="prose"><p>Cuando el build termina, lo que sale es una carpeta <code>dist/</code> con HTML, CSS, imágenes y archivos con nombre hash. La fábrica la convierte en un <b>artefacto</b> (<i>artifact</i>): un archivo único, el paquete de lo que se va a publicar, y le calcula su <b>huella</b> (<i>digest</i>), el resultado de una función <b>hash</b> criptográfica, aquí SHA-256. Una huella es una cadena de 64 caracteres hexadecimales que depende de <i>todos</i> los bytes del archivo: si cambia uno solo, cambia por completo. En el texto se abrevia a 12 caracteres (<code>sha256:3f9a7c21e0b4</code>).</p></div><div class="analogia"><b>Imagínalo así</b><p>En una notaría, un documento se identifica por su contenido sellado, no por el nombre en la carpeta: dos hojas con el mismo título pero distinto texto son documentos distintos, y copiar la hoja no cambia su sello. La huella es el sello: identifica lo que el archivo <i>es</i>, no cómo se llama. El nombre <code>r-0001</code> es cómodo para las personas; la huella es lo que garantiza que dos personas hablan del mismo contenido.</p></div><div class="prose"><p>Una huella solo sirve si el paquete es <b>determinista</b>: el mismo contenido tiene que producir siempre los mismos bytes. Un archivo <code>.tar</code> (<i>tape archive</i>, un formato que junta muchos archivos en uno solo) por defecto guarda la fecha de modificación de cada archivo, el usuario que lo creó y el orden en que el sistema listó los archivos, y las tres cosas cambian de una construcción a otra aunque el sitio sea idéntico. Para que no pase, el servicio de build empaqueta con <b>orden fijo</b> de entradas, <b>fechas fijas</b>, <b>propietario fijo</b> y, si comprime, sin guardar la hora en la cabecera. Dos construcciones del mismo commit con las mismas dependencias (por eso <code>npm ci</code>, que respeta el archivo de bloqueo) dan la misma huella. Si no la dieran, la fábrica lo trataría como una alerta: es la prueba de que algo del build no es reproducible.</p><p>Esto es lo que guarda el plano de control por cada release de <code>sitio-clinica</code> (la entidad <code>Release</code> del capítulo 2, más su huella):</p><div class="tbl"><table><thead><tr><th>Release</th><th>Commit</th><th>Huella</th><th>Misión</th></tr></thead><tbody><tr><td><code>r-0001</code></td><td><code>a41c9e7</code></td><td><code>sha256:3f9a7c21e0b4</code></td><td>M-0001 (create)</td></tr><tr><td><code>r-0002</code></td><td><code>5d8a162</code></td><td><code>sha256:8c15d9e4a720</code></td><td>M-0002 (update)</td></tr><tr><td><code>r-0003</code></td><td><code>e9b20d4</code></td><td><code>sha256:51e0a7b3c96d</code></td><td>M-0003 (fix)</td></tr><tr><td><code>r-0004</code></td><td><code>7c3f518</code></td><td><code>sha256:d204f68b1e3a</code></td><td>M-0004 (dependency-update)</td></tr></tbody></table></div><p>Tres usos de la huella sostienen todo lo que viene:</p><ol class="steps"><li><span><b>Integridad.</b> Antes de publicar, el motor recalcula la huella de lo que va a desplegar y la compara con la guardada. Si un disco se corrompe o alguien editó un archivo a mano, no coincide y la publicación se detiene.</span></li><li><span><b>Identidad entre entornos.</b> Staging y producción deben servir la <i>misma</i> huella. Si no coinciden, no son «lo mismo probado y publicado»: son dos cosas.</span></li><li><span><b>Aprobación.</b> La aprobación de producción de Lucía (capítulo 13) está atada a la huella, no al nombre.</span></li></ol></div><figure class="fig fig-flujo" id="15-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 370" style="min-width:660px" role="img" aria-label="De la carpeta construida a la huella: dist con sus archivos se empaqueta con orden, fechas y propietario fijos en un tar, SHA-256 produce la huella 3f9a7c21e0b4; staging y producción sirven el mismo paquete con la misma huella; un byte distinto produce una huella totalmente distinta; tres usos: integridad, identidad entre entornos y aprobación">
+  <defs><marker id="d152-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d152-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d152-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d152-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d152-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d152-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <rect x="20" y="30" width="150" height="80" rx="10" class="caja" />
+  <text x="95.0" y="57" text-anchor="middle" class="t t-s t-mono t-b">dist/</text>
+  <text x="95.0" y="74" text-anchor="middle" class="t t-s t-mono">index.html</text>
+  <text x="95.0" y="91" text-anchor="middle" class="t t-s t-mono">_astro/…</text>
+  <line x1="170" y1="70" x2="218" y2="70" class="ln" style="stroke-width:1.8" marker-end="url(#d152-m)"/>
+  <rect x="220" y="30" width="130" height="80" rx="10" class="c-fis" />
+  <text x="285.0" y="57" text-anchor="middle" class="t t-s t-mono t-b">.tar</text>
+  <text x="285.0" y="74" text-anchor="middle" class="t t-s t-m">orden, fecha y</text>
+  <text x="285.0" y="91" text-anchor="middle" class="t t-s t-m">dueño fijos</text>
+  <line x1="350" y1="70" x2="398" y2="70" class="ln" style="stroke-width:1.8" marker-end="url(#d152-m)"/>
+  <rect x="400" y="30" width="110" height="80" rx="10" class="c-tra" />
+  <text x="455.0" y="66" text-anchor="middle" class="t t-b k-tra">SHA-256</text>
+  <text x="455.0" y="82" text-anchor="middle" class="t t-s t-m">función hash</text>
+  <line x1="510" y1="70" x2="558" y2="70" class="ln" style="stroke-width:1.8" marker-end="url(#d152-m)"/>
+  <rect x="560" y="30" width="280" height="80" rx="10" class="c-enl" />
+  <text x="700.0" y="66" text-anchor="middle" class="t t-b k-enl">huella</text>
+  <text x="700.0" y="82" text-anchor="middle" class="t t-s t-mono">sha256:3f9a7c21e0b4…</text>
+  <rect x="330" y="160" width="220" height="50" rx="10" class="c-red" />
+  <text x="440.0" y="180" text-anchor="middle" class="t t-b k-red">staging</text>
+  <text x="440.0" y="198" text-anchor="middle" class="t t-s t-mono">sha256:3f9a7c21e0b4</text>
+  <rect x="590" y="160" width="250" height="50" rx="10" class="c-red" />
+  <text x="715.0" y="180" text-anchor="middle" class="t t-b k-red">producción</text>
+  <text x="715.0" y="198" text-anchor="middle" class="t t-s t-mono">sha256:3f9a7c21e0b4</text>
+  <text x="570" y="190" text-anchor="middle" class="t t-b" style="font-size:22px">=</text>
+  <line x1="740" y1="112" x2="740" y2="158" class="ln" style="stroke-width:1.8" marker-end="url(#d152-m)"/>
+  <path d="M 620 112 V 136 H 440 V 158" class="ln" style="stroke-width:1.6;stroke:var(--muted)" marker-end="url(#d152-m)"/>
+  <rect x="20" y="160" width="270" height="50" rx="10" class="d-sis" />
+  <text x="155.0" y="180" text-anchor="middle" class="t t-b k-sis">un byte distinto</text>
+  <text x="155.0" y="198" text-anchor="middle" class="t t-s t-mono">sha256:b04e5d19f7a2…</text>
+  <text x="155" y="232" text-anchor="middle" class="t t-s t-m" >otro contenido, otra huella</text>
+  <rect x="20" y="262" width="270" height="70" rx="10" class="caja" />
+  <text x="155.0" y="292" text-anchor="middle" class="t t-b">Integridad</text>
+  <text x="155.0" y="310" text-anchor="middle" class="t t-s t-m">recalcular antes de publicar</text>
+  <rect x="305" y="262" width="270" height="70" rx="10" class="caja" />
+  <text x="440.0" y="292" text-anchor="middle" class="t t-b">Identidad entre entornos</text>
+  <text x="440.0" y="310" text-anchor="middle" class="t t-s t-m">staging y producción, lo mismo</text>
+  <rect x="590" y="262" width="270" height="70" rx="10" class="caja" />
+  <text x="725.0" y="292" text-anchor="middle" class="t t-b">Aprobación</text>
+  <text x="725.0" y="310" text-anchor="middle" class="t t-s t-m">se aprueba esta huella</text>
+</svg></div><figcaption><b>De la carpeta construida a la huella.</b> A la izquierda, la carpeta <code>dist/</code> con sus archivos. Un empaquetado con orden, fechas y propietario fijos produce un archivo <code>.tar</code>; la función SHA-256 lo convierte en la huella <code>3f9a7c21e0b4…</code>. A la derecha, el mismo paquete aparece dos veces, en staging y en producción, con la huella igual; abajo, un cambio de un byte produce una huella totalmente distinta (<code>b04e…</code>). Debajo de la figura, tres controles: integridad, identidad entre entornos y aprobación.</figcaption></figure></section>
+<section><h2>Releases inmutables en NGINX y el puntero que cambia de forma atómica</h2><div class="prose"><p>Un <b>release</b> (<i>release</i>) es una versión publicable de un producto: un commit, su artefacto y un identificador (<code>r-0001</code>). La fábrica lo guarda como una <b>carpeta</b> en el servidor de publicación y <b>no la modifica nunca</b>. Si algo hay que corregir, no se edita <code>r-0003</code>: se construye <code>r-0004</code>. Esa inmutabilidad es lo que hace confiable todo lo demás: lo que <code>r-0003</code> fue ayer es lo que será dentro de un año, y volver a él es volver exactamente a eso.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">releases/sitio-clinica/</span>
+<span class="ln">  r-0001/        ← carpetas inmutables, una por release</span>
+<span class="ln">  r-0002/</span>
+<span class="ln">  r-0003/</span>
+<span class="ln">  r-0004/</span>
+<span class="ln">  staging   ─────►  r-0004     ← punteros: uno por entorno</span>
+<span class="ln">  actual    ─────►  r-0003</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada entorno tiene un <b>puntero</b> (<i>pointer</i>): un nombre fijo (<code>staging</code>, <code>actual</code>) que apunta a la carpeta del release que ese entorno sirve. El servidor web, <b>NGINX</b> (<i>NGINX</i>, un servidor web de código abierto que también puede actuar como <b>proxy</b>, el intermediario que recibe las peticiones y las reenvía a otro servidor), solo conoce el puntero:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">server {</span>
+<span class="ln">    listen 8081;                          # staging; producción es otro server</span>
+<span class="ln">    root /srv/releases/sitio-clinica/staging;</span>
+<span class="ln">    index index.html;</span>
+<span class="ln">    location / { try_files $uri $uri/ =404; }</span>
+<span class="ln">    location /_astro/ {                   # archivos con nombre hash: se pueden guardar para siempre</span>
+<span class="ln">        add_header Cache-Control "public, max-age=31536000, immutable";</span>
+<span class="ln">    }</span>
+<span class="ln">    location ~ \.html$ { add_header Cache-Control "no-cache"; }</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en dos detalles. NGINX resuelve la ruta en cada visita, así que <b>cambiar a dónde apunta el puntero cambia lo que ve el visitante sin reiniciar nada</b>. Y las dos reglas de caché cuidan la restauración: los archivos de <code>_astro/</code> llevan el hash en el nombre y pueden guardarse un año, mientras que el HTML se revalida siempre; así, después de un rollback, el navegador de nadie se queda con el HTML de la versión mala.</p><p>En Linux y macOS, el puntero puede ser un <b>enlace simbólico</b> (<i>symbolic link</i>): un archivo que es una referencia a otra ruta. Cambiarlo de forma <b>atómica</b> (<i>atomic</i>), de modo que nadie vea un estado intermedio, tiene un truco. <code>ln -sfn</code> borra el enlace y lo crea de nuevo en dos pasos, y en medio hay un instante sin sitio. La forma correcta es crear el enlace nuevo con otro nombre y <b>renombrarlo encima</b> del anterior, porque el renombrado (<code>rename(2)</code>, una llamada del sistema operativo) es una sola operación indivisible:</p><div class="cmds"><div class="cmd-panel" data-so="linux"><p class="cmd-nota">Linux</p><div class="cmd-l"><code>ln -s r-0003 actual.nuevo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mv -T actual.nuevo actual</code><button type="button" class="copiar">Copiar</button></div></div></div><p>En macOS el <code>mv</code> de BSD no tiene <code>-T</code>, pero la idea es la misma: crear el enlace con otro nombre y renombrarlo encima.</p><p>En Windows los enlaces simbólicos exigen permisos especiales (una alternativa son las uniones de directorio, <i>junctions</i>). Otra opción es un archivo de puntero (<code>actual.txt</code> con el nombre del release) que se reemplaza con la misma operación atómica del sistema, <code>os.replace</code> en Python; pero eso solo sirve si <b>un servidor propio lee el archivo</b>, como el de la práctica: NGINX no interpreta un archivo de texto como puntero y necesita un enlace simbólico o una unión de directorio. La práctica de este capítulo usa el archivo de puntero porque funciona igual en los tres sistemas.</p></div><figure class="fig fig-arquitectura" id="15-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 350" style="min-width:660px" role="img" aria-label="El puntero antes y después de restaurar: antes, cuatro carpetas de release y el puntero actual apuntando a r-0004, el defectuoso; después, las mismas cuatro carpetas sin cambios y actual apuntando a r-0003; el cambio son dos pasos: crear actual.nuevo y renombrarlo sobre actual">
+  <defs><marker id="d153-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d153-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d153-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d153-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d153-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d153-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <text x="210" y="30" text-anchor="middle" class="t t-b" >Antes</text>
+  <rect x="30" y="50" width="150" height="38" rx="10" class="caja" />
+  <text x="105.0" y="73" text-anchor="middle" class="t t-s t-mono t-b">r-0001</text>
+  <text x="188" y="74" text-anchor="start" class="t t-s t-m" >inmutable</text>
+  <rect x="30" y="102" width="150" height="38" rx="10" class="caja" />
+  <text x="105.0" y="125" text-anchor="middle" class="t t-s t-mono t-b">r-0002</text>
+  <text x="188" y="126" text-anchor="start" class="t t-s t-m" >inmutable</text>
+  <rect x="30" y="154" width="150" height="38" rx="10" class="caja" />
+  <text x="105.0" y="177" text-anchor="middle" class="t t-s t-mono t-b">r-0003</text>
+  <text x="188" y="178" text-anchor="start" class="t t-s t-m" >inmutable</text>
+  <rect x="30" y="206" width="150" height="38" rx="10" class="d-sis" />
+  <text x="105.0" y="229" text-anchor="middle" class="t t-s t-mono t-b">r-0004</text>
+  <text x="188" y="230" text-anchor="start" class="t t-s t-m" >inmutable</text>
+  <rect x="290" y="202" width="100" height="46" rx="10" class="c-red" />
+  <text x="340.0" y="229" text-anchor="middle" class="t t-s t-mono t-b">actual</text>
+  <line x1="288" y1="225" x2="262" y2="225" class="ln" style="stroke-width:2.2;stroke:var(--c-red)" marker-end="url(#d153-r)"/>
+  <text x="640" y="30" text-anchor="middle" class="t t-b" >Después</text>
+  <rect x="460" y="50" width="150" height="38" rx="10" class="caja" />
+  <text x="535.0" y="73" text-anchor="middle" class="t t-s t-mono t-b">r-0001</text>
+  <text x="618" y="74" text-anchor="start" class="t t-s t-m" >inmutable</text>
+  <rect x="460" y="102" width="150" height="38" rx="10" class="caja" />
+  <text x="535.0" y="125" text-anchor="middle" class="t t-s t-mono t-b">r-0002</text>
+  <text x="618" y="126" text-anchor="start" class="t t-s t-m" >inmutable</text>
+  <rect x="460" y="154" width="150" height="38" rx="10" class="c-enl" />
+  <text x="535.0" y="177" text-anchor="middle" class="t t-s t-mono t-b">r-0003</text>
+  <text x="618" y="178" text-anchor="start" class="t t-s t-m" >inmutable</text>
+  <rect x="460" y="206" width="150" height="38" rx="10" class="caja" style="stroke-dasharray:4 3"/>
+  <text x="535.0" y="229" text-anchor="middle" class="t t-s t-mono t-b">r-0004 · retirado</text>
+  <text x="618" y="230" text-anchor="start" class="t t-s t-m" >inmutable</text>
+  <rect x="720" y="150" width="100" height="46" rx="10" class="c-red" />
+  <text x="770.0" y="177" text-anchor="middle" class="t t-s t-mono t-b">actual</text>
+  <line x1="718" y1="173" x2="692" y2="173" class="ln" style="stroke-width:2.2;stroke:var(--c-red)" marker-end="url(#d153-r)"/>
+  <line x1="415" y1="160" x2="440" y2="160" class="ln" style="stroke-width:2" marker-end="url(#d153-m)"/>
+  <text x="430" y="300" text-anchor="middle" class="t t-s t-mono" >1  ln -s r-0003 actual.nuevo</text>
+  <text x="430" y="318" text-anchor="middle" class="t t-s t-mono" >2  mv -T actual.nuevo actual   (renombrado atómico)</text>
+  <text x="430" y="340" text-anchor="middle" class="t t-s t-m" >Las carpetas no se tocan: solo cambia a dónde apunta el puntero.</text>
+</svg></div><figcaption><b>El puntero antes y después de restaurar.</b> A la izquierda, el estado antes: cuatro carpetas de release y el puntero <code>actual</code> apuntando a <code>r-0004</code> (en rojo, el release defectuoso). A la derecha, después: las mismas cuatro carpetas, sin cambios, y <code>actual</code> apuntando a <code>r-0003</code>. Entre los dos paneles, el cambio ocurre en dos pasos: crear <code>actual.nuevo</code> y renombrarlo sobre <code>actual</code>. Los visitantes ven un instante con el release anterior y el siguiente instante con el nuevo; nunca un instante sin sitio.</figcaption></figure></section>
+<section><h2>Promover el mismo artefacto de staging a producción</h2><div class="prose"><p>El <b>despliegue</b> (<i>deployment</i>) es el acto de poner un release en un entorno. La plataforma lo registra con la entidad <code>Deployment</code>: qué release, en qué entorno, en qué estado y cuál era el release anterior. Los estados son cinco: <code>pending</code> (pedido, todavía no empezó), <code>deploying</code> (copiando y verificando), <code>healthy</code> (sirviendo y con las pruebas de humo en verde), <code>failed</code> (algo falló; si fue justo después de cambiar el puntero, el motor ya devolvió el entorno al release anterior, y este despliegue se queda en <code>failed</code>) y <code>rolled_back</code> (una persona autorizó restaurar otro release, como en M-0005).</p><p>La <b>promoción</b> (<i>promotion</i>) es el despliegue en un entorno de lo que ya estuvo en el anterior. En <code>sitio-clinica</code>, promover es llevar a producción lo que se aprobó en staging. Su regla más importante es una que parece obvia y se viola con frecuencia: <b>no se vuelve a construir</b>. El motor no ejecuta otra vez <code>astro build</code> para producción ni vuelve a pedirle nada a un agente. Hace esto:</p><ol class="steps"><li><span>Verifica que el release esté <code>healthy</code> en staging, con la huella que Lucía aprobó.</span></li><li><span>Verifica que el entorno no esté bloqueado por otra promoción (última sección).</span></li><li><span>Copia el artefacto a <code>releases/sitio-clinica/</code> si no está ya (lo está: es la misma carpeta que staging usa) y comprueba su huella.</span></li><li><span>Cambia el puntero <code>actual</code> de forma atómica a esa carpeta. El despliegue pasa de <code>pending</code> a <code>deploying</code>.</span></li><li><span>Corre las pruebas de humo contra producción. Si pasan, el despliegue es <code>healthy</code>; si no, <code>failed</code> y se devuelve el puntero al release anterior (ver más abajo).</span></li><li><span>Guarda el <code>Deployment</code> con el campo <b>release anterior</b>: el que <code>actual</code> apuntaba antes. Ese campo es lo que hace trivial el rollback.</span></li></ol><p>Dos razones de peso para no reconstruir. Una: el compilador de hoy no tiene por qué dar lo mismo que el de la semana pasada (una dependencia con un rango flexible, una versión de Node distinta) y puede cambiar algo en producción que nadie vio en staging. Otra: cada construcción nueva es una ocasión más de que algo falle sin que haya cambiado nada en el código. Promover el mismo artefacto convierte «lo que probamos» y «lo que publicamos» en una sola cosa, verificada por su huella.</p></div><figure class="fig fig-esquema" id="15-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 290" style="min-width:660px" role="img" aria-label="Los estados de un despliegue: pending pasa a deploying; de deploying se pasa a healthy si las pruebas de humo pasan o a failed si no; failed es final: el retroceso automático devuelve el puntero al release anterior y el despliegue se queda en failed; de healthy a rolled_back solo por un rollback pedido por una misión con autorización humana">
+  <defs><marker id="d154-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d154-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d154-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d154-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d154-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d154-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <rect x="20" y="110" width="130" height="56" rx="10" class="caja" />
+  <text x="85.0" y="134" text-anchor="middle" class="t t-s t-mono t-b">pending</text>
+  <text x="85.0" y="150" text-anchor="middle" class="t t-s t-m">pedido</text>
+  <rect x="210" y="110" width="140" height="56" rx="10" class="c-fis" />
+  <text x="280.0" y="134" text-anchor="middle" class="t t-s t-mono t-b">deploying</text>
+  <text x="280.0" y="150" text-anchor="middle" class="t t-s t-m">copia y verifica</text>
+  <rect x="450" y="30" width="140" height="56" rx="10" class="c-enl" />
+  <text x="520.0" y="54" text-anchor="middle" class="t t-s t-mono t-b">healthy</text>
+  <text x="520.0" y="70" text-anchor="middle" class="t t-s t-m">humo en verde</text>
+  <rect x="450" y="190" width="140" height="56" rx="10" class="d-sis" />
+  <text x="520.0" y="214" text-anchor="middle" class="t t-s t-mono t-b">failed</text>
+  <text x="520.0" y="230" text-anchor="middle" class="t t-s t-m">humo en rojo</text>
+  <rect x="700" y="110" width="140" height="56" rx="10" class="c-tra" />
+  <text x="770.0" y="134" text-anchor="middle" class="t t-s t-mono t-b">rolled_back</text>
+  <text x="770.0" y="150" text-anchor="middle" class="t t-s t-m">rollback autorizado</text>
+  <line x1="150" y1="138" x2="208" y2="138" class="ln" style="stroke-width:1.8" marker-end="url(#d154-m)"/>
+  <line x1="350" y1="125" x2="448" y2="66" class="ln" style="stroke-width:2;stroke:var(--c-enl)" marker-end="url(#d154-e)"/>
+  <line x1="350" y1="152" x2="448" y2="206" class="ln" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#d154-s)"/>
+  <text x="380" y="84" text-anchor="start" class="t t-s t-b k-enl" >humo OK</text>
+  <text x="380" y="214" text-anchor="start" class="t t-s t-b k-sis" >humo falla</text>
+  <text x="610" y="206" text-anchor="start" class="t t-s k-sis" >el motor devuelve el puntero al</text>
+  <text x="610" y="222" text-anchor="start" class="t t-s k-sis" >release anterior (sigue healthy);</text>
+  <text x="610" y="238" text-anchor="start" class="t t-s k-sis" >este despliegue queda en failed</text>
+  <line x1="590" y1="58" x2="698" y2="116" class="ln ln-d" style="stroke-width:2;stroke:var(--c-tra)" marker-end="url(#d154-t)"/>
+  <text x="640" y="40" text-anchor="start" class="t t-s k-tra" >rollback con</text>
+  <text x="640" y="54" text-anchor="start" class="t t-s k-tra" >autorización</text>
+  <text x="430" y="276" text-anchor="middle" class="t t-s t-m" >Un despliegue nuevo es siempre un registro nuevo: los estados finales no vuelven a pending.</text>
+</svg></div><figcaption><b>Los estados de un despliegue.</b> Cinco cajas: <code>pending</code>, <code>deploying</code>, <code>healthy</code>, <code>failed</code> y <code>rolled_back</code>. <code>pending</code> pasa a <code>deploying</code> cuando el motor empieza; de <code>deploying</code> se sale a <code>healthy</code> si las pruebas de humo pasan o a <code>failed</code> si no. <code>failed</code> es un estado final: una nota junto a él recuerda que el retroceso automático devuelve el puntero al release anterior, pero el despliegue se queda en <code>failed</code>. Una flecha de <code>healthy</code> a <code>rolled_back</code> marca el único camino a ese estado: el rollback pedido por una misión, con autorización humana. Los estados finales no vuelven a <code>pending</code>: un nuevo despliegue es otro registro.</figcaption></figure></section>
+<section><h2>Pruebas de humo después de publicar</h2><div class="prose"><p>Una <b>prueba de humo</b> (<i>smoke test</i>) es una comprobación muy corta, de segundos, que responde una sola pregunta: «¿el sitio, tal como quedó publicado, está en pie?». El nombre viene de la electrónica: encender un aparato nuevo y ver si sale humo. No pretende encontrar defectos sutiles; las puertas del capítulo 14 ya lo hicieron antes. Su trabajo es descubrir que la <b>publicación misma</b> falló, aunque todo lo anterior estuviera bien.</p><p>Las de <code>sitio-clinica</code> son cinco comprobaciones, agrupadas en tres puntos, contra la URL del entorno recién cambiado:</p><ol class="steps"><li><span><code>/</code> responde 200 y su título contiene «Clínica Ejemplo».</span></li><li><span><code>/servicios/</code>, <code>/horarios/</code> y <code>/contacto/</code> responden 200.</span></li><li><span><code>/version.txt</code> contiene el commit del release esperado (<code>a41c9e7</code> para <code>r-0001</code>).</span></li></ol><p>La tercera es la más importante y la menos obvia: demuestra <b>qué release se está sirviendo</b>. Sin ella, un puntero que apunta a la carpeta equivocada, o una caché que sigue entregando la versión vieja, pasaría las otras cuatro comprobaciones con la versión equivocada. Las pruebas reintentan unas pocas veces con una espera corta, porque un cambio de puntero puede tardar un instante en verse, y tienen un tiempo máximo total de unos segundos.</p><p>Si fallan <b>justo después de cambiar el puntero</b>, el motor devuelve el puntero al release anterior, el despliegue queda <code>failed</code> y el entorno vuelve a lo que era (<code>healthy</code> con el release de antes), y la misión avisa a una persona. Es una decisión de diseño de este curso: revertir un cambio que el propio motor acaba de hacer, hacia un release que estaba sano un instante antes, no necesita una autorización nueva porque restaura un estado que ya estaba aprobado. Distinto es el rollback de la sección siguiente, que decide una persona o una misión, no un reflejo.</p><p>Una prueba de humo tiene un límite que conviene decir en voz alta: <b>responde si el sitio está arriba, no si funciona bien</b>. En la próxima sección verás un release que pasa las cinco pruebas y tiene el menú roto en el teléfono. Por eso las pruebas de humo son la última red, no la única.</p></div></section>
+<section><h2>Rollback: elegir un release verificado, autorizar y cambiar el puntero</h2><div class="prose"><p>El jueves 18 de marzo de 2027 a las 11:05 el motor promovió <code>r-0004</code> a producción: M-0004 era la actualización menor de Astro que abrió <b>Renovate</b> (<i>Renovate</i>, un bot de código abierto que propone solicitudes de integración para actualizar dependencias; el PR #12). Pasó la suite completa, las puertas del capítulo 14, la revisión de QA y las cinco pruebas de humo. A las 11:40, un paciente que usa la clínica desde el teléfono le avisa a Joaquín Ferrer que <b>el menú no abre</b>. La actualización cambió algo en el script del menú; a 1280 px de ancho todo funciona, y la suite probaba solo ese ancho. El sitio está arriba y no funciona.</p><p>Joaquín se lo cuenta a Gaspar Rebolledo, que lanza la misión <b>M-0005</b>, de tipo <code>rollback</code>. El workflow es corto y <b>determinista</b>: no llama a ningún agente generador de código.</p><ol class="steps"><li><span><b>Elegir un release verificado.</b> Un release es <i>verificado</i> (<i>verified</i>) si estuvo <code>healthy</code> en producción y no fue retirado. La fábrica lista candidatos y propone el anterior inmediato, <code>r-0003</code>. Elegir uno más antiguo exige una razón escrita: <code>r-0002</code> tenía el enlace roto <code>/servicios/control</code>, que M-0003 corrigió, y <code>r-0001</code> no tiene la sección de Vacunación. Un rollback que arregla un problema y reintroduce dos más no ayuda. (¿Cómo se coló ese enlace en <code>r-0002</code> si hay una puerta de enlaces? La puerta corrió contra un staging que conservaba un <code>/servicios/control</code> viejo, de una build anterior; el artefacto de producción se armó limpio y ahí la página no existía. La lección: construir siempre desde cero, sin reutilizar carpetas de una build anterior.)</span></li><li><span><b>Autorizar.</b> El rollback a producción es una acción sobre producción: necesita una persona. Lucía Paredes autoriza a las 11:47, con la huella del release de destino (<code>sha256:51e0a7b3c96d</code>) en la aprobación.</span></li><li><span><b>Cambiar el puntero.</b> El motor comprueba la huella de <code>releases/sitio-clinica/r-0003/</code> y mueve <code>actual</code> de <code>r-0004</code> a <code>r-0003</code>, de forma atómica (11:48). <b>No se regenera nada: no hay agente, no hay modelo, no hay build.</b> El costo de la misión es cero dólares.</span></li><li><span><b>Pruebas de humo.</b> Las mismas cinco, contra producción, con <code>/version.txt</code> esperando el commit de <code>r-0003</code>, <code>e9b20d4</code> (11:49).</span></li><li><span><b>Registrar.</b> El despliegue de <code>r-0004</code> queda <code>rolled_back</code>; se crea un despliegue de <code>r-0003</code> en <code>healthy</code>, con <code>r-0004</code> como release anterior; <code>r-0004</code> se marca como retirado (no se puede volver a promover sin una aprobación nueva); la misión pasa a <code>succeeded</code>.</span></li></ol></div><figure class="fig fig-flujo" id="15-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 340" style="min-width:660px" role="img" aria-label="La misión M-0005 el 18-3-2027: 11:05 se promueve r-0004; 11:40 el aviso de que el menú no abre en el teléfono; 11:42 se crea M-0005; 11:47 Lucía autoriza con la huella de r-0003; 11:48 el puntero pasa a r-0003; 11:49 las pruebas de humo pasan; el problema estuvo expuesto 43 minutos y la recuperación desde el aviso tomó 8">
+  <defs><marker id="d155-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d155-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d155-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d155-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d155-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d155-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <line x1="40" y1="70" x2="830" y2="70" class="ln" style="stroke-width:2;stroke:var(--muted)" marker-end="url(#d155-m)"/>
+  <circle cx="80" cy="70" r="7" class="c-fis"/>
+  <text x="80" y="50" text-anchor="middle" class="t t-b t-mono" >11:05</text>
+  <rect x="20" y="92" width="124" height="66" rx="10" class="c-fis" />
+  <text x="82.0" y="120" text-anchor="middle" class="t t-s">se promueve</text>
+  <text x="82.0" y="138" text-anchor="middle" class="t t-s t-mono">r-0004</text>
+  <line x1="82" y1="80" x2="82" y2="90" class="ln" style="stroke-width:1.8"/>
+  <circle cx="220" cy="70" r="7" class="d-sis"/>
+  <text x="220" y="50" text-anchor="middle" class="t t-b t-mono" >11:40</text>
+  <rect x="160" y="92" width="124" height="66" rx="10" class="d-sis" />
+  <text x="222.0" y="120" text-anchor="middle" class="t t-s">aviso: el menú</text>
+  <text x="222.0" y="138" text-anchor="middle" class="t t-s t-mono">no abre</text>
+  <line x1="222" y1="80" x2="222" y2="90" class="ln" style="stroke-width:1.8"/>
+  <circle cx="360" cy="70" r="7" class="caja"/>
+  <text x="360" y="50" text-anchor="middle" class="t t-b t-mono" >11:42</text>
+  <rect x="300" y="92" width="124" height="66" rx="10" class="caja" />
+  <text x="362.0" y="120" text-anchor="middle" class="t t-s">se crea</text>
+  <text x="362.0" y="138" text-anchor="middle" class="t t-s t-mono">M-0005</text>
+  <line x1="362" y1="80" x2="362" y2="90" class="ln" style="stroke-width:1.8"/>
+  <circle cx="500" cy="70" r="7" class="d-sis"/>
+  <text x="500" y="50" text-anchor="middle" class="t t-b t-mono" >11:47</text>
+  <rect x="440" y="92" width="124" height="66" rx="10" class="d-sis" />
+  <text x="502.0" y="120" text-anchor="middle" class="t t-s">Lucía autoriza</text>
+  <text x="502.0" y="138" text-anchor="middle" class="t t-s t-mono">sha256:51e0a7b3c96d</text>
+  <line x1="502" y1="80" x2="502" y2="90" class="ln" style="stroke-width:1.8"/>
+  <circle cx="640" cy="70" r="7" class="c-enl"/>
+  <text x="640" y="50" text-anchor="middle" class="t t-b t-mono" >11:48</text>
+  <rect x="580" y="92" width="124" height="66" rx="10" class="c-enl" />
+  <text x="642.0" y="120" text-anchor="middle" class="t t-s">actual →</text>
+  <text x="642.0" y="138" text-anchor="middle" class="t t-s t-mono">r-0003</text>
+  <line x1="642" y1="80" x2="642" y2="90" class="ln" style="stroke-width:1.8"/>
+  <circle cx="780" cy="70" r="7" class="c-enl"/>
+  <text x="780" y="50" text-anchor="middle" class="t t-b t-mono" >11:49</text>
+  <rect x="720" y="92" width="124" height="66" rx="10" class="c-enl" />
+  <text x="782.0" y="120" text-anchor="middle" class="t t-s">pruebas de</text>
+  <text x="782.0" y="138" text-anchor="middle" class="t t-s t-mono">humo OK</text>
+  <line x1="782" y1="80" x2="782" y2="90" class="ln" style="stroke-width:1.8"/>
+  <rect x="80" y="196" width="560" height="24" rx="5" class="d-sis"/>
+  <text x="360" y="213" text-anchor="middle" class="t t-s t-b k-sis" >exposición: 43 minutos (11:05 a 11:48)</text>
+  <rect x="220" y="236" width="420" height="24" rx="5" class="c-enl"/>
+  <text x="430" y="253" text-anchor="middle" class="t t-s t-b k-enl" >recuperación desde el aviso: 8 minutos (11:40 a 11:48)</text>
+  <text x="430" y="300" text-anchor="middle" class="t t-s t-m" >Costo de M-0005: 0,00 USD. No hubo agente, ni modelo, ni build.</text>
+  <text x="430" y="320" text-anchor="middle" class="t t-s t-m" >Las flechas del tiempo no están a escala entre 11:42 y 11:49.</text>
+</svg></div><figcaption><b>La misión M-0005 minuto a minuto.</b> Una línea de tiempo del 18-3-2027 con seis momentos: 11:05 se promueve <code>r-0004</code>; 11:40 el aviso del paciente; 11:42 se crea M-0005; 11:47 Lucía autoriza con la huella de <code>r-0003</code>; 11:48 el puntero pasa a <code>r-0003</code>; 11:49 las pruebas de humo pasan. Dos barras debajo: la exposición del problema (43 minutos, de las 11:05 a las 11:48) y el tiempo de recuperación desde que se detectó (8 minutos, de las 11:40 a las 11:48).</figcaption></figure><div class="prose"><p>Fíjate en las cifras de esa mañana: el defecto estuvo expuesto 43 minutos y la recuperación, desde que se supo, tomó 8. Esa segunda cifra, el <b>tiempo de recuperación</b> (<i>time to restore</i>, que DORA renombró «tiempo de recuperación de un despliegue fallido», <i>failed deployment recovery time</i>), es una de las métricas de la fábrica del capítulo 21. Lo que la hizo corta no fue la rapidez de nadie: fue el diseño. Sin releases inmutables ni puntero, habría que reconstruir una versión anterior (con el riesgo de que no salga igual) o pedirle a un agente que deshaga un cambio (con el riesgo de que deshaga otra cosa). Con ellos, restaurar es mover una referencia hacia algo que ya existe y ya se probó.</p><p>Después del rollback, la fábrica cierra el ciclo. El incidente deja una incidencia con la evidencia (la captura del menú, el diff de <code>r-0004</code>), que alimenta una misión de tipo <code>fix</code> para arreglar el menú <i>y</i> un cambio en las puertas: la prueba de navegación del capítulo 14 pasa a probar el menú también a 390 px. Un rollback apaga el incendio; la lección va a las puertas.</p><p>Un límite honesto: restaurar es fácil porque un sitio estático <b>no guarda datos</b>. En un producto con base de datos (<code>citas-clinica</code>, capítulo 23) volver a una versión anterior del código puede chocar con una migración ya aplicada, y entonces el rollback necesita su propio plan. Aquí no hay ese problema, y por eso la Static Web Factory es la primera línea.</p></div><div class="lab" id="15-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Publica tres releases, rompe el cuarto y restaura: mira el puntero y lo que ve el visitante</h3></div><p class="hint">Publica los releases r-0001 a r-0004 con el botón. El cuarto trae el menú roto en el teléfono, pero las pruebas de humo pasan. Después autoriza y restaura: elige a qué release volver y mira qué pasa en el puntero, en las carpetas, en los despliegues y en lo que ven un visitante de escritorio y uno de teléfono. Prueba también volver a <code>r-0002</code> o a <code>r-0001</code>.</p><style>
+[id="15-lab-1"] .c15-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){[id="15-lab-1"] .c15-cols{grid-template-columns:minmax(0,1fr)}}
+[id="15-lab-1"] .c15-chk{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 .86rem var(--f-display)}
+[id="15-lab-1"] .c15-chk label{display:flex;align-items:center;gap:6px}
+[id="15-lab-1"] .c15-caja{border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--card);display:grid;gap:6px;align-content:start}
+[id="15-lab-1"] .c15-caja h4{margin:0;font:700 .72rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="15-lab-1"] .c15-rel{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:4px 8px;border:1px solid var(--line);border-radius:7px;font:600 .8rem var(--f-mono)}
+[id="15-lab-1"] .c15-rel small{font:400 .7rem var(--f-mono);color:var(--muted)}
+[id="15-lab-1"] .c15-rel.act{border-color:var(--accent);background:var(--accent-soft)}
+[id="15-lab-1"] .c15-rel.mala b{color:var(--warm)}
+[id="15-lab-1"] .c15-ptr{font:700 .72rem var(--f-mono);color:var(--accent)}
+[id="15-lab-1"] .c15-dep{font:500 .76rem/1.5 var(--f-mono);color:var(--muted)}
+[id="15-lab-1"] .c15-vis{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--paper);display:grid;gap:4px;font:500 .8rem var(--f-display)}
+[id="15-lab-1"] .c15-vis .barra{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:4px;font-weight:700}
+[id="15-lab-1"] .c15-ok{color:var(--good);font-weight:700}
+[id="15-lab-1"] .c15-mal{color:var(--warm);font-weight:700}
+[id="15-lab-1"] .c15-sel{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:600 .86rem var(--f-display)}
+</style>
+<div class="btns"><button type="button" class="primary" id="c15-pub"></button><button type="button" id="c15-rei">Volver a empezar</button></div>
+<div class="c15-chk"><label><input type="checkbox" id="c15-rota" checked> r-0004 trae el menú roto en el teléfono</label></div>
+<div class="c15-cols">
+  <div class="c15-caja"><h4>releases/sitio-clinica/</h4><div id="c15-rels"></div><div class="c15-dep" id="c15-dep"></div></div>
+  <div style="display:grid;gap:10px;align-content:start">
+    <div class="c15-caja"><h4>Lo que ve el visitante (producción)</h4><div class="c15-vis" id="c15-pc"></div><div class="c15-vis" id="c15-tel"></div></div>
+    <div class="c15-caja"><h4>Pruebas de humo</h4><div id="c15-humo" class="c15-dep"></div></div>
+  </div>
+</div>
+<div class="c15-caja"><h4>Rollback</h4>
+  <div class="c15-sel"><label>Restaurar a <select id="c15-dest"></select></label>
+  <label><input type="checkbox" id="c15-aut"> Lucía autoriza</label>
+  <button type="button" id="c15-rb">Restaurar (mover el puntero)</button></div></div>
+<div class="readout texto" id="c15-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Simula releases inmutables con carpetas y un puntero, y restaura uno</h3></div><p>Vas a construir, con Python y solo carpetas, el mismo mecanismo de la fábrica: releases que no se modifican, un puntero que se reemplaza de forma atómica, una verificación de huella y un servidor que lee el puntero en cada visita. Funciona igual en Windows, macOS y Linux. No necesita instalar nada más que Python 3. En macOS y Linux escribe <code>python3</code> donde el texto dice <code>python</code>.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>cd ~</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir fabrica-practicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir cap15</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd cap15</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea <code>liberar.py</code> con este contenido. Las dos últimas líneas del manejador (<code>If-Modified-Since</code> y <code>Cache-Control: no-store</code>) cuentan más abajo, en «Qué observar»:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># liberar.py: releases inmutables y un puntero que cambia de forma atómica</span>
+<span class="ln">import hashlib, http.server, os, sys, time</span>
+<span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">RAIZ = Path("releases") / "sitio-clinica"</span>
+<span class="ln">PUNTERO = RAIZ / "actual.txt"</span>
+<span class="ln">PUERTO = 8082</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def huella(carpeta):</span>
+<span class="ln">    h = hashlib.sha256()</span>
+<span class="ln">    for ruta in sorted(p for p in carpeta.rglob("*") if p.is_file() and p.name != "HUELLA"):</span>
+<span class="ln">        h.update(ruta.relative_to(carpeta).as_posix().encode() + b"\0" + ruta.read_bytes() + b"\0")</span>
+<span class="ln">    return h.hexdigest()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def anotar(texto):</span>
+<span class="ln">    with open(RAIZ / "historial.log", "a", encoding="utf-8") as f:</span>
+<span class="ln">        f.write(time.strftime("%H:%M:%S ") + texto + "\n")</span>
+<span class="ln">    print(texto)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def publicar(nombre, titulo):</span>
+<span class="ln">    carpeta = RAIZ / nombre</span>
+<span class="ln">    if carpeta.exists():</span>
+<span class="ln">        sys.exit(f"{nombre} ya existe: un release es inmutable, publica uno nuevo")</span>
+<span class="ln">    carpeta.mkdir(parents=True)</span>
+<span class="ln">    (carpeta / "index.html").write_text(</span>
+<span class="ln">        f"&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;title&gt;Clínica Ejemplo&lt;/title&gt;"</span>
+<span class="ln">        f"&lt;h1&gt;Clínica Ejemplo&lt;/h1&gt;&lt;p&gt;{titulo}&lt;/p&gt;&lt;p&gt;Release {nombre}&lt;/p&gt;\n", encoding="utf-8")</span>
+<span class="ln">    (carpeta / "HUELLA").write_text(huella(carpeta), encoding="utf-8")</span>
+<span class="ln">    anotar(f"publicado {nombre}  sha256:{huella(carpeta)[:12]}")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def mover_puntero(nombre, motivo):</span>
+<span class="ln">    carpeta = RAIZ / nombre</span>
+<span class="ln">    if not carpeta.exists():</span>
+<span class="ln">        sys.exit(f"no existe {nombre}")</span>
+<span class="ln">    if huella(carpeta) != (carpeta / "HUELLA").read_text(encoding="utf-8"):</span>
+<span class="ln">        sys.exit(f"{nombre} no coincide con su huella: no se publica")</span>
+<span class="ln">    anterior = PUNTERO.read_text(encoding="utf-8").strip() if PUNTERO.exists() else "(ninguno)"</span>
+<span class="ln">    nuevo = RAIZ / "actual.nuevo"</span>
+<span class="ln">    nuevo.write_text(nombre, encoding="utf-8")</span>
+<span class="ln">    os.replace(nuevo, PUNTERO)          # un solo paso atómico: nunca hay un instante sin puntero</span>
+<span class="ln">    anotar(f"{motivo}: actual {anterior} -&gt; {nombre}")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def estado():</span>
+<span class="ln">    actual = PUNTERO.read_text(encoding="utf-8").strip() if PUNTERO.exists() else "(ninguno)"</span>
+<span class="ln">    print("actual =", actual)</span>
+<span class="ln">    for c in sorted(p for p in RAIZ.iterdir() if p.is_dir()):</span>
+<span class="ln">        print(" ", c.name, "sha256:" + (c / "HUELLA").read_text(encoding="utf-8")[:12], "&lt;- actual" if c.name == actual else "")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class Manejador(http.server.SimpleHTTPRequestHandler):</span>
+<span class="ln">    def do_GET(self):</span>
+<span class="ln">        self.directory = str(RAIZ / PUNTERO.read_text(encoding="utf-8").strip())   # el puntero se lee en cada visita</span>
+<span class="ln">        if "If-Modified-Since" in self.headers:</span>
+<span class="ln">            del self.headers["If-Modified-Since"]    # sin respuestas 304: tras un rollback el archivo puede ser más viejo</span>
+<span class="ln">        super().do_GET()</span>
+<span class="ln"></span>
+<span class="ln">    def end_headers(self):</span>
+<span class="ln">        self.send_header("Cache-Control", "no-store")   # que el navegador no guarde la página</span>
+<span class="ln">        super().end_headers()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    orden = sys.argv[1] if len(sys.argv) &gt; 1 else ""</span>
+<span class="ln">    if orden == "publicar":</span>
+<span class="ln">        publicar(sys.argv[2], sys.argv[3])</span>
+<span class="ln">    elif orden == "promover":</span>
+<span class="ln">        mover_puntero(sys.argv[2], "promoción")</span>
+<span class="ln">    elif orden == "restaurar":</span>
+<span class="ln">        mover_puntero(sys.argv[2], "rollback")</span>
+<span class="ln">    elif orden == "estado":</span>
+<span class="ln">        estado()</span>
+<span class="ln">    elif orden == "servir":</span>
+<span class="ln">        print(f"sirviendo el puntero actual en http://127.0.0.1:{PUERTO}  (Ctrl+C para detener)")</span>
+<span class="ln">        http.server.ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador).serve_forever()</span>
+<span class="ln">    else:</span>
+<span class="ln">        sys.exit("uso: publicar &lt;r-NNNN&gt; &lt;texto&gt; | promover &lt;r-NNNN&gt; | restaurar &lt;r-NNNN&gt; | estado | servir")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 81 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Publica y promueve los cuatro releases, y deja el servidor corriendo (si el puerto 8082 está ocupado, cambia <code>PUERTO</code> en el archivo):</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python liberar.py publicar r-0001 "Sitio inicial"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python liberar.py promover r-0001</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python liberar.py publicar r-0002 "Agrega Vacunación"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python liberar.py promover r-0002</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python liberar.py publicar r-0003 "Corrige el enlace"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python liberar.py promover r-0003</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python liberar.py publicar r-0004 "Actualiza Astro"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python liberar.py promover r-0004</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python liberar.py servir</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Abre <code>http://127.0.0.1:8082/</code> en el navegador. En <b>otra</b> terminal, desde la misma carpeta, restaura y recarga la página:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python liberar.py restaurar r-0003</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python liberar.py estado</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Recarga el navegador después de <code>restaurar</code>: la página dice <code>Release r-0003</code>, sin reiniciar el servidor. Si quieres ver la cabecera, <code>curl -i http://127.0.0.1:8082/</code> muestra <code>Cache-Control: no-store</code>.</span></li><li><span>Intenta publicar otra vez <code>r-0001</code>: el programa se niega, un release es inmutable.</span></li><li><span>Edita <code>releases/sitio-clinica/r-0002/index.html</code> con un editor, guarda y ejecuta <code>python liberar.py restaurar r-0002</code>. Mira el mensaje.</span></li><li><span>Lee <code>releases/sitio-clinica/historial.log</code>: es el registro de lo ocurrido, con la hora de cada cambio de puntero.</span></li><li><span>Detén el servidor con Ctrl+C.</span></li></ol><p><b>Qué observar:</b> restaurar fue una sola línea y no creó, copió ni regeneró nada: movió una referencia hacia una carpeta que ya existía. La comprobación de la huella (paso 3) detiene la publicación de un release alterado, igual que lo haría el motor. Esta versión no prueba lo que prueba el motor real (el campo <code>release anterior</code>, las pruebas de humo, la autorización de una persona), pero conserva las dos propiedades que lo hacen posible: carpetas que no cambian y un puntero que se reemplaza de una vez.</p><p>Sobre las dos líneas que agregamos al servidor: la primera versión de este manejador, sin ellas, tenía un fallo que se ve justo en el rollback. El navegador, al recargar, pregunta «¿cambió desde la fecha que tengo?» (cabecera <code>If-Modified-Since</code>), y el servidor de Python compara con la fecha del archivo. El <code>index.html</code> de <code>r-0003</code> es <b>más viejo</b> que el de <code>r-0004</code>, así que respondía <code>304 Not Modified</code> y el navegador seguía mostrando <code>r-0004</code>, en contra de lo que acabas de aprender. Quitar esa cabecera y enviar <code>Cache-Control: no-store</code> obliga a leer el archivo de verdad. NGINX no tiene este problema con la configuración de arriba: su comportamiento por defecto (<code>if_modified_since exact</code>) solo responde 304 si la fecha coincide exactamente.</p></div></section>
+<section><h2>Serializar las promociones por entorno</h2><div class="prose"><p>Falta un caso, el más traicionero. Dos misiones terminan casi al mismo tiempo sobre el mismo producto: una quiere promover <code>r-0005</code> y la otra <code>r-0006</code>, que se construyó a partir de <code>r-0005</code>. Si ambas leen que <code>actual</code> es <code>r-0004</code> y ambas escriben su puntero, gana la que escribe última, y <b>puede ganar la vieja</b>: la producción termina sirviendo <code>r-0005</code> encima de <code>r-0006</code> sin que nadie lo decidiera. Es una <b>condición de carrera</b> (<i>race condition</i>).</p><p>Dos reglas, que usan juntas, la eliminan:</p><ul><li><b>Un solo promotor por entorno.</b> Las promociones y los rollbacks de un mismo producto y entorno se ejecutan <b>de una en una</b>, en cola. En la fábrica, el workflow de promoción tiene un identificador determinista por producto y entorno (<code>promocion-sitio-clinica-production</code>) y recibe las solicitudes como señales, que Temporal procesa en orden (capítulo 11). Quien llega segundo espera.</li><li><b>Compara y cambia</b> (<i>compare-and-swap</i>). Cada solicitud lleva el release que cree que está activo: «promueve <code>r-0006</code> <b>si</b> <code>actual</code> sigue siendo <code>r-0005</code>». Si en el momento de actuar <code>actual</code> ya es otro, la solicitud falla de forma explícita y la misión revalida sobre la base nueva (el tema del capítulo 17). Nunca se pisa en silencio.</li></ul></div><figure class="fig fig-flujo" id="15-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 350" style="min-width:660px" role="img" aria-label="Dos promociones a la vez: arriba, sin serialización, las misiones A y B leen actual igual a r-0004, B escribe r-0006 y después A escribe r-0005, y la producción queda en r-0005 perdiendo el cambio de B; abajo, con serialización y compara y cambia, B entra primero y actual pasa a r-0006; A espera, ve que actual ya no es r-0004 y falla en vez de pisar">
+  <defs><marker id="d156-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d156-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d156-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d156-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d156-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d156-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker></defs>
+  <rect x="10" y="10" width="840" height="150" rx="12" class="d-sis" style="fill-opacity:.2"/>
+  <text x="24" y="32" text-anchor="start" class="t t-xs t-b k-sis" >SIN SERIALIZAR</text>
+  <text x="24" y="76" text-anchor="start" class="t t-b" >Misión A</text>
+  <text x="24" y="126" text-anchor="start" class="t t-b" >Misión B</text>
+  <rect x="110" y="56" width="150" height="36" rx="10" class="caja" />
+  <text x="185.0" y="78" text-anchor="middle" class="t t-s t-mono">lee actual = r-0004</text>
+  <rect x="110" y="106" width="150" height="36" rx="10" class="caja" />
+  <text x="185.0" y="128" text-anchor="middle" class="t t-s t-mono">lee actual = r-0004</text>
+  <rect x="300" y="106" width="150" height="36" rx="10" class="caja" />
+  <text x="375.0" y="128" text-anchor="middle" class="t t-s t-mono">escribe r-0006</text>
+  <rect x="490" y="56" width="150" height="36" rx="10" class="caja" />
+  <text x="565.0" y="78" text-anchor="middle" class="t t-s t-mono">escribe r-0005</text>
+  <rect x="680" y="58" width="156" height="70" rx="10" class="d-sis" />
+  <text x="758.0" y="88" text-anchor="middle" class="t t-s t-mono t-b">actual = r-0005</text>
+  <text x="758.0" y="106" text-anchor="middle" class="t t-s">se perdió r-0006</text>
+  <line x1="640" y1="74" x2="678" y2="90" class="ln" style="stroke-width:1.8;stroke:var(--d-sis)" marker-end="url(#d156-s)"/>
+  <rect x="10" y="180" width="840" height="156" rx="12" class="c-enl" style="fill-opacity:.2"/>
+  <text x="24" y="202" text-anchor="start" class="t t-xs t-b k-enl" >UNA A LA VEZ + COMPARA Y CAMBIA</text>
+  <text x="24" y="246" text-anchor="start" class="t t-b" >Misión A</text>
+  <text x="24" y="296" text-anchor="start" class="t t-b" >Misión B</text>
+  <rect x="110" y="226" width="150" height="36" rx="10" class="caja" style="stroke-dasharray:4 3"/>
+  <text x="185.0" y="248" text-anchor="middle" class="t t-s t-mono">espera en la cola</text>
+  <rect x="110" y="276" width="150" height="36" rx="10" class="caja" />
+  <text x="185.0" y="298" text-anchor="middle" class="t t-s t-mono">actual = r-0004 ✔</text>
+  <rect x="300" y="276" width="150" height="36" rx="10" class="caja" />
+  <text x="375.0" y="298" text-anchor="middle" class="t t-s t-mono">cambia a r-0006</text>
+  <rect x="490" y="226" width="170" height="50" rx="10" class="c-fis" />
+  <text x="575.0" y="246" text-anchor="middle" class="t t-s t-mono">actual ya no es r-0004</text>
+  <text x="575.0" y="264" text-anchor="middle" class="t t-s">falla y revalida</text>
+  <rect x="690" y="262" width="146" height="56" rx="10" class="c-enl" />
+  <text x="763.0" y="286" text-anchor="middle" class="t t-s t-mono t-b">actual = r-0006</text>
+  <text x="763.0" y="302" text-anchor="middle" class="t t-s">nada se pierde</text>
+  <line x1="450" y1="294" x2="688" y2="290" class="ln" style="stroke-width:1.8;stroke:var(--c-enl)" marker-end="url(#d156-e)"/>
+</svg></div><figcaption><b>Dos promociones a la vez, sin y con serialización.</b> Dos carriles de tiempo. En el de arriba, sin serialización: la misión A y la B leen <code>actual = r-0004</code>; B escribe <code>r-0006</code> y después A escribe <code>r-0005</code>; producción termina en <code>r-0005</code> y se pierde el cambio de B. En el de abajo, con serialización y compara-y-cambia: B entra primero, <code>actual</code> pasa a <code>r-0006</code>; A espera, comprueba que <code>actual</code> ya no es <code>r-0004</code> y falla con un mensaje en vez de pisar.</figcaption></figure><div class="caso"><b>Un caso real</b><p>Un operador de sitios con cientos de páginas desplegaba copiando archivos nuevos encima de los viejos. Un viernes, una copia se interrumpió a la mitad: durante once minutos el sitio sirvió páginas nuevas con estilos viejos. Para restaurar, tuvieron que reconstruir la versión anterior desde Git, y el resultado no coincidía con lo que había estado en producción porque una dependencia había cambiado de versión entre tanto. Pasaron a releases en carpetas separadas y un puntero. La primera vez que lo usaron para volver atrás, tardó lo que tarda un comando.</p></div><div class="ml"><b>En la práctica</b><p>Los equipos que adoptan este modelo suelen conservar los últimos diez o veinte releases y borrar los demás con una tarea periódica. La política importa más de lo que parece: borrar un release que es el destino de un rollback futuro, o cuyo <code>Deployment</code> aparece como «release anterior» de otro, deja un puntero colgando. La retención se calcula desde el registro de despliegues, no desde las fechas de las carpetas.</p></div><div class="prose"><p><b>Releases inmutables y rollback por puntero.</b> Cada versión es una carpeta que nunca cambia y se identifica por su huella; la versión activa es un puntero que se mueve de una vez; promover es mover el puntero de un entorno al mismo release que ya pasó por el anterior, y restaurar es moverlo hacia atrás con una autorización. La línea de sitios estáticos queda completa: se crea, se verifica, se publica y se restaura. En la parte siguiente la fábrica deja de esperar pedidos y empieza a cuidar lo que ya publicó.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué un release no se edita nunca después de publicado?</summary><p>Porque su valor es que sea exactamente lo que fue: restaurarlo funciona solo si la carpeta es idéntica a la que se probó y se aprobó. Una corrección es un release nuevo.</p></details><details><summary>¿Para qué sirve la huella de un artefacto además de darle nombre?</summary><p>Para comprobar la integridad antes de publicar, para asegurar que staging y producción sirven lo mismo y para atar la aprobación a un contenido exacto.</p></details><details><summary>¿Por qué no se usa <code>ln -sfn</code> para cambiar el puntero y se prefiere crear un enlace nuevo y renombrarlo?</summary><p>Porque <code>ln -sfn</code> borra y vuelve a crear el enlace en dos pasos y hay un instante sin sitio; el renombrado es una operación atómica del sistema operativo.</p></details><details><summary>¿Por qué la promoción no vuelve a construir el sitio?</summary><p>Porque lo probado en staging y lo publicado deben ser el mismo artefacto, verificado por su huella; un segundo build podría producir algo distinto sin que nadie lo vea.</p></details><details><summary>¿Qué demuestra <code>/version.txt</code> en las pruebas de humo y qué no pueden demostrar las pruebas de humo?</summary><p>Demuestra qué release se está sirviendo realmente. Las pruebas de humo no demuestran que el sitio funcione bien: solo que está arriba y es el esperado.</p></details><details><summary>En M-0005, ¿por qué el costo fue de cero dólares y no se regeneró código?</summary><p>Porque el rollback es un workflow determinista que mueve el puntero a un release ya existente y verificado; no interviene ningún agente ni modelo.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es una función hash criptográfica, qué propiedades debe tener y por qué se recomienda SHA-256 y no MD5?<small>Pista: busca «cryptographic hash function collision resistance».</small></li><li>¿Qué es una llamada al sistema (<i>syscall</i>) como <code>rename(2)</code> y por qué se garantiza que es atómica dentro de un mismo sistema de archivos?</li><li>¿Qué diferencia hay entre un enlace simbólico y un enlace duro, y por qué Windows restringe los simbólicos?</li><li>¿Cómo funcionan las cabeceras <code>Cache-Control</code> y qué significan <code>no-cache</code>, <code>max-age</code> e <code>immutable</code>?<small>Pista: busca «MDN Cache-Control».</small></li><li>¿Qué hace la directiva <code>try_files</code> de NGINX y por qué la configuración del capítulo termina con <code>=404</code>?<small>Pista: busca «nginx try_files».</small></li><li>¿Qué diferencia hay entre despliegue azul-verde (<i>blue-green</i>) y el cambio de puntero de este capítulo?<small>Pista: busca «blue green deployment».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.gitea.com/usage/actions/overview" target="_blank" rel="noopener">Gitea Actions: visión general <small>documentación, en inglés</small></a><a class="vid" href="https://docs.gitea.com/usage/actions/act-runner" target="_blank" rel="noopener">Gitea: el Gitea Runner (antes <code>act_runner</code>) <small>documentación, en inglés</small></a><a class="vid" href="https://nginx.org/en/docs/http/ngx_http_core_module.html" target="_blank" rel="noopener">NGINX: la directiva <code>root</code> <small>documentación, en inglés</small></a><a class="vid" href="https://man7.org/linux/man-pages/man2/rename.2.html" target="_blank" rel="noopener"><code>rename(2)</code>: página del manual de Linux <small>referencia, en inglés</small></a><a class="vid" href="https://docs.python.org/3/library/os.html" target="_blank" rel="noopener"><code>os.replace</code> en la biblioteca de Python <small>documentación, en inglés</small></a><a class="vid" href="https://reproducible-builds.org/docs/definition/" target="_blank" rel="noopener">Reproducible Builds: definición <small>documentación, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const R=[{n:'r-0001',c:'a41c9e7',h:'3f9a7c21e0b4',vac:false,rot:false},{n:'r-0002',c:'5d8a162',h:'8c15d9e4a720',vac:true,rot:true},{n:'r-0003',c:'e9b20d4',h:'51e0a7b3c96d',vac:true,rot:false},{n:'r-0004',c:'7c3f518',h:'d204f68b1e3a',vac:true,rot:false}];
+  let S;
+  function nuevo(){S={pub:0,act:-1,cambios:0,dep:[],log:'',msg:''};}
+  function menuRoto(i){return i===3&&$('#c15-rota').checked;}
+  function pintar(){
+    const sig=S.pub<4?R[S.pub].n:null;
+    $('#c15-pub').textContent=sig?'Construir y promover '+sig:'Los cuatro releases ya están publicados';$('#c15-pub').disabled=!sig;
+    $('#c15-rota').disabled=S.pub>=4;
+    $('#c15-rels').innerHTML=R.slice(0,S.pub).map((r,i)=>`<div class="c15-rel ${i===S.act?'act':''} ${menuRoto(i)?'mala':''}"><b>${r.n}</b><small>${r.c} · sha256:${r.h}</small><span class="c15-ptr">${i===S.act?'◄ actual':''}</span></div>`).join('')||'<div class="c15-dep">Todavía no hay releases.</div>';
+    $('#c15-dep').innerHTML=S.dep.length?'<b>Despliegues:</b><br>'+S.dep.map(d=>d).join('<br>'):'';
+    const a=S.act>=0?R[S.act]:null;
+    $('#c15-pc').innerHTML=a?`<div class="barra">🖥 Escritorio <span>· ${a.n}</span></div><div>Menú: <span class="c15-ok">se ve y funciona</span></div><div>Vacunación en Servicios: ${a.vac?'<span class="c15-ok">sí</span>':'<span class="c15-mal">no</span>'}</div><div>Enlace a Control: ${a.rot?'<span class="c15-mal">roto (/servicios/control)</span>':'<span class="c15-ok">funciona</span>'}</div>`:'<div>Sin sitio publicado.</div>';
+    $('#c15-tel').innerHTML=a?`<div class="barra">📱 Teléfono <span>· ${a.n}</span></div><div>Menú: ${menuRoto(S.act)?'<span class="c15-mal">el botón ☰ no abre</span>':'<span class="c15-ok">se abre y funciona</span>'}</div>`:'<div>Sin sitio publicado.</div>';
+    $('#c15-humo').innerHTML=a?['/ → 200 y título «Clínica Ejemplo»','/servicios/ → 200','/horarios/ → 200','/contacto/ → 200','/version.txt → '+a.c+' ✔'].map(t=>'✔ '+t).join('<br>')+(menuRoto(S.act)?'<br><span class="c15-mal">Las cinco pasan, y el menú del teléfono no abre: el humo no lo ve.</span>':''):'—';
+    const dest=$('#c15-dest');dest.innerHTML=R.slice(0,S.pub).map((r,i)=>i===S.act?'':`<option value="${i}">${r.n}${i===S.act-1?' (el anterior)':''}</option>`).join('');
+    $('#c15-rb').disabled=S.pub<2||!dest.options.length;
+    $('#c15-out').innerHTML=S.msg||'<span class="big">Publica los releases de uno en uno</span><span>Cada promoción mueve el puntero «actual» a una carpeta nueva; las anteriores no se tocan.</span>';
+  }
+  $('#c15-pub').addEventListener('click',()=>{
+    if(S.pub>=4)return;const i=S.pub;S.pub++;
+    if(S.act>=0)S.dep[S.act]=R[S.act].n+': reemplazado (healthy antes)';
+    S.dep[i]=R[i].n+': healthy';S.act=i;S.cambios++;
+    S.msg=`<span class="big">Promovido ${R[i].n}</span><span>Puntero cambiado ${S.cambios} vez/veces. Las pruebas de humo pasaron.</span>`+(menuRoto(i)?'<span class="warn">Ojo: el menú del teléfono está roto y nadie lo notó todavía. Un paciente avisa. Restaura un release verificado.</span>':'');
+    pintar();});
+  $('#c15-rb').addEventListener('click',()=>{
+    const t=+$('#c15-dest').value;
+    if(!$('#c15-aut').checked){S.msg='<span class="warn">Sin autorización no se mueve el puntero: producción siempre pide a una persona (Lucía).</span>';pintar();return;}
+    const de=S.act;S.act=t;S.cambios++;
+    S.dep=S.dep.map((d,i)=>i===de?R[de].n+': rolled_back':i===t?R[t].n+': healthy (anterior: '+R[de].n+')':d);
+    const r=R[t];let extra='';
+    if(r.rot)extra='<span class="warn">Volviste a un release con el enlace roto a Control: M-0003 lo había corregido. Un rollback debe elegir un release verificado reciente.</span>';
+    else if(!r.vac)extra='<span class="warn">Volviste a un release sin la sección de Vacunación: arreglaste el menú y perdiste una función.</span>';
+    else extra=`<span class="ok">${r.n} es el anterior verificado: conserva Vacunación y el enlace corregido, y el menú funciona.</span>`;
+    S.msg=`<span class="big">Restaurado ${r.n} · puntero movido ${S.cambios} veces en total</span><span>Código regenerado: 0 líneas · Modelos llamados: 0 · Costo: 0,00 USD · Pruebas de humo: 5 de 5 ✔</span>${extra}<span>El release ${R[de].n} sigue intacto en su carpeta: quedó retirado, no borrado.</span>`;
+    $('#c15-aut').checked=false;pintar();});
+  $('#c15-rei').addEventListener('click',()=>{nuevo();$('#c15-aut').checked=false;pintar();});
+  $('#c15-rota').addEventListener('change',pintar);
+  nuevo();pintar();
+})();
+</script>
+</body>
+</html>

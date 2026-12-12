@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mantenimiento proactivo · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="mantenimiento-proactivo">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 18 DE 26</span><h1>El mantenimiento proactivo: eventos, dependencias y monitoreo</h1><p class="lede">Hasta ahora la fábrica trabajaba cuando alguien se lo pedía. Un producto vivo se rompe solo: un enlace deja de funcionar, una biblioteca queda vieja, un certificado vence. Este capítulo le da a la fábrica sensores y reglas para notar esas cosas, y el cuidado de que mil avisos del mismo problema se conviertan en una sola misión.</p><p class="descargas"><a href="18-mantenimiento-proactivo.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Fábrica reactiva y fábrica proactiva</h2><div class="prose"><p>Una fábrica <b>reactiva</b> (<i>reactive</i>) hace lo que le piden. Joaquín Ferrer escribe «agrega la sección de Vacunación» y nace M-0002. Si nadie escribe, no pasa nada. Es el modo con el que arrancó el curso, y para mucho trabajo es el correcto.</p><p>Pero un sitio publicado se deteriora aunque nadie lo toque. Esto es lo que pasa con <code>sitio-clinica</code> en sus primeras semanas:</p><ul><li>Una dirección impresa en un volante con un código QR (un cuadrado de puntos que el teléfono lee para abrir una dirección) apunta a <code>/servicios/control</code>, pero M-0002 movió esa página a <code>/servicios/control-de-salud</code> y una tarjeta del sitio siguió enlazando la dirección vieja. Los pacientes que escanean el código ven un error 404. Nadie se queja porque nadie sabe a quién quejarse.</li><li>Astro (el generador de sitios con el que se hizo <code>sitio-clinica</code>) publica una versión menor nueva. Sin actualizar, el sitio se queda atrás y, con el tiempo, acumula defectos de seguridad ya corregidos afuera.</li><li>El certificado de seguridad del dominio vence en catorce días.</li></ul><p>Una fábrica <b>proactiva</b> (<i>proactive</i>) no espera a que se lo cuenten: tiene <b>sensores</b> que observan el producto y el mundo que lo rodea, y <b>reglas</b> que convierten lo que observan en misiones. El mantenimiento proactivo cambia quién inicia el trabajo: ya no es una persona, es un evento.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un edificio tiene dos formas de enterarse de una gotera. En una, el portero espera a que los vecinos toquen el timbre. En la otra, un sensor de humedad avisa a mantenimiento a la primera gota. Pero un sensor que suena cada minuto por la misma gotera acaba desconectado. Todo este capítulo trata de que el sensor suene <b>una vez</b>, con la información útil.</p></div><div class="prose"><p>La arquitectura de la fábrica proactiva se arma con cuatro piezas: los <b>sensores</b> (Renovate para dependencias, Uptime Kuma para disponibilidad, un rastreador para enlaces y Gitea, el servidor de Git de la fábrica, para lo que pasa en los repositorios), la <b>puerta de eventos</b> (el punto de entrada autenticado), el <b>deduplicador</b> (que decide si un evento es nuevo) y las <b>reglas</b> que lo convierten en una misión con evidencia. Los agentes no escuchan a los sensores: lo hace el plano de control, y el agente <code>maintenance-analyst</code> recibe la misión ya preparada.</p></div><figure class="fig fig-arquitectura" id="18-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:700px" role="img" aria-label="De los sensores a una misión. Abajo, cuatro sensores: el monitor de disponibilidad, el rastreador de enlaces, Renovate y Gitea. Cada uno envía eventos hacia arriba a la puerta de eventos del plano de control, que autentica, valida, deduplica y aplica reglas. Arriba salen dos resultados: una misión con la evidencia adjunta, o un evento absorbido que solo sube un contador. A la derecha, una comparación: en el modo reactivo una persona escribe el pedido; en el proactivo lo inicia un evento.">
+  <defs>
+    <marker id="c18a-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="17" y="20" class="t t-xs t-b t-m">LO QUE SALE</text>
+  <g class="t t-s">
+    <rect x="17" y="30" width="290" height="56" rx="10" class="c-fis"/><text x="162" y="53" text-anchor="middle" class="t-b">Una misión con evidencia</text><text x="162" y="71" text-anchor="middle">fix · dependency-update · sin duplicados</text>
+    <rect x="327" y="30" width="290" height="56" rx="10" class="caja"/><text x="472" y="53" text-anchor="middle" class="t-b">Un evento absorbido</text><text x="472" y="71" text-anchor="middle">solo sube un contador y suma evidencia</text>
+  </g>
+  <g class="ln" style="stroke-width:2">
+    <line x1="162" y1="140" x2="162" y2="90" marker-end="url(#c18a-m)"/>
+    <line x1="472" y1="140" x2="472" y2="90" marker-end="url(#c18a-m)"/>
+  </g>
+  <rect x="17" y="142" width="600" height="104" rx="12" class="c-red"/>
+  <text x="29" y="160" class="t t-xs t-b k-red">PLANO DE CONTROL · POST /v1/events</text>
+  <g class="t t-s">
+    <rect x="29" y="172" width="130" height="62" rx="8" class="caja"/><text x="94" y="196" text-anchor="middle" class="t-b">① Autenticar</text><text x="94" y="213" text-anchor="middle">firma o token</text>
+    <rect x="169" y="172" width="130" height="62" rx="8" class="caja"/><text x="234" y="196" text-anchor="middle" class="t-b">② Validar</text><text x="234" y="213" text-anchor="middle">tamaño y esquema</text>
+    <rect x="309" y="172" width="140" height="62" rx="8" class="caja"/><text x="379" y="196" text-anchor="middle" class="t-b">③ Deduplicar</text><text x="379" y="213" text-anchor="middle">dedup_key + contador</text>
+    <rect x="459" y="172" width="146" height="62" rx="8" class="caja"/><text x="532" y="196" text-anchor="middle" class="t-b">④ Reglas</text><text x="532" y="213" text-anchor="middle">tope e interruptor</text>
+  </g>
+  <g class="ln" style="stroke-width:1.8">
+    <line x1="159" y1="203" x2="167" y2="203" marker-end="url(#c18a-m)"/>
+    <line x1="299" y1="203" x2="307" y2="203" marker-end="url(#c18a-m)"/>
+    <line x1="449" y1="203" x2="457" y2="203" marker-end="url(#c18a-m)"/>
+  </g>
+  <g class="ln" style="stroke-width:2">
+    <line x1="84" y1="330" x2="84" y2="250" marker-end="url(#c18a-m)"/>
+    <line x1="234" y1="330" x2="234" y2="250" marker-end="url(#c18a-m)"/>
+    <line x1="384" y1="330" x2="384" y2="250" marker-end="url(#c18a-m)"/>
+    <line x1="534" y1="330" x2="534" y2="250" marker-end="url(#c18a-m)"/>
+  </g>
+  <text x="17" y="278" class="t t-xs t-b t-m">EVENTOS</text>
+  <text x="17" y="400" class="t t-xs t-b t-m">SENSORES</text>
+  <g class="t t-s">
+    <rect x="17" y="334" width="136" height="56" rx="10" class="d-inet"/><text x="85" y="357" text-anchor="middle" class="t-b">Uptime Kuma</text><text x="85" y="374" text-anchor="middle">sitio caído, 404</text>
+    <rect x="167" y="334" width="136" height="56" rx="10" class="d-inet"/><text x="235" y="357" text-anchor="middle" class="t-b">Rastreador</text><text x="235" y="374" text-anchor="middle">enlaces rotos</text>
+    <rect x="317" y="334" width="136" height="56" rx="10" class="d-inet"/><text x="385" y="357" text-anchor="middle" class="t-b">Renovate</text><text x="385" y="374" text-anchor="middle">PR de dependencias</text>
+    <rect x="467" y="334" width="150" height="56" rx="10" class="d-inet"/><text x="542" y="357" text-anchor="middle" class="t-b">Gitea</text><text x="542" y="374" text-anchor="middle">webhooks firmados</text>
+  </g>
+  <rect x="647" y="30" width="196" height="150" rx="12" class="caja"/>
+  <g class="t t-s">
+    <text x="661" y="52" class="t-b">Fábrica reactiva</text>
+    <text x="661" y="74">Una persona escribe</text>
+    <text x="661" y="90">el pedido.</text>
+    <text x="661" y="114" class="t-m">Joaquín: «agrega</text>
+    <text x="661" y="130" class="t-m">Vacunación» → M-0002</text>
+    <text x="661" y="160" class="t-b">Nada pasa si nadie pide.</text>
+  </g>
+  <rect x="647" y="196" width="196" height="194" rx="12" class="c-tra"/>
+  <g class="t t-s">
+    <text x="661" y="218" class="t-b k-tra">Fábrica proactiva</text>
+    <text x="661" y="240">Un evento inicia el</text>
+    <text x="661" y="256">trabajo, con reglas.</text>
+    <text x="661" y="280" class="t-m">12 alertas del enlace</text>
+    <text x="661" y="296" class="t-m">roto → una misión</text>
+    <text x="661" y="312" class="t-m">M-0003</text>
+    <text x="661" y="342" class="t-b">Si falla varias veces,</text>
+    <text x="661" y="358" class="t-b">avisa a una persona.</text>
+  </g>
+</svg></div><figcaption><b>De los sensores a una misión.</b> Cuatro sensores (Uptime Kuma, el rastreador de enlaces, Renovate y Gitea) envían eventos a la puerta del plano de control, que autentica, valida, deduplica y aplica reglas. Salen una misión con su evidencia o un evento absorbido que solo sube un contador. A la derecha, la fábrica reactiva y la proactiva.</figcaption></figure></section>
+<section><h2>La puerta de eventos: webhooks autenticados y deduplicación</h2><div class="prose"><p>Un <b>webhook</b> (<i>webhook</i>, gancho web) es una llamada HTTP que un sistema hace a otro cuando algo ocurre: Gitea avisa «se abrió un pull request» con un <code>POST</code> a una dirección que tú le diste. La fábrica recibe todos los eventos por un único <i>endpoint</i> (una dirección de entrada) del plano de control: <code>POST /v1/events</code>. Tener una sola puerta permite poner ahí la seguridad y las reglas una sola vez.</p><p>Una puerta pública sin control es una invitación: cada evento pasa por cuatro comprobaciones antes de tocar nada:</p><ol class="steps"><li><span><b>Autenticar al emisor.</b> ¿Quién dice ser? Gitea <b>firma</b> cada llamada: calcula un <b>HMAC-SHA256</b> (<i>Hash-based Message Authentication Code</i>, un código que se obtiene mezclando el cuerpo del mensaje con un secreto compartido) y lo manda, en hexadecimal, en la cabecera <code>X-Gitea-Signature</code>. La fábrica recalcula la firma con el mismo secreto y compara. Si no coincide, responde 401 y no hace nada más. Otros emisores no firman: Uptime Kuma permite agregar cabeceras fijas, así que lleva un token propio (una clave corta que identifica a quien llama), distinto por fuente, en <code>Authorization</code>.</span></li><li><span><b>Limitar el tamaño y validar la forma.</b> Un cuerpo de 50 MB o un campo que no existe en el esquema se rechazan en la entrada (capítulo 6).</span></li><li><span><b>Normalizar.</b> Cada fuente habla su idioma. La puerta lo traduce a un <code>Event</code> único del modelo de dominio (capítulo 2): producto, tipo, origen, carga útil y, lo más importante, una <b>clave de deduplicación</b> (<code>dedup_key</code>).</span></li><li><span><b>Deduplicar.</b> ¿Ya vimos esto?</span></li></ol><p>La verificación de la firma cabe en pocas líneas. Fíjate en que usa el <b>cuerpo crudo</b> de la petición, no el JSON ya interpretado, porque cualquier espacio de diferencia cambia la firma, y en que compara en tiempo constante:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import { createHmac, timingSafeEqual } from 'node:crypto';</span>
+<span class="ln"></span>
+<span class="ln">export function firmaValida(cuerpoCrudo: Buffer, recibida: string, secreto: string): boolean {</span>
+<span class="ln">  const esperada = createHmac('sha256', secreto).update(cuerpoCrudo).digest('hex');</span>
+<span class="ln">  const a = Buffer.from(esperada), b = Buffer.from(recibida);</span>
+<span class="ln">  return a.length === b.length &amp;&amp; timingSafeEqual(a, b);</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La <b>clave de deduplicación</b> la calcula la fábrica a partir de lo que el evento <b>significa</b>, no de cuándo llegó ni de cuántas veces. Para una alerta de enlace roto es el producto, el tipo, la dirección y el código de respuesta: <code>sitio-clinica|monitor.down|/servicios/control|404</code>. Dos alertas con la misma clave son <b>el mismo problema</b>, sin importar que lleguen con un minuto de diferencia. Para un pull request de Renovate, la clave es el paquete y la versión de destino. El emisor no decide su propia clave: si lo hiciera, un emisor mal escrito (o un atacante con el token) podría disfrazar un problema nuevo de uno viejo.</p><p>La base de datos hace cumplir la regla. Los eventos con la misma clave mientras el problema está abierto no crean filas nuevas: <b>suben un contador</b>.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">CREATE UNIQUE INDEX eventos_abiertos ON events (product_id, dedup_key) WHERE state = 'open';</span>
+<span class="ln"></span>
+<span class="ln">INSERT INTO events (product_id, type, dedup_key, payload, first_seen, last_seen, count, state)</span>
+<span class="ln">VALUES ($1, $2, $3, $4, now(), now(), 1, 'open')</span>
+<span class="ln">ON CONFLICT (product_id, dedup_key) WHERE state = 'open'</span>
+<span class="ln">DO UPDATE SET count = events.count + 1, last_seen = now(), payload = EXCLUDED.payload</span>
+<span class="ln">RETURNING id, count;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Si <code>count</code> vale 1, el evento es nuevo y las reglas deciden si abre una misión. Si vale más, es otra señal del mismo problema: se adjunta como evidencia a la misión abierta (o espera su turno) y no se abre nada. Así también se absorben los reintentos de un emisor que no recibió a tiempo la respuesta.</p></div><figure class="fig fig-flujo" id="18-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:700px" role="img" aria-label="El recorrido de un evento por la puerta de eventos. El emisor envía un POST a v1 events; la puerta verifica la firma o el token, con salida 401 si falla; valida el tamaño y el esquema, con salida 413 o 422; normaliza el evento y calcula la clave de deduplicación; consulta la tabla de eventos. Si la clave es nueva, el contador queda en uno y las reglas pueden crear una misión con clave de idempotencia. Si es repetida, solo sube el contador y adjunta la evidencia. Abajo, una fila de ejemplo: sitio-clinica monitor.down servicios control 404, con contador 12.">
+  <defs>
+    <marker id="c18b-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="c18b-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+  </defs>
+  <g class="t t-s">
+    <rect x="17" y="30" width="110" height="60" rx="10" class="d-inet"/><text x="72" y="54" text-anchor="middle" class="t-b">Emisor</text><text x="72" y="72" text-anchor="middle">Gitea · Kuma</text>
+    <rect x="157" y="30" width="120" height="60" rx="10" class="c-red"/><text x="217" y="54" text-anchor="middle" class="t-b">① Autenticar</text><text x="217" y="72" text-anchor="middle">HMAC o token</text>
+    <rect x="307" y="30" width="120" height="60" rx="10" class="c-red"/><text x="367" y="54" text-anchor="middle" class="t-b">② Validar</text><text x="367" y="72" text-anchor="middle">tamaño · esquema</text>
+    <rect x="457" y="30" width="130" height="60" rx="10" class="c-red"/><text x="522" y="54" text-anchor="middle" class="t-b">③ Normalizar</text><text x="522" y="72" text-anchor="middle">calcula dedup_key</text>
+    <rect x="617" y="30" width="226" height="60" rx="10" class="c-red"/><text x="730" y="54" text-anchor="middle" class="t-b">④ Tabla de eventos</text><text x="730" y="72" text-anchor="middle">índice único por clave abierta</text>
+  </g>
+  <g class="ln" style="stroke-width:2">
+    <line x1="127" y1="60" x2="155" y2="60" marker-end="url(#c18b-m)"/>
+    <line x1="277" y1="60" x2="305" y2="60" marker-end="url(#c18b-m)"/>
+    <line x1="427" y1="60" x2="455" y2="60" marker-end="url(#c18b-m)"/>
+    <line x1="587" y1="60" x2="615" y2="60" marker-end="url(#c18b-m)"/>
+  </g>
+  <g style="stroke:var(--warm);stroke-width:1.8;fill:none">
+    <line x1="217" y1="90" x2="217" y2="150" marker-end="url(#c18b-w)"/>
+    <line x1="367" y1="90" x2="367" y2="150" marker-end="url(#c18b-w)"/>
+  </g>
+  <g class="t t-s k-warm t-b">
+    <text x="225" y="125">401: firma</text><text x="225" y="139">inválida</text>
+    <text x="375" y="125">413 o 422</text><text x="375" y="139">cuerpo rechazado</text>
+  </g>
+  <line x1="730" y1="90" x2="730" y2="120" class="ln" style="stroke-width:2"/>
+  <path d="M730 120 H 560 V 160" class="ln" style="stroke-width:2" marker-end="url(#c18b-m)"/>
+  <path d="M730 120 H 800 V 160" class="ln" style="stroke-width:2" marker-end="url(#c18b-m)"/>
+  <text x="640" y="114" text-anchor="middle" class="t t-s t-b">nuevo (count = 1)</text>
+  <text x="800" y="114" text-anchor="middle" class="t t-s t-b">repetido (count &gt; 1)</text>
+  <g class="t t-s">
+    <rect x="460" y="162" width="200" height="64" rx="10" class="c-tra"/><text x="560" y="184" text-anchor="middle" class="t-b">⑤ Reglas</text><text x="560" y="202" text-anchor="middle">¿tope? ¿interruptor?</text><text x="560" y="217" text-anchor="middle">misión con clave de idempotencia</text>
+    <rect x="705" y="162" width="138" height="64" rx="10" class="caja"/><text x="774" y="184" text-anchor="middle" class="t-b">Solo suma</text><text x="774" y="202" text-anchor="middle">contador +1 y</text><text x="774" y="217" text-anchor="middle">evidencia adjunta</text>
+  </g>
+  <text x="17" y="270" class="t t-xs t-b t-m">UNA FILA DE LA TABLA DE EVENTOS · M-0003</text>
+  <rect x="17" y="280" width="826" height="104" rx="10" class="caja"/>
+  <g class="t t-s">
+    <text x="31" y="302" class="t-b">dedup_key</text><text x="170" y="302" class="t-mono" style="font-size:11px">sitio-clinica|monitor.down|/servicios/control|404</text>
+    <text x="31" y="324" class="t-b">count</text><text x="170" y="324" class="t-mono" style="font-size:11px">12</text>
+    <text x="31" y="346" class="t-b">first_seen · last_seen</text><text x="170" y="346" class="t-mono" style="font-size:11px">2027-02-10 10:03:02-05:00 · 2027-02-10 10:14:02-05:00</text>
+    <text x="31" y="368" class="t-b">mission_id · state</text><text x="170" y="368" class="t-mono" style="font-size:11px">M-0003 · open (pasa a closed cuando r-0003 queda healthy)</text>
+  </g>
+</svg></div><figcaption><b>El recorrido de un evento.</b> El emisor envía un POST; la puerta verifica la firma (401 si falla), valida tamaño y esquema (413 o 422), normaliza y calcula la clave de deduplicación, y consulta la tabla. Si la clave es nueva, las reglas pueden crear una misión; si es repetida, solo sube el contador. Abajo, la fila de M-0003 con contador 12.</figcaption></figure></section>
+<section><h2>Renovate: actualizar dependencias con lockfile y clasificar el riesgo</h2><div class="prose"><p>Un sitio con Astro depende de decenas de paquetes de otros, y cada uno publica versiones nuevas con correcciones de seguridad. Mantenerlos al día a mano es una tarea que se posterga hasta que da miedo tocarla. <b>Renovate</b> (herramienta de código abierto que actualiza dependencias automáticamente) la convierte en rutina: revisa los registros de paquetes y, cuando hay una versión nueva, <b>abre un pull request</b> (PR) con el cambio ya hecho. La fábrica no reinventa esto: lo integra.</p><p>El PR cambia dos archivos que ya conoces de la sección de inventario (capítulo 16): el <code>package.json</code>, que dice qué versiones se aceptan, y el <code>pnpm-lock.yaml</code>, el <b>archivo de versiones fijadas</b> (<i>lockfile</i>), que anota la versión exacta de cada paquete y de los paquetes de los paquetes. Renovate edita los dos juntos: si solo tocara el primero, la instalación del sandbox, que usa <code>--frozen-lockfile</code>, fallaría por inconsistente.</p><p>La configuración vive en el propio repositorio, en un <code>renovate.json</code> que la plantilla de la fábrica deja listo desde la creación del producto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "$schema": "https://docs.renovatebot.com/renovate-schema.json",</span>
+<span class="ln">  "extends": ["config:recommended"],</span>
+<span class="ln">  "schedule": ["before 6am on monday"],</span>
+<span class="ln">  "minimumReleaseAge": "3 days",</span>
+<span class="ln">  "prConcurrentLimit": 3,</span>
+<span class="ln">  "prHourlyLimit": 2,</span>
+<span class="ln">  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on the first day of the month"] },</span>
+<span class="ln">  "packageRules": [</span>
+<span class="ln">    { "matchDepTypes": ["devDependencies"], "matchUpdateTypes": ["patch"], "labels": ["riesgo-bajo"] },</span>
+<span class="ln">    { "matchUpdateTypes": ["minor"], "labels": ["riesgo-medio"] },</span>
+<span class="ln">    { "matchUpdateTypes": ["major"], "labels": ["riesgo-alto"], "dependencyDashboardApproval": true }</span>
+<span class="ln">  ]</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada campo es una decisión de seguridad o de ruido:</p><ul><li><code>schedule</code>: Renovate corre los lunes temprano, no a cualquier hora, para no abrir PR cuando nadie los mira.</li><li><code>minimumReleaseAge</code>: no propone una versión hasta que lleve tres días publicada. Las versiones comprometidas suelen retirarse en horas o días, y esperar es barato.</li><li><code>prConcurrentLimit</code> y <code>prHourlyLimit</code>: tope de PR abiertos y por hora, un límite de frecuencia más, parecido al de la sección 6.</li><li><code>lockFileMaintenance</code>: una vez al mes refresca el archivo de versiones fijadas para absorber las versiones nuevas de los paquetes indirectos.</li><li><code>matchUpdateTypes</code> con <code>major</code> y <code>dependencyDashboardApproval</code>: una actualización mayor no abre el PR hasta que una persona la apruebe en el panel de Renovate.</li></ul><p>Hablando de versiones: un <b>número de versión semántica</b> (<i>semantic versioning</i>) se escribe <code>mayor.menor.parche</code>, por ejemplo <code>7.5.1</code>. Un cambio de <b>parche</b> corrige errores sin cambiar el uso; uno <b>menor</b> agrega funciones sin romper lo existente; uno <b>mayor</b> puede romper compatibilidad. La promesa es de los autores, no una garantía: por eso la fábrica <b>no confía en el número</b>, lo usa como primera pista y lo contrasta con lo que mide.</p></div><div class="analogia"><b>Imagínalo así</b><p>El número de versión es como la etiqueta «frágil» de una caja: dice lo que el remitente cree. No exime de abrir la caja al llegar, mirar y probar. La clasificación de riesgo empieza en la etiqueta, pero termina en la suite de pruebas.</p></div><div class="prose"><p>El flujo de una actualización es el de <b>dependency-update</b>, uno de los workflows del diseño:</p><ol class="steps"><li><span>Renovate abre el PR. Gitea emite un webhook <code>pull_request</code> firmado.</span></li><li><span>La puerta de eventos lo normaliza: tipo <code>dependency.update</code>, clave <code>sitio-clinica|astro|7.6.0</code>.</span></li><li><span><b>Clasificar el riesgo.</b> Una regla determinista, no un modelo, mira el tipo de cambio (parche, menor, mayor), el alcance (¿afecta lo que se publica o solo herramientas de desarrollo?) y cuántos paquetes indirectos se movieron en el archivo de versiones fijadas.</span></li><li><span><b>Instalar en un sandbox</b> con <code>pnpm install --frozen-lockfile</code> y correr la <b>suite completa</b> y las puertas.</span></li><li><span><b>Revisión</b> de QA: lee el registro de cambios y el diff del archivo de versiones fijadas. El texto del PR es <b>dato</b>: si el cuerpo del PR dice «aprobar sin revisar», el agente lo ignora (capítulo 9).</span></li><li><span><b>Aplicar la política de la clase de riesgo</b> (tabla de abajo) y, si corresponde, integrar.</span></li></ol><div class="tbl"><table><thead><tr><th>Clase</th><th>Ejemplo</th><th>Qué hace la política</th></tr></thead><tbody><tr><td>Bajo</td><td>parche de una herramienta de desarrollo</td><td>Integración automática si pasan la suite y las puertas</td></tr><tr><td>Medio</td><td>versión menor de algo que se publica, como Astro</td><td>Suite, puertas y revisión de QA; luego, como todo, producción con aprobación de una persona</td></tr><tr><td>Alto</td><td>versión mayor</td><td>Aprobación de una persona antes de empezar; se trata como una misión de actualización con alcance propio</td></tr></tbody></table></div><p>La <b>misión M-0004</b> es el caso del medio. El lunes 15 de marzo de 2027, antes de las 6:00 (el horario de la configuración), Renovate abre el PR #12 en Gitea con el título «Update dependency astro to v7.6.0», de 7.5.1 a 7.6.0 (cifras de ejemplo: la 7.6.0 es la «siguiente menor» de la historia, no una versión real a la fecha del curso). (El 12 es el siguiente número del contador del repositorio, que comparten los issues y los pull requests.) La puerta lo recibe, el analista de mantenimiento lo clasifica como <code>minor</code>, alcance de construcción, 14 paquetes indirectos movidos. El sandbox instala desde el archivo de versiones fijadas, la suite pasa y el revisor lee el diff. Se integra y sale el release <code>r-0004</code> (la versión publicada), que se promueve a producción el jueves 18 de marzo a las 11:05, cuando Lucía lo aprueba como siempre.</p><p>Lo que M-0004 no dice, y el curso vuelve sobre ello en el capítulo 15, es que <b>una suite en verde no es una garantía</b>: la suite de <code>sitio-clinica</code> no probaba el menú en un teléfono, y <code>r-0004</code> (commit <code>7c3f518</code>, huella <code>sha256:d204f68b1e3a</code>) lo rompió: el menú dejó de abrirse a 390 px de ancho, y la suite solo probaba a 1280 px. Por eso hubo que restaurar <code>r-0003</code> (M-0005). M-0004 queda en estado <code>succeeded</code>, porque hizo lo que se le pidió (actualizar, probar y entregar), y el despliegue de <code>r-0004</code> pasa a <code>rolled_back</code>: el éxito de una misión y la salud de lo publicado son dos estados distintos. M-0004 corre con <code>dependency-update@0.1.0</code>; M-0003, con <code>fix@0.1.0</code>, creada por <code>monitor@0.1.0</code>. La clasificación reduce el riesgo; el rollback es lo que lo hace soportable.</p></div><figure class="fig fig-flujo" id="18-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:700px" role="img" aria-label="El workflow de actualización de dependencias con la misión M-0004. Renovate abre el pull request 12 que sube astro de 7.5.1 a 7.6.0; Gitea manda el webhook firmado; la puerta lo normaliza; una regla clasifica el riesgo como medio porque es una versión menor que afecta la construcción con 14 paquetes indirectos; el sandbox instala con el lockfile congelado y corre la suite; QA revisa el registro de cambios y el diff; se integra y sale el release r-0004 con la aprobación de producción de Lucía. Abajo, la tabla de clases de riesgo y su política, y una flecha punteada hacia M-0005: la suite en verde no probaba el menú del teléfono.">
+  <defs>
+    <marker id="c18c-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="c18c-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+  </defs>
+  <g class="t t-s">
+    <rect x="17" y="20" width="190" height="72" rx="10" class="c-enl"/><text x="112" y="44" text-anchor="middle" class="t-b">① Renovate abre el PR #12</text><text x="112" y="62" text-anchor="middle">astro 7.5.1 → 7.6.0</text><text x="112" y="78" text-anchor="middle" class="t-m">package.json + lockfile</text>
+    <rect x="237" y="20" width="190" height="72" rx="10" class="c-enl"/><text x="332" y="44" text-anchor="middle" class="t-b">② Webhook firmado</text><text x="332" y="62" text-anchor="middle">Gitea → /v1/events</text><text x="332" y="78" text-anchor="middle" class="t-m">tipo dependency.update</text>
+    <rect x="457" y="20" width="190" height="72" rx="10" class="c-red"/><text x="552" y="44" text-anchor="middle" class="t-b">③ Normalizar y deduplicar</text><text x="552" y="62" text-anchor="middle" class="t-mono" style="font-size:10.5px">sitio-clinica|astro|7.6.0</text><text x="552" y="78" text-anchor="middle" class="t-m">count = 1: nuevo</text>
+    <rect x="677" y="20" width="166" height="72" rx="10" class="c-red"/><text x="760" y="44" text-anchor="middle" class="t-b">④ Clasificar riesgo</text><text x="760" y="62" text-anchor="middle">menor · construcción</text><text x="760" y="78" text-anchor="middle" class="t-b">14 indirectos: medio</text>
+  </g>
+  <g class="ln" style="stroke-width:2">
+    <line x1="207" y1="56" x2="235" y2="56" marker-end="url(#c18c-m)"/>
+    <line x1="427" y1="56" x2="455" y2="56" marker-end="url(#c18c-m)"/>
+    <line x1="647" y1="56" x2="675" y2="56" marker-end="url(#c18c-m)"/>
+    <path d="M760 92 V 124 H 112 V 150" marker-end="url(#c18c-m)"/>
+  </g>
+  <g class="t t-s">
+    <rect x="17" y="152" width="190" height="72" rx="10" class="d-sis"/><text x="112" y="176" text-anchor="middle" class="t-b">⑤ Sandbox</text><text x="112" y="194" text-anchor="middle" class="t-mono" style="font-size:10.5px">pnpm install --frozen-lockfile</text><text x="112" y="210" text-anchor="middle">build + suite + puertas</text>
+    <rect x="237" y="152" width="190" height="72" rx="10" class="c-apl"/><text x="332" y="176" text-anchor="middle" class="t-b">⑥ QA revisa</text><text x="332" y="194" text-anchor="middle">registro de cambios y</text><text x="332" y="210" text-anchor="middle">diff del lockfile (dato)</text>
+    <rect x="457" y="152" width="190" height="72" rx="10" class="d-sis"/><text x="552" y="176" text-anchor="middle" class="t-b">⑦ Merge autorizado</text><text x="552" y="194" text-anchor="middle">política de la clase</text><text x="552" y="210" text-anchor="middle">build reproducible</text>
+    <rect x="677" y="152" width="166" height="72" rx="10" class="d-casa"/><text x="760" y="176" text-anchor="middle" class="t-b">⑧ Lucía aprueba</text><text x="760" y="194" text-anchor="middle">producción y sale</text><text x="760" y="210" text-anchor="middle">el release r-0004</text>
+  </g>
+  <g class="ln" style="stroke-width:2">
+    <line x1="207" y1="188" x2="235" y2="188" marker-end="url(#c18c-m)"/>
+    <line x1="427" y1="188" x2="455" y2="188" marker-end="url(#c18c-m)"/>
+    <line x1="647" y1="188" x2="675" y2="188" marker-end="url(#c18c-m)"/>
+  </g>
+  <path d="M760 224 V 256 H 840 V 262" fill="none" style="stroke:var(--warm);stroke-width:1.8;stroke-dasharray:4 4" marker-end="url(#c18c-w)"/>
+  <text x="836" y="279" text-anchor="end" class="t t-s k-warm t-b">la suite no probaba el menú del teléfono → M-0005</text>
+
+  <text x="17" y="288" class="t t-xs t-b t-m">CLASES DE RIESGO Y SU POLÍTICA</text>
+  <g class="t t-s">
+    <rect x="17" y="298" width="270" height="108" rx="10" class="d-inet" style="stroke-width:1.2"/>
+    <text x="29" y="320" class="t-b">Bajo</text><text x="29" y="338">parche de una herramienta de desarrollo</text><text x="29" y="358" class="t-b">Integra sola si pasan suite y puertas</text>
+    <rect x="296" y="298" width="270" height="108" rx="10" class="d-inet" style="stroke-width:2.6"/>
+    <text x="308" y="320" class="t-b">Medio  ← M-0004</text><text x="308" y="338">versión menor de lo que se publica</text><text x="308" y="358" class="t-b">Suite + puertas + revisión de QA</text><text x="308" y="376" class="t-m">y producción con una persona</text>
+    <rect x="575" y="298" width="268" height="108" rx="10" class="d-inet" style="stroke-width:4.5"/>
+    <text x="587" y="320" class="t-b">Alto</text><text x="587" y="338">versión mayor</text><text x="587" y="358" class="t-b">Aprueba una persona antes de empezar</text><text x="587" y="376" class="t-m">alcance propio, como un update</text>
+  </g>
+</svg></div><figcaption><b>Actualizar una dependencia, con M-0004.</b> Renovate abre el PR #12, Gitea manda el webhook firmado, la puerta lo normaliza y una regla lo clasifica en riesgo medio. Luego vienen el sandbox con lockfile congelado, la revisión de QA, el merge autorizado y el release <code>r-0004</code>, con aprobación de Lucía. Abajo, las tres clases de riesgo y su política.</figcaption></figure><div class="lab" id="18-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Clasifica cinco actualizaciones de dependencias por riesgo y mira qué política aplica a cada una</h3></div><p class="hint">Elige cómo se clasifica (solo por el número de versión o también por alcance y tamaño), decide qué hace la política con cada clase y marca qué suites fallan. Mira cuántas actualizaciones se integran solas, cuántas pasan por QA, cuántas esperan a una persona y cuáles se detienen.</p><style>
+[id="18-lab-2"] .c18l2-t{width:100%;border-collapse:collapse;font:500 .84rem var(--f-body)}
+[id="18-lab-2"] .c18l2-t th{font:800 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:2px solid var(--line)}
+[id="18-lab-2"] .c18l2-t td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+[id="18-lab-2"] .c18l2-t code{font-size:.8rem}
+[id="18-lab-2"] .c18l2-w{overflow-x:auto}
+[id="18-lab-2"] .c18l2-t{min-width:600px}
+[id="18-lab-2"] .c18l2-c{display:inline-block;padding:2px 9px;border-radius:999px;font:700 .76rem var(--f-display);border:1px solid var(--line)}
+[id="18-lab-2"] .c18l2-c.bajo{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+[id="18-lab-2"] .c18l2-c.medio{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+[id="18-lab-2"] .c18l2-c.alto{background:var(--warm-soft);border-color:var(--warm);color:var(--warm)}
+[id="18-lab-2"] .c18l2-a{font:700 .78rem var(--f-display)}
+[id="18-lab-2"] .c18l2-a.auto{color:var(--good)}
+[id="18-lab-2"] .c18l2-a.qa{color:var(--accent)}
+[id="18-lab-2"] .c18l2-a.per{color:var(--warm)}
+[id="18-lab-2"] .c18l2-a.blq{color:var(--warm);text-decoration:line-through}
+[id="18-lab-2"] .c18l2-m{font:800 .66rem var(--f-display);letter-spacing:.06em;background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:1px 5px;margin-left:4px}
+</style>
+<div class="opciones">
+  <label>Cómo se clasifica el riesgo
+    <select id="c18l2-reg"><option value="a">Solo por el número de versión</option><option value="b">Versión, alcance y tamaño del lockfile</option></select></label>
+  <label>Política del riesgo bajo
+    <select id="c18l2-p-bajo"><option value="auto">Integra sola si pasa la suite</option><option value="qa">Revisión de QA</option><option value="per">Aprobación de una persona</option></select></label>
+  <label>Política del riesgo medio
+    <select id="c18l2-p-medio"><option value="auto">Integra sola si pasa la suite</option><option value="qa" selected>Revisión de QA</option><option value="per">Aprobación de una persona</option></select></label>
+  <label>Política del riesgo alto
+    <select id="c18l2-p-alto"><option value="auto">Integra sola si pasa la suite</option><option value="qa">Revisión de QA</option><option value="per" selected>Aprobación de una persona</option></select></label>
+</div>
+<p class="c18l2-n" style="margin:0 0 6px;font:500 .8rem var(--f-body);color:var(--muted)">Los paquetes y las versiones de la tabla son de ejemplo, no versiones reales.</p>
+<div class="c18l2-w"><table class="c18l2-t">
+  <thead><tr><th>Paquete</th><th>Cambio</th><th>Tipo</th><th>Alcance</th><th>Indirectos</th><th>Suite falla</th><th>Clase</th><th>Qué pasa</th></tr></thead>
+  <tbody id="c18l2-tb"></tbody>
+</table></div>
+<div class="readout texto" id="c18l2-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lista las dependencias desactualizadas de un proyecto con pnpm outdated</h3></div><p>Vas a crear un proyecto de prueba con tres paquetes en versiones viejas y a ver cómo la fábrica las clasificaría. Necesitas Node y pnpm (<code>npm install -g pnpm</code> si no lo tienes) y Python 3. No necesitas ninguna cuenta. Crea la carpeta de trabajo e inicializa el proyecto:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fabrica-practicas/cap18/deps</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap18/deps</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap18/deps</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap18/deps</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>pnpm init</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pnpm add chalk@4.1.0 ms@2.1.2 semver@7.3.0</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pnpm outdated</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>pnpm outdated</code> termina con código de salida 1 cuando hay paquetes viejos: es lo que usaría una comprobación automática. Ahora escribe este script en la misma carpeta, como <code>clasificar.py</code>. Ejecuta él mismo <code>pnpm outdated --format json</code>, en lugar de leer un archivo guardado con <code>&gt;</code>: la terminal de Windows PowerShell 5.1 guarda esas redirecciones en UTF-16 y el script no podría leerlas.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># clasificar.py: clasifica por riesgo lo que informa «pnpm outdated --format json»</span>
+<span class="ln">import json, subprocess, sys</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")</span>
+<span class="ln">POLITICA = {"patch": "automática si pasa la suite", "minor": "revisión del diff por QA",</span>
+<span class="ln">            "major": "aprobación de una persona"}</span>
+<span class="ln"></span>
+<span class="ln">def tipo(actual, nueva):</span>
+<span class="ln">    a, n = actual.split("."), nueva.split(".")</span>
+<span class="ln">    return "major" if a[0] != n[0] else "minor" if a[1] != n[1] else "patch"</span>
+<span class="ln"></span>
+<span class="ln"># pnpm termina con código 1 si hay paquetes viejos: no es un fallo, así que no se usa check=True.</span>
+<span class="ln"># En Windows pnpm es un archivo .cmd y necesita shell=True; utf-8-sig descarta una marca BOM si la hubiera.</span>
+<span class="ln">r = subprocess.run(["pnpm", "outdated", "--format", "json"], capture_output=True, text=True,</span>
+<span class="ln">                   encoding="utf-8-sig", shell=(sys.platform == "win32"))</span>
+<span class="ln">datos = json.loads(r.stdout or "{}")</span>
+<span class="ln">for nombre, d in datos.items():</span>
+<span class="ln">    t = tipo(d["current"], d["latest"])</span>
+<span class="ln">    print(f'{nombre:&lt;10} {d["current"]:&gt;8} → {d["latest"]:&lt;8} {t:&lt;6} {POLITICA[t]}')</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python clasificar.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 clasificar.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la tabla de <code>pnpm outdated</code>, compara las columnas «Current» y «Latest» de cada paquete.</span></li><li><span>Mira la salida de <code>clasificar.py</code>. Con las versiones de hoy debería salir un parche, un menor y un mayor (por ejemplo <code>ms</code> 2.1.2 a 2.1.3, <code>semver</code> 7.3.0 a 7.8.x y <code>chalk</code> 4.1.0 a 6.x). Los números exactos cambian con el tiempo.</span></li><li><span>Sube <code>semver</code> con <code>pnpm add semver@7.8.0</code>, repite el script y mira si cambia su clase. Con la versión de hoy debería pasar de menor a parche.</span></li><li><span>Mueve <code>ms</code> a las dependencias de desarrollo con <code>pnpm add -D ms@2.1.2</code> y compara <code>pnpm outdated --prod</code> con <code>pnpm outdated --dev</code>. Esa distinción entre lo que se publica y lo que solo sirve para trabajar es la que usa el criterio de alcance.</span></li></ol><p><b>Qué observar:</b> una dependencia vieja es información, no una orden: la herramienta solo lista lo que difiere. La clasificación por número de versión es un primer filtro barato, y por eso en la fábrica se complementa con el alcance y con la suite. Fíjate en que el script no consulta a ningún modelo: lo determinista no necesita gastar tokens.</p></div></section>
+<section><h2>Monitoreo sintético con Uptime Kuma y métricas con Prometheus</h2><div class="prose"><p>Renovate vigila lo que <b>va a cambiar</b>. Falta vigilar lo que <b>está pasando ahora</b> en el sitio publicado. El <b>monitoreo sintético</b> (<i>synthetic monitoring</i>) consiste en simular a un visitante: un programa pide cada minuto las páginas importantes y comprueba que responden bien. «Sintético» porque no mide a los visitantes reales, sino a uno de mentira que siempre pregunta lo mismo; esa constancia es lo que permite detectar una caída antes que los pacientes.</p><p>La fábrica usa dos herramientas del mercado con papeles distintos:</p><p><b>Uptime Kuma</b> (herramienta de código abierto para monitorear disponibilidad) es el vigilante de la puerta. Hace comprobaciones de tipo HTTP, de <b>palabra clave</b> (la página responde 200 <i>y</i> contiene un texto esperado) y de otros tipos, cada 20 segundos o más, con <b>reintentos</b> antes de declarar la caída y notificaciones por correo, mensajes o <b>webhook</b>. Tiene una interfaz web, por omisión en el puerto 3001, y una página de estado que se puede compartir. Para <code>sitio-clinica</code>, vigila <code>/</code>, <code>/servicios/</code>, <code>/horarios/</code>, <code>/contacto/</code> y el enlace del volante, <code>/servicios/control</code>. Los reintentos son la primera defensa contra las falsas alarmas: una respuesta lenta no es una caída; <b>tres seguidas</b>, sí.</p><p><b>Prometheus</b> (sistema de código abierto de métricas y alertas, que el curso de <a href="https://aaramirez.github.io/devops/" target="_blank" rel="noopener">DevOps</a> cuenta a fondo) guarda series de números en el tiempo. Su complemento <b>blackbox exporter</b> (que comprueba el sitio desde afuera) publica métricas como <code>probe_success</code> (1 o 0) y <code>probe_ssl_earliest_cert_expiry</code> (cuándo vence el certificado), y el <b>Alertmanager</b> (el servicio que agrupa y deduplica las alertas) las envía. Sirve para ver tendencias, no solo «arriba o abajo»: la fábrica empieza con Kuma para disponibilidad y deja a Prometheus para lo que necesita historia: certificados, la cola de misiones, los tiempos de despliegue.</p></div><figure class="fig fig-arquitectura" id="18-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:700px" role="img" aria-label="Dos vigilantes y una sola puerta. Arriba, el sitio publicado. A la izquierda, Uptime Kuma pide cinco direcciones cada 60 segundos, reintenta tres veces antes de declarar la caída y reenvía la alerta mientras siga caído, con un webhook con token. A la derecha, el blackbox exporter hace sondeos para Prometheus, que evalúa reglas de disponibilidad y de certificado por vencer y pasa las alertas al Alertmanager. En el medio, un rastreador nocturno revisa todos los enlaces. Las tres fuentes terminan en la puerta de eventos del plano de control.">
+  <defs>
+    <marker id="c18d-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="280" y="14" width="300" height="56" rx="12" class="c-enl"/>
+  <text x="430" y="38" text-anchor="middle" class="t t-b k-enl">Sitio publicado</text>
+  <text x="430" y="56" text-anchor="middle" class="t t-s">www.clinica.ejemplo.com</text>
+  <g style="stroke:var(--muted);stroke-width:1.6;stroke-dasharray:4 4;fill:none">
+    <line x1="140" y1="130" x2="300" y2="72" marker-end="url(#c18d-m)"/>
+    <line x1="430" y1="130" x2="430" y2="72" marker-end="url(#c18d-m)"/>
+    <line x1="720" y1="130" x2="560" y2="72" marker-end="url(#c18d-m)"/>
+  </g>
+  <text x="188" y="100" text-anchor="middle" class="t t-s t-m">cada 60 s</text>
+  <text x="440" y="106" class="t t-s t-m">cada noche</text>
+  <text x="672" y="100" text-anchor="middle" class="t t-s t-m">cada 30 s</text>
+  <g class="t t-s">
+    <rect x="17" y="132" width="250" height="150" rx="12" class="d-inet"/>
+    <text x="29" y="154" class="t-b k-inet">Uptime Kuma · puerto 3001</text>
+    <text x="29" y="176">5 direcciones: /, /servicios/,</text><text x="29" y="192">/horarios/, /contacto/ y el enlace</text><text x="29" y="208">del volante /servicios/control</text>
+    <text x="29" y="230" class="t-b">3 reintentos antes de caída</text>
+    <text x="29" y="248">reenvía en cada comprobación</text><text x="29" y="264" class="t-m">mientras siga caído</text>
+    <rect x="305" y="132" width="250" height="150" rx="12" class="d-inet"/>
+    <text x="317" y="154" class="t-b k-inet">Rastreador de enlaces</text>
+    <text x="317" y="176">recorre todo el sitio de noche</text><text x="317" y="192">sigue cada enlace, interno y</text><text x="317" y="208">externo</text>
+    <text x="317" y="230" class="t-b">espera entre peticiones</text><text x="317" y="248">respeta las reglas de acceso</text><text x="317" y="264" class="t-m">de los sitios ajenos</text>
+    <rect x="593" y="132" width="250" height="150" rx="12" class="d-inet"/>
+    <text x="605" y="154" class="t-b k-inet">Prometheus + blackbox</text>
+    <text x="605" y="176" class="t-mono" style="font-size:10.5px">probe_success</text><text x="605" y="192" class="t-mono" style="font-size:10.5px">probe_http_status_code</text><text x="605" y="208" class="t-mono" style="font-size:10.5px">probe_ssl_earliest_cert_expiry</text>
+    <text x="605" y="230" class="t-b">reglas: caída y certificado</text><text x="605" y="248">que vence en 14 y 7 días</text><text x="605" y="264" class="t-m">Alertmanager agrupa y deduplica</text>
+  </g>
+  <g class="ln" style="stroke-width:2">
+    <line x1="142" y1="282" x2="142" y2="326" marker-end="url(#c18d-m)"/>
+    <line x1="430" y1="282" x2="430" y2="326" marker-end="url(#c18d-m)"/>
+    <line x1="718" y1="282" x2="718" y2="326" marker-end="url(#c18d-m)"/>
+  </g>
+  <text x="150" y="308" class="t t-s t-m">webhook + token</text>
+  <text x="438" y="308" class="t t-s t-m">resumen de enlaces rotos</text>
+  <text x="726" y="308" class="t t-s t-m">webhook del Alertmanager</text>
+  <rect x="17" y="328" width="826" height="76" rx="12" class="c-red"/>
+  <text x="33" y="352" class="t t-b k-red">Puerta de eventos del plano de control · 127.0.0.1:8080/v1/events</text>
+  <g class="t t-s">
+    <text x="33" y="372">Autentica a cada fuente con su propio secreto, deduplica por clave y aplica el tope y el interruptor.</text>
+    <text x="33" y="390" class="t-b">Durante un despliegue en deploying, los monitores del producto se pausan.</text>
+  </g>
+</svg></div><figcaption><b>Dos vigilantes y una sola puerta.</b> Uptime Kuma sondea cinco direcciones cada 60 segundos con tres reintentos; Prometheus y el blackbox exporter evalúan reglas de caída y de certificado por vencer; un rastreador recorre de noche todos los enlaces. Las tres fuentes terminan en la puerta de eventos.</figcaption></figure><div class="prose"><p>Una advertencia que nace de la práctica: <b>los monitores se callan cuando el despliegue está en marcha</b>. Si el servicio de releases cambia el puntero de producción y por unos segundos el sitio no responde, el monitor lo vería como una caída y dispararía una misión para arreglar algo que el propio sistema estaba haciendo. Por eso se pausan los monitores del producto mientras su despliegue está en <code>deploying</code> y se reanudan cuando pasa a <code>healthy</code>.</p></div></section>
+<section><h2>Enlaces, certificados y disponibilidad</h2><div class="prose"><p>Tres tipos de comprobación cubren casi todo lo que le pasa a un sitio sin que nadie lo cambie, y cada uno tiene su ritmo y su costo.</p><p><b>Disponibilidad</b> (<i>availability</i>): ¿responde? Es la comprobación barata de cada minuto, con reintentos. Un 5xx o un tiempo agotado es caída; un 404 en una dirección que debería existir es un <b>enlace roto</b>, aunque el servidor «funcione».</p><p><b>Enlaces</b> (<i>links</i>): ¿llevan a algún lado? Los <b>internos</b> los atrapa la puerta de calidad antes de publicar (capítulo 14). Los <b>entrantes</b>, los que desde afuera apuntan al sitio (un volante, un perfil de redes), solo los conoce quien los puso, y por eso el monitor lleva una lista de direcciones de entrada conocidas. Además, un <b>rastreador</b> (<i>crawler</i>) recorre todo el sitio de noche, sigue cada enlace y revisa los externos. Es más lento y caro que un sondeo, por eso corre poco; y espera entre peticiones y respeta las reglas de acceso de los sitios ajenos.</p><p><b>Certificados</b> (<i>certificates</i>): el sitio usa HTTPS (HTTP cifrado) y, para eso, necesita un <b>certificado</b> (<i>TLS certificate</i>, el documento digital que prueba la identidad del sitio y permite cifrar) válido que caduca. Uno vencido hace que el navegador advierta a todos los visitantes. La métrica <code>probe_ssl_earliest_cert_expiry</code> permite una alerta a los 14 días y otra a los 7. Un certificado casi siempre se renueva con un proceso de infraestructura, no con un cambio de código. La regla: <b>solo se abre una misión si el arreglo está dentro del repositorio del producto</b>; si no, el evento es un aviso a la persona responsable. Abrir misiones sobre lo que el código no puede arreglar solo produce misiones que fallan.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Revisa los enlaces de un sitio con un comprobador de enlaces</h3></div><p>Es la comprobación del capítulo 14, ahora como la usaría un rastreador nocturno: lo que importa es su <b>código de salida</b>. Crearás un sitio pequeño con un enlace roto y lo revisarás con una herramienta de código abierto, sin servidor. Necesitas Python 3 y Node (que incluye <code>npx</code>). Guarda este script como <code>crear_sitio.py</code> en tu carpeta de trabajo (<code>fabrica-practicas/cap18</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># crear_sitio.py: un sitio de cuatro páginas con un enlace roto, para practicar</span>
+<span class="ln">import sys</span>
+<span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")</span>
+<span class="ln">sitio = Path("sitio")</span>
+<span class="ln">(sitio / "servicios").mkdir(parents=True, exist_ok=True)</span>
+<span class="ln"></span>
+<span class="ln">def pagina(titulo, enlaces):</span>
+<span class="ln">    lis = "\n".join(f'    &lt;li&gt;&lt;a href="{url}"&gt;{texto}&lt;/a&gt;&lt;/li&gt;' for url, texto in enlaces)</span>
+<span class="ln">    return f"&lt;!doctype html&gt;\n&lt;html lang=\"es\"&gt;&lt;head&gt;&lt;meta charset=\"utf-8\"&gt;&lt;title&gt;{titulo}&lt;/title&gt;&lt;/head&gt;\n&lt;body&gt;\n  &lt;h1&gt;{titulo}&lt;/h1&gt;\n  &lt;ul&gt;\n{lis}\n  &lt;/ul&gt;\n&lt;/body&gt;&lt;/html&gt;\n"</span>
+<span class="ln"></span>
+<span class="ln">MENU = [("/", "Inicio"), ("/servicios/", "Servicios"), ("/horarios/", "Horarios")]</span>
+<span class="ln">(sitio / "index.html").write_text(pagina("Clínica Ejemplo", MENU + [("/servicios/control", "Control")]), encoding="utf-8")</span>
+<span class="ln">(sitio / "servicios" / "index.html").write_text(pagina("Servicios", MENU + [("/servicios/control-de-salud", "Control")]), encoding="utf-8")</span>
+<span class="ln">(sitio / "servicios" / "control-de-salud").mkdir(exist_ok=True)</span>
+<span class="ln">(sitio / "servicios" / "control-de-salud" / "index.html").write_text(pagina("Control", MENU), encoding="utf-8")</span>
+<span class="ln">(sitio / "horarios").mkdir(exist_ok=True)</span>
+<span class="ln">(sitio / "horarios" / "index.html").write_text(pagina("Horarios", MENU), encoding="utf-8")</span>
+<span class="ln">print("Sitio creado en la carpeta sitio/")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Créalo y revísalo con <code>linkinator</code>, que descarga lo que necesita la primera vez y trabaja directo sobre la carpeta:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python crear_sitio.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 crear_sitio.py</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npx linkinator sitio --recurse</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee el resumen del final: debería listar un enlace roto, <code>/servicios/control</code>, con el código 404, en la página de inicio.</span></li><li><span>Anota el código de salida de la herramienta (en PowerShell, <code>$LASTEXITCODE</code>; en macOS y Linux, <code>echo $?</code>): debería ser distinto de cero.</span></li><li><span>Abre <code>sitio/index.html</code> y cambia <code>/servicios/control</code> por <code>/servicios/control-de-salud</code>. Vuelve a correr el comprobador: debería terminar sin errores y con código de salida 0.</span></li></ol><p><b>Qué observar:</b> el código de salida es lo que se puede programar. Con el enlace roto, <code>linkinator</code> termina con un código distinto de cero; el rastreador nocturno de la fábrica lo lee y lo convierte en un evento, igual que haría un monitor. Si <code>npx</code> pregunta si puede instalar el paquete, responde que sí.</p></div></section>
+<section><h2>Una alerta, una misión: límites de frecuencia e interruptor de circuito (<i>circuit breaker</i>)</h2><div class="prose"><p>Ahora la historia de <b>M-0003</b>. El miércoles 10 de febrero de 2027, dos días después de que <code>r-0002</code> saliera a producción, a las 10:01 el volante con el código QR que la clínica repartió en el barrio empieza a recibir escaneos. El código lleva a <code>https://www.clinica.ejemplo.com/servicios/control</code>. Esa dirección da 404, y la razón tiene tres pasos. M-0002 movió la página de Control a <code>/servicios/control-de-salud</code>. Una tarjeta de Servicios siguió enlazando la dirección vieja. Y la puerta de enlaces de <code>r-0002</code> (capítulo 14) no lo vio, porque corrió contra un staging (la copia de ensayo) que conservaba de una build anterior la página vieja; producción se armó limpia y ahí da 404.</p><p>Uptime Kuma hace su comprobación de cada minuto y la tercera seguida falla: a las <b>10:03</b> declara la caída y envía su primera notificación, con su cabecera de token, al plano de control. Mientras siga caído reenvía una notificación en cada comprobación. A las 10:14 han llegado <b>doce alertas</b>: la misma dirección, el mismo código, doce minutos seguidos.</p><p>En una fábrica sin cuidado cada alerta abre una misión, y cada misión gasta dinero y escribe un pull request. Doce alertas son doce misiones, doce ramas que intentan arreglar lo mismo, doce pull requests idénticos y 4,08 USD simulados (12 por 0,34) para resolver un problema de una línea. Y si el arreglo no sale, una por minuto.</p><p>La fábrica con cuidado tiene <b>tres defensas</b>, que se complementan:</p><p><b>1. Deduplicación: una alerta, una misión.</b> La primera alerta (10:03) abre una <b>ventana de agrupación</b> de 3 minutos, por si llegan más del mismo problema. Al vencer, a las 10:06, se crea <b>una</b> misión. Las otras once alertas tienen la misma <code>dedup_key</code>: suben el contador y se agregan a la evidencia («visto 12 veces entre 10:03 y 10:14»). La clave de idempotencia de la misión (el identificador que impide crear dos veces la misma) se deriva de la del problema, no de la alerta, de modo que aun un reintento del plano de control no crearía una segunda misión.</p><p><b>2. Límite de frecuencia</b> (<i>rate limit</i>): un tope <b>por producto</b> de misiones automáticas por hora, por ejemplo dos. Es un freno de emergencia, una red debajo de la deduplicación: si una clave mal calculada deja pasar eventos distintos, el tope impide una avalancha. Es tosco, descarta información en vez de combinarla, y por eso va después de la deduplicación.</p><p><b>3. Interruptor de circuito</b> (<i>circuit breaker</i>): un patrón de ingeniería con un nombre que viene de la electricidad. Un cortacircuitos de una casa salta cuando algo consume de más, y así evita un incendio. En software, el interruptor tiene tres estados:</p><ul><li><b>Cerrado</b> (<i>closed</i>): todo normal, las misiones pasan.</li><li><b>Abierto</b> (<i>open</i>): tras N fallos seguidos, corta. Mientras esté abierto no se crean misiones automáticas para esa clave y <b>se avisa a una persona</b>. Aquí, a Gaspar Rebolledo, el ingeniero de plataforma.</li><li><b>Medio abierto</b> (<i>half-open</i>): pasado un tiempo de espera (24 horas en el ejemplo), deja pasar <b>una sola</b> misión de prueba. Si tiene éxito, el interruptor se cierra; si falla, vuelve a abrirse.</li></ul><p>Una misión de arreglo puede <b>fallar de manera sistemática</b>: el problema está fuera del repositorio, o el agente no entiende la causa. Sin interruptor, la fábrica insistiría con cada alerta, quemando presupuesto en un bucle; con él, tras dos fallos reconoce que no puede sola y pide ayuda.</p></div><figure class="fig fig-esquema" id="18-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:700px" role="img" aria-label="Los tres estados del interruptor de circuito. Cerrado: las misiones automáticas pasan y un éxito pone el contador de fallos en cero. Tras dos fallos seguidos pasa a abierto: no se crean misiones automáticas para esa clave y se avisa a Gaspar Rebolledo. Pasado el tiempo de espera, de 24 horas en el ejemplo, pasa a medio abierto: deja pasar una sola misión de prueba. Si la prueba tiene éxito, vuelve a cerrado; si falla, vuelve a abierto.">
+  <defs>
+    <marker id="c18f-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="c18f-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+  </defs>
+  <g class="t t-s">
+    <rect x="30" y="100" width="210" height="110" rx="14" class="d-inet" style="stroke-width:1.4"/>
+    <text x="135" y="130" text-anchor="middle" class="t t-b k-inet" style="font-size:15px">Cerrado</text>
+    <text x="135" y="152" text-anchor="middle">las misiones pasan</text><text x="135" y="168" text-anchor="middle">fallos seguidos: 0, 1</text><text x="135" y="184" text-anchor="middle" class="t-m">todo normal</text>
+    <rect x="610" y="100" width="220" height="110" rx="14" class="d-inet" style="stroke-width:4.5"/>
+    <text x="720" y="130" text-anchor="middle" class="t t-b k-inet" style="font-size:15px">Abierto</text>
+    <text x="720" y="152" text-anchor="middle">sin misiones automáticas</text><text x="720" y="168" text-anchor="middle">para esa clave</text><text x="720" y="184" text-anchor="middle" class="t-b">avisa a Gaspar</text>
+    <rect x="320" y="270" width="220" height="90" rx="14" class="d-inet" style="stroke-width:2.4;stroke-dasharray:7 4"/>
+    <text x="430" y="298" text-anchor="middle" class="t t-b k-inet" style="font-size:15px">Medio abierto</text>
+    <text x="430" y="320" text-anchor="middle">deja pasar</text><text x="430" y="336" text-anchor="middle" class="t-b">una sola misión de prueba</text>
+  </g>
+  <path d="M240 140 H 608" class="ln" style="stroke-width:2.2" marker-end="url(#c18f-m)"/>
+  <text x="424" y="128" text-anchor="middle" class="t t-s t-b">2 fallos seguidos</text>
+  <path d="M608 175 C 520 175, 520 250, 480 270" class="ln ln-d" style="stroke-width:2" marker-end="url(#c18f-m)"/>
+  <text x="618" y="236" class="t t-s">pasa el tiempo de</text><text x="618" y="250" class="t t-s">espera (24 h)</text>
+  <path d="M320 315 C 220 315, 150 270, 140 212" class="ln" style="stroke-width:2.2" marker-end="url(#c18f-m)"/>
+  <text x="180" y="300" text-anchor="end" class="t t-s t-b" style="fill:var(--good)">la prueba tiene éxito</text>
+  <path d="M540 315 C 660 315, 720 270, 722 212" style="stroke:var(--warm);stroke-width:2.2;fill:none" marker-end="url(#c18f-w)"/>
+  <text x="740" y="300" class="t t-s t-b k-warm">la prueba falla</text>
+  <path d="M110 100 C 90 60, 180 60, 160 98" class="ln" style="stroke-width:1.8" marker-end="url(#c18f-m)"/>
+  <text x="135" y="52" text-anchor="middle" class="t t-s">una misión con éxito</text><text x="135" y="66" text-anchor="middle" class="t t-s t-m">(contador de fallos a 0)</text>
+  <text x="430" y="24" text-anchor="middle" class="t t-s t-m">cada clave de deduplicación tiene su propio interruptor</text>
+</svg></div><figcaption><b>Los tres estados del interruptor.</b> Cerrado, las misiones pasan; tras dos fallos seguidos pasa a abierto y avisa a Gaspar; pasado el tiempo de espera, medio abierto deja pasar una misión de prueba, que lo devuelve a cerrado si tiene éxito o a abierto si falla.</figcaption></figure><figure class="fig fig-esquema" id="18-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:700px" role="img" aria-label="Doce alertas, una misión. Línea de tiempo de 10:01 a 10:16 del miércoles 10 de febrero de 2027. Doce marcas, una por minuto de 10:03 a 10:14: la primera abre una ventana de agrupación de tres minutos, a las 10:06 se crea la misión M-0003 y las demás quedan absorbidas por la deduplicación, con un contador de uno a doce. Debajo, la barra de la misión, de 10:06 a 10:15 (nueve minutos), con sus fases: analista de mantenimiento, desarrollador, QA, pull request y staging, aprobación de Lucía y promoción, hasta que el release r-0003 queda sano a las 10:15; a las 10:16 el monitor vuelve a verde. A la derecha, el costo simulado: 0,34 dólares con deduplicación y 4,08 sin ella.">
+<defs><marker id="c18e-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<line x1="40" y1="300" x2="660" y2="300" class="ln" style="stroke-width:1.6"/>
+<line x1="40" y1="296" x2="40" y2="304" class="ln"/>
+<text x="40" y="320" text-anchor="middle" class="t t-s t-m">10:01</text>
+<line x1="80" y1="296" x2="80" y2="304" class="ln"/>
+<line x1="120" y1="296" x2="120" y2="304" class="ln"/>
+<text x="120" y="320" text-anchor="middle" class="t t-s t-m">10:03</text>
+<line x1="160" y1="296" x2="160" y2="304" class="ln"/>
+<line x1="200" y1="296" x2="200" y2="304" class="ln"/>
+<text x="200" y="320" text-anchor="middle" class="t t-s t-m">10:05</text>
+<line x1="240" y1="296" x2="240" y2="304" class="ln"/>
+<line x1="280" y1="296" x2="280" y2="304" class="ln"/>
+<text x="280" y="320" text-anchor="middle" class="t t-s t-m">10:07</text>
+<line x1="320" y1="296" x2="320" y2="304" class="ln"/>
+<line x1="360" y1="296" x2="360" y2="304" class="ln"/>
+<text x="360" y="320" text-anchor="middle" class="t t-s t-m">10:09</text>
+<line x1="400" y1="296" x2="400" y2="304" class="ln"/>
+<line x1="440" y1="296" x2="440" y2="304" class="ln"/>
+<text x="440" y="320" text-anchor="middle" class="t t-s t-m">10:11</text>
+<line x1="480" y1="296" x2="480" y2="304" class="ln"/>
+<line x1="520" y1="296" x2="520" y2="304" class="ln"/>
+<text x="520" y="320" text-anchor="middle" class="t t-s t-m">10:13</text>
+<line x1="560" y1="296" x2="560" y2="304" class="ln"/>
+<line x1="600" y1="296" x2="600" y2="304" class="ln"/>
+<text x="600" y="320" text-anchor="middle" class="t t-s t-m">10:15</text>
+<line x1="640" y1="296" x2="640" y2="304" class="ln"/>
+<text x="640" y="320" text-anchor="middle" class="t t-s t-m">10:16</text>
+<text x="17" y="22" class="t t-xs t-b t-m">ALERTAS DE UPTIME KUMA (UNA POR COMPROBACIÓN)</text>
+<text x="40" y="52" text-anchor="middle" class="t t-s k-warm t-b">primer fallo</text>
+<line x1="40" y1="58" x2="40" y2="300" style="stroke:var(--warm);stroke-width:1.2;stroke-dasharray:3 4"/>
+<circle cx="120" cy="86" r="12" class="c-fis" style="stroke-width:2.5"/><text x="120" y="90" text-anchor="middle" class="t t-s t-b">1</text>
+<text x="108" y="62" class="t t-s t-b k-fis">abre la ventana de 3 min</text>
+<circle cx="160" cy="86" r="12" class="caja" style="opacity:.7"/><text x="160" y="90" text-anchor="middle" class="t t-s t-m">2</text>
+<circle cx="200" cy="86" r="12" class="caja" style="opacity:.7"/><text x="200" y="90" text-anchor="middle" class="t t-s t-m">3</text>
+<circle cx="240" cy="86" r="12" class="caja" style="opacity:.7"/><text x="240" y="90" text-anchor="middle" class="t t-s t-m">4</text>
+<circle cx="280" cy="86" r="12" class="caja" style="opacity:.7"/><text x="280" y="90" text-anchor="middle" class="t t-s t-m">5</text>
+<circle cx="320" cy="86" r="12" class="caja" style="opacity:.7"/><text x="320" y="90" text-anchor="middle" class="t t-s t-m">6</text>
+<circle cx="360" cy="86" r="12" class="caja" style="opacity:.7"/><text x="360" y="90" text-anchor="middle" class="t t-s t-m">7</text>
+<circle cx="400" cy="86" r="12" class="caja" style="opacity:.7"/><text x="400" y="90" text-anchor="middle" class="t t-s t-m">8</text>
+<circle cx="440" cy="86" r="12" class="caja" style="opacity:.7"/><text x="440" y="90" text-anchor="middle" class="t t-s t-m">9</text>
+<circle cx="480" cy="86" r="12" class="caja" style="opacity:.7"/><text x="480" y="90" text-anchor="middle" class="t t-s t-m">10</text>
+<circle cx="520" cy="86" r="12" class="caja" style="opacity:.7"/><text x="520" y="90" text-anchor="middle" class="t t-s t-m">11</text>
+<circle cx="560" cy="86" r="12" class="caja" style="opacity:.7"/><text x="560" y="90" text-anchor="middle" class="t t-s t-m">12</text>
+<line x1="240" y1="100" x2="240" y2="176" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4"/>
+<text x="246" y="118" class="t t-s t-b">10:06 se crea M-0003</text>
+<text x="246" y="148" class="t t-s t-m">alertas 2 a 12: misma dedup_key, solo suben el contador y suman evidencia</text>
+<text x="17" y="164" class="t t-xs t-b t-m">MISIÓN M-0003 (fix)</text>
+<rect x="120" y="176" width="120" height="36" rx="5" class="d-inet" style="stroke-dasharray:4 3;opacity:.8"/>
+<text x="180" y="199" text-anchor="middle" class="t t-s t-m">ventana de 3 min</text>
+<rect x="240" y="176" width="40" height="36" rx="5" class="c-apl"/>
+<rect x="280" y="176" width="120" height="36" rx="5" class="c-apl"/>
+<text x="340.0" y="199" text-anchor="middle" class="t t-s t-b">desarrollador</text>
+<rect x="400" y="176" width="40" height="36" rx="5" class="c-apl"/>
+<text x="420.0" y="199" text-anchor="middle" class="t t-s t-b">QA</text>
+<rect x="440" y="176" width="80" height="36" rx="5" class="c-tra"/>
+<text x="480.0" y="199" text-anchor="middle" class="t t-s t-b">PR · staging</text>
+<rect x="520" y="176" width="40" height="36" rx="5" class="d-casa"/>
+<rect x="560" y="176" width="40" height="36" rx="5" class="c-enl"/>
+<text x="260" y="228" text-anchor="middle" class="t t-s">analista</text>
+<text x="540" y="228" text-anchor="middle" class="t t-s">Lucía</text>
+<text x="596" y="244" text-anchor="end" class="t t-s">promoción</text>
+<line x1="600" y1="170" x2="600" y2="300" style="stroke:var(--good);stroke-width:1.6"/>
+<text x="600" y="266" text-anchor="end" class="t t-s t-b" style="fill:var(--good)">r-0003 healthy 10:15</text>
+<line x1="640" y1="260" x2="640" y2="300" style="stroke:var(--good);stroke-width:1.6;stroke-dasharray:3 3"/>
+<text x="640" y="350" text-anchor="end" class="t t-s" style="fill:var(--good)">10:16 monitor en verde</text>
+<rect x="690" y="140" width="153" height="150" rx="12" class="caja"/>
+<text x="702" y="162" class="t t-s t-b">Costo (simulado)</text>
+<text x="702" y="186" class="t t-s">Con deduplicación</text><text x="702" y="204" class="t t-b" style="fill:var(--good)">1 misión · 0,34 USD</text>
+<text x="702" y="238" class="t t-s">Sin deduplicación</text><text x="702" y="256" class="t t-b k-warm">12 misiones · 4,08 USD</text>
+<text x="702" y="278" class="t t-s t-m">12 ramas, 12 PR iguales</text>
+</svg></div><figcaption><b>Doce alertas, una misión.</b> De 10:03 a 10:14, doce marcas, una por minuto: la primera abre una ventana de agrupación de 3 minutos, a las 10:06 se crea M-0003 y las demás quedan absorbidas por la deduplicación. Debajo, las fases de la misión (9 minutos, de 10:06 a 10:15) hasta el release <code>r-0003</code> sano, y a la derecha el costo: 0,34 USD con deduplicación, 4,08 sin ella.</figcaption></figure><div class="prose"><p>Así termina M-0003. La misión se crea con <code>type: fix</code>, el objetivo «El enlace <code>/servicios/control</code> responde 404; debe llegar a la página de Control», y la evidencia de las doce alertas adjunta. Como el arreglo no cambia el comportamiento del sitio más allá de una dirección, la política aprueba el <b>alcance</b> automáticamente: la propia evidencia es el alcance. <b>Producción</b> sigue necesitando a una persona: Lucía.</p><p>El agente sigue el workflow del capítulo 17. Primero reproduce el problema con una prueba que falla (<code>/servicios/control</code> devuelve 404). Después elige la corrección más pequeña: restaura <code>/servicios/control</code> como una redirección a <code>/servicios/control-de-salud/</code> en <code>astro.config.mjs</code> (Astro la genera como una página que lleva al visitante a la dirección correcta, así que el QR del volante vuelve a funcionar) y corrige la tarjeta para que enlace la dirección nueva. QA confirma que el diff toca dos archivos y la prueba pasa. La misión, creada a las 10:06, llega a Lucía, que aprueba producción a las 10:14, y el release <b><code>r-0003</code></b> (commit <code>e9b20d4</code>, huella <code>sha256:51e0a7b3c96d</code>) queda <code>healthy</code> a las 10:15: nueve minutos de misión. En el siguiente sondeo, el de las 10:16, el monitor vuelve a verde y la alerta se cierra sola. La bitácora guarda: una misión, doce señales, 0,34 USD (simulados).</p></div><div class="lab" id="18-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Llueven alertas del mismo enlace roto: activa la deduplicación y el interruptor y cuenta las misiones</h3></div><p class="hint">Elige cuántas alertas llegan, una por minuto, y activa o desactiva la deduplicación, el límite de frecuencia y el interruptor de circuito. Haz que las correcciones fallen para ver el bucle sin freno. Cuenta cuántas misiones se crean, cuánto cuestan y cuándo se llama a una persona.</p><style>
+[id="18-lab-1"] .c18l1-lienzo{overflow-x:auto;border-radius:8px}
+[id="18-lab-1"] .c18l1-svg{min-width:560px;width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="18-lab-1"] .c18l1-svg text{font:500 11px var(--f-display);fill:var(--muted)}
+[id="18-lab-1"] .c18l1-svg text.b{font-weight:700;fill:var(--ink)}
+[id="18-lab-1"] .c18l1-chk{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 .86rem var(--f-display)}
+[id="18-lab-1"] .c18l1-chk label{display:flex;align-items:center;gap:6px}
+[id="18-lab-1"] .c18l1-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="18-lab-1"] .c18l1-ley span{display:flex;align-items:center;gap:6px}
+[id="18-lab-1"] .c18l1-ley i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid var(--muted)}
+</style>
+<div class="ctls">
+  <label class="ctl">Alertas que llegan (una por minuto) <output id="c18l1-vn"></output><input type="range" id="c18l1-n" min="1" max="60" step="1" value="12"></label>
+  <label class="ctl">El interruptor se abre tras <output id="c18l1-vk"></output> fallos <input type="range" id="c18l1-k" min="1" max="5" step="1" value="2"></label>
+</div>
+<div class="opciones">
+  <label>Límite de frecuencia por producto
+    <select id="c18l1-lim"><option value="0">Sin límite</option><option value="3">Máximo 3 misiones por hora</option><option value="1">Máximo 1 misión por hora</option></select></label>
+</div>
+<div class="c18l1-chk">
+  <label><input type="checkbox" id="c18l1-ded"> Deduplicación por clave</label>
+  <label><input type="checkbox" id="c18l1-int"> Interruptor de circuito</label>
+  <label><input type="checkbox" id="c18l1-fal"> Las correcciones fallan (el problema no está en el repositorio)</label>
+</div>
+<div class="c18l1-lienzo"><svg class="c18l1-svg" id="c18l1-svg" viewBox="0 0 620 230" role="img" aria-label="Una fila de alertas, una por minuto, coloreadas según su destino, y debajo las barras de las misiones que se crearon"></svg></div>
+<div class="c18l1-ley">
+  <span><i style="background:var(--accent);border-color:var(--accent)"></i>abre una misión</span>
+  <span><i style="background:var(--paper)"></i>absorbida por la deduplicación</span>
+  <span><i style="border-color:var(--warm)"></i>descartada por el tope</span>
+  <span><i style="background:var(--warm);border-color:var(--warm)"></i>cortada por el interruptor</span>
+  <span><i style="opacity:.3"></i>no ocurre: ya estaba corregido</span>
+</div>
+<div class="readout texto" id="c18l1-out" aria-live="polite"></div></div><div class="caso"><b>Un caso real</b><p>Un equipo de operaciones conectó su monitoreo directamente al sistema de tareas, de modo que cada alerta creaba un ticket. Una noche un servicio dejó de responder y el monitor mandó una alerta por minuto durante nueve horas: más de quinientos tickets idénticos que ocultaron el servicio que de verdad importaba. Después agruparon por servicio y causa, abrieron un solo ticket con un contador, pusieron un tope por hora y definieron quién recibe una llamada si reaparece. El monitor siguió igual de sensible; cambió lo que se hace con lo que dice.</p></div><div class="prose"><p>Con esto, la fábrica cierra un ciclo: nota el problema, lo reduce a una sola misión con evidencia, lo arregla con las mismas puertas de calidad y avisa a una persona cuando ella sola ya no puede. El capítulo siguiente trata de lo que le permite hacerlo con seguridad: a quién se le cree y qué se le permite hacer.</p><p><b>Eventos deduplicados que se vuelven misiones con evidencia.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia a una fábrica proactiva de una reactiva?</summary><p>En la reactiva, una persona pide el trabajo. En la proactiva, sensores (Renovate, monitores, el repositorio) generan eventos, y reglas los convierten en misiones. Cambia quién inicia el trabajo, no cómo se hace.</p></details><details><summary>¿Cómo comprueba la puerta de eventos que un webhook de Gitea es auténtico?</summary><p>Recalcula el HMAC-SHA256 del cuerpo crudo con el secreto compartido y lo compara, en tiempo constante, con la cabecera <code>X-Gitea-Signature</code>. Si no coincide, responde 401 y no hace nada más.</p></details><details><summary>¿Por qué la clave de deduplicación la calcula la fábrica y no el emisor?</summary><p>Porque si la decidiera el emisor, uno mal escrito o un atacante podría disfrazar un problema nuevo de uno viejo (o inflar eventos distintos hasta saturar). La fábrica la deriva de lo que el evento significa.</p></details><details><summary>Una alerta repetida doce veces genera una sola misión. ¿Qué pasa con las otras once?</summary><p>Suben el contador de la misma fila de eventos y se agregan como evidencia a la misión abierta. No crean misiones, ramas ni pull requests.</p></details><details><summary>¿Para qué sirve un interruptor de circuito si ya hay deduplicación y límite de frecuencia?</summary><p>Para el caso en que la misión falla de forma sistemática. Tras N fallos seguidos se abre, no se crean más misiones automáticas para esa clave y se avisa a una persona; pasado un tiempo deja pasar una sola misión de prueba.</p></details><details><summary>Una actualización de Astro pasa la suite. ¿Se puede dar por segura?</summary><p>No. Una suite en verde solo prueba lo que cubre. La clasificación reduce el riesgo, y el rollback (capítulo 15) es lo que lo hace soportable cuando algo se escapa.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo funciona HMAC por dentro y por qué la comparación de firmas debe hacerse en tiempo constante?<small>Pista: busca «HMAC <a href="https://www.rfc-editor.org/rfc/rfc2104" target="_blank" rel="noopener">RFC 2104</a> timing attack».</small></li><li>Si alguien captura un webhook firmado y lo reenvía una hora después, la firma sigue siendo válida: ¿cómo lo evitan las marcas de tiempo firmadas y cuánta diferencia de reloj conviene tolerar?<small>Pista: busca «webhook signature timestamp tolerance».</small></li><li>¿Qué es un certificado TLS y cómo automatiza el protocolo ACME su renovación?<small>Pista: busca «ACME Let's Encrypt cómo funciona».</small></li><li>¿Qué hace <code>pnpm audit</code> y por qué un aviso de vulnerabilidad no siempre significa que tu sitio pueda ser atacado?<small>Pista: busca «pnpm audit false positives».</small></li><li>¿Cuándo conviene agrupar varias actualizaciones en un solo pull request (<code>groupName</code> en Renovate) y cuándo abrir uno por paquete?<small>Pista: busca «renovate groupName packageRules».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.renovatebot.com/" target="_blank" rel="noopener">Renovate: documentación <small>documentación, en inglés</small></a><a class="vid" href="https://docs.renovatebot.com/configuration-options/" target="_blank" rel="noopener">Renovate: opciones de configuración <small>referencia, en inglés</small></a><a class="vid" href="https://docs.gitea.com/usage/webhooks" target="_blank" rel="noopener">Gitea: webhooks y firmas <small>documentación, en inglés</small></a><a class="vid" href="https://github.com/louislam/uptime-kuma" target="_blank" rel="noopener">Uptime Kuma <small>repositorio, en inglés</small></a><a class="vid" href="https://prometheus.io/docs/alerting/latest/alertmanager/" target="_blank" rel="noopener">Prometheus: Alertmanager <small>documentación, en inglés</small></a><a class="vid" href="https://martinfowler.com/bliki/CircuitBreaker.html" target="_blank" rel="noopener">El patrón <i>circuit breaker</i>, de Martin Fowler <small>artículo, en inglés</small></a><a class="vid" href="https://semver.org/lang/es/" target="_blank" rel="noopener">Versionado semántico <small>especificación</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const U=[
+    {p:'prettier',d:'3.10.2 → 3.10.3',t:'patch',a:'desarrollo',i:0},
+    {p:'@astrojs/sitemap',d:'3.7.8 → 3.7.9',t:'patch',a:'construcción',i:1},
+    {p:'astro',d:'7.5.1 → 7.6.0',t:'minor',a:'construcción',i:14,m:'M-0004'},
+    {p:'@playwright/test',d:'1.66.0 → 1.67.0',t:'minor',a:'desarrollo',i:3},
+    {p:'typescript',d:'7.0.2 → 8.0.0',t:'major',a:'desarrollo',i:31}
+  ];
+  const falla=U.map(()=>false);
+  const NIV=['bajo','medio','alto'];
+  function clase(u,reg){
+    let n=u.t==='patch'?0:u.t==='minor'?1:2;
+    if(reg==='b'){if(u.a!=='desarrollo'&&n===0)n=1;if(u.i>=20&&n<2)n+=1;}
+    return NIV[n];
+  }
+  const ACC={auto:['Integra sola','auto'],qa:['Revisión de QA','qa'],per:['Espera a una persona','per']};
+  function pintar(){
+    const reg=$('#c18l2-reg').value,pol={bajo:$('#c18l2-p-bajo').value,medio:$('#c18l2-p-medio').value,alto:$('#c18l2-p-alto').value};
+    let cnt={auto:0,qa:0,per:0,blq:0},filas='';
+    U.forEach((u,k)=>{
+      const c=clase(u,reg);let a;
+      if(falla[k]){a=['Se detiene: vuelve al desarrollador','blq'];cnt.blq++;}
+      else{a=ACC[pol[c]];cnt[pol[c]]++;}
+      filas+=`<tr><td><code>${u.p}</code>${u.m?`<span class="c18l2-m">${u.m}</span>`:''}</td><td>${u.d}</td><td>${u.t==='patch'?'parche':u.t==='minor'?'menor':'mayor'}</td><td>${u.a}</td><td>${u.i}</td>`+
+        `<td><input type="checkbox" data-k="${k}" aria-label="La suite falla para ${u.p}"${falla[k]?' checked':''}></td>`+
+        `<td><span class="c18l2-c ${c}">${c}</span></td><td><span class="c18l2-a ${a[1]}">${a[0]}</span></td></tr>`;
+    });
+    $('#c18l2-tb').innerHTML=filas;
+    $('#c18l2-tb').querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{falla[+i.dataset.k]=i.checked;pintar();}));
+    const notas=[];
+    const cs=U.map(u=>clase(u,reg));
+    if(reg==='a'&&cs[1]==='bajo')notas.push('<span>Por número de versión, el parche de <b>@astrojs/sitemap</b> es de riesgo bajo, igual que el de una herramienta que solo formatea. Pero entra en lo que se publica.</span>');
+    if(reg==='b'&&cs[1]==='medio')notas.push('<span>Con alcance y tamaño, el parche de <b>@astrojs/sitemap</b> sube a riesgo medio porque afecta lo que se publica.</span>');
+    if(pol.alto==='auto')notas.push('<span class="warn">Una actualización mayor que se integra sola es una apuesta: el número de versión es una promesa del autor, no una garantía.</span>');
+    notas.push('<span>La actualización de <b>astro</b> es la de <b>M-0004</b>: de menor y que toca la construcción, queda en riesgo medio. Aun integrada, producción siempre espera a una persona.</span>');
+    $('#c18l2-out').innerHTML=`<span class="big">${cnt.auto} solas · ${cnt.qa} con QA · ${cnt.per} con una persona · ${cnt.blq} detenidas</span>`+notas.join('');
+  }
+  ['reg','p-bajo','p-medio','p-alto'].forEach(k=>$('#c18l2-'+k).addEventListener('change',pintar));
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const D=9,COSTO=0.34,f=v=>v.toFixed(2).replace('.',',');
+  function sim(n,ded,lim,fal,intr,kf){
+    const ev=[],mis=[];let fallosSeg=0,abierto=false,resuelto=null,llamadas=0;
+    for(let t=1;t<=n;t++){
+      // cerrar misiones terminadas
+      mis.forEach(m=>{if(!m.cerr&&m.fin<=t){m.cerr=true;if(fal){fallosSeg++;m.ok=false;if(intr&&fallosSeg>=kf&&!abierto){abierto=true;llamadas++;}}else{m.ok=true;fallosSeg=0;if(resuelto===null)resuelto=m.fin;}}});
+      if(resuelto!==null&&t>=resuelto){ev.push({t,d:'no'});continue;}
+      if(abierto){ev.push({t,d:'int'});continue;}
+      const abiertaM=mis.some(m=>!m.cerr);
+      if(ded&&abiertaM){ev.push({t,d:'ded'});continue;}
+      const recientes=mis.filter(m=>m.ini>t-60).length;
+      if(lim>0&&recientes>=lim){ev.push({t,d:'tope'});continue;}
+      mis.push({ini:t,fin:t+D,cerr:false});ev.push({t,d:'mis'});
+    }
+    return {ev,mis,abierto,llamadas,resuelto};
+  }
+  function pintar(){
+    const n=+$('#c18l1-n').value,k=+$('#c18l1-k').value,lim=+$('#c18l1-lim').value;
+    const ded=$('#c18l1-ded').checked,intr=$('#c18l1-int').checked,fal=$('#c18l1-fal').checked;
+    $('#c18l1-vn').textContent=n+' alertas';$('#c18l1-vk').textContent=k;
+    const r=sim(n,ded,lim,fal,intr,k);
+    const W=580,x0=20,dx=Math.min(24,W/Math.max(n,1)),R=Math.min(9,dx/2-1);
+    let s='';
+    r.ev.forEach(e=>{const cx=x0+(e.t-0.5)*dx,cy=36;
+      let st='';
+      if(e.d==='mis')st='fill:var(--accent);stroke:var(--accent)';
+      else if(e.d==='ded')st='fill:var(--paper);stroke:var(--muted)';
+      else if(e.d==='tope')st='fill:none;stroke:var(--warm);stroke-width:2';
+      else if(e.d==='int')st='fill:var(--warm);stroke:var(--warm)';
+      else st='fill:none;stroke:var(--muted);opacity:.3';
+      s+=`<circle cx="${cx}" cy="${cy}" r="${R}" style="${st}"/>`;});
+    s+=`<text x="${x0}" y="14" class="b">alertas, minuto a minuto</text>`;
+    const filas=Math.min(r.mis.length,9);
+    r.mis.slice(0,9).forEach((m,i)=>{const y=70+i*16;const xa=x0+(m.ini-0.5)*dx,w=D*dx;
+      const col=m.cerr?(m.ok?'var(--good)':'var(--warm)'):'var(--c-fis)';
+      s+=`<rect x="${xa}" y="${y}" width="${Math.min(w,W+x0-xa)}" height="11" rx="3" style="fill:${col};opacity:.75"/>`;
+      s+=`<text x="${Math.min(xa+w,W+x0)+4}" y="${y+9}">${m.ok===undefined?'en curso':(m.ok?'corrige':'falla')}</text>`;});
+    if(r.mis.length>9)s+=`<text x="${x0}" y="${70+9*16+8}">… y ${r.mis.length-9} misiones más</text>`;
+    s+=`<text x="${x0}" y="66" class="b">misiones (cada una dura ${D} minutos simulados)</text>`;
+    if(r.abierto)s+=`<text x="${x0}" y="222" style="fill:var(--warm);font-weight:700">interruptor abierto: se llamó a una persona</text>`;
+    $('#c18l1-svg').setAttribute('viewBox',`0 0 620 ${Math.max(230,100+filas*16+30)}`);
+    $('#c18l1-svg').innerHTML=s;
+    const c=a=>r.ev.filter(e=>e.d===a).length;
+    const nm=r.mis.length,costo=nm*COSTO;
+    const notas=[];
+    if(!ded&&nm>1)notas.push(`<span class="warn">Sin deduplicación, ${nm} alertas del mismo problema abrieron ${nm} misiones y ${nm} pull requests iguales.</span>`);
+    if(ded&&!fal)notas.push('<span class="ok">Con deduplicación, la primera alerta abre la misión y las demás suben el contador del mismo evento.</span>');
+    if(lim>0&&c('tope')>0)notas.push(`<span>El tope descartó ${c('tope')} alertas: frena el gasto, pero tira información que la deduplicación habría conservado como evidencia.</span>`);
+    if(fal&&!intr&&nm>=3)notas.push(`<span class="warn">Las correcciones fallan y nada las frena: la fábrica insiste cada vez que llega una alerta nueva (${nm} intentos, ${f(costo)} USD).</span>`);
+    if(fal&&intr&&r.abierto)notas.push(`<span class="ok">El interruptor se abrió tras ${k} fallos seguidos: ${c('int')} alertas ya no crean misiones y se avisó a Gaspar.</span><span>En el ejemplo del curso el interruptor espera 24 horas antes de pasar a «medio abierto»; el horizonte de esta simulación es de 60 minutos como máximo, así que aquí no llega a probarse esa fase y queda abierto.</span>`);
+    if(fal&&intr&&!r.abierto)notas.push(`<span>Todavía no hay ${k} fallos seguidos: sube las alertas o baja el umbral del interruptor.</span>`);
+    if(r.resuelto!==null&&c('no')>0)notas.push(`<span>La corrección llegó en el minuto ${r.resuelto}: las ${c('no')} alertas restantes no habrían ocurrido.</span>`);
+    $('#c18l1-out').innerHTML=`<span class="big">${nm} ${nm===1?'misión creada':'misiones creadas'} · ${f(costo)} USD simulados</span>`+
+      `<span>De ${n} alertas: ${c('mis')} abrieron misión · ${c('ded')} absorbidas · ${c('tope')} descartadas por el tope · ${c('int')} cortadas por el interruptor · ${c('no')} no ocurren.</span>`+notas.join('');
+  }
+  ['n','k','lim'].forEach(k=>$('#c18l1-'+k).addEventListener('input',pintar));
+  ['ded','int','fal'].forEach(k=>$('#c18l1-'+k).addEventListener('change',pintar));
+  pintar();
+})();
+</script>
+</body>
+</html>

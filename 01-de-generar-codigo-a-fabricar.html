@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De generar código a fabricar · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="de-generar-codigo-a-fabricar">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 26</span><h1>De generar código a fabricar software</h1><p class="lede">Un asistente de programación te ayuda a escribir código; una fábrica de software recibe un requerimiento y entrega un producto verificado, publicado, restaurable y mantenido. La diferencia no está en el modelo: está en todo lo que lo rodea.</p><p class="descargas"><a href="01-de-generar-codigo-a-fabricar.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Del asistente de programación a la fábrica: qué cambia cuando el pedido es un requerimiento</h2><div class="prose"><p><b>Código Ejemplo</b> es una agencia de software de nueve personas que construye y mantiene sitios y aplicaciones para sus clientes. Gaspar Rebolledo, su ingeniero de plataforma, usa todos los días un <b>asistente de programación</b> (<i>coding assistant</i>, un programa con un modelo de lenguaje que lee tu proyecto, propone cambios y ejecuta comandos mientras tú lo miras). Es muy bueno. Pero la agencia tiene un problema que el asistente no resuelve: cada cliente nuevo exige más gente, porque alguien tiene que dirigir al asistente, revisar lo que escribe, probarlo, publicarlo y vigilarlo después.</p><p>Un día Joaquín Ferrer, administrador de <b>Clínica Ejemplo</b>, escribe: «Necesitamos un sitio corporativo para la clínica: inicio, servicios, horarios y contacto». Fíjate en la forma del pedido. No dice «escribe una función» ni «cambia este archivo». Es un <b>requerimiento</b> (<i>requirement</i>): una necesidad de negocio, con un resultado esperado, sin decir cómo se hace.</p><p>Con un asistente, ese pedido se convierte en cientos de pequeños pedidos que hace una persona: «crea el proyecto», «agrega la página de servicios», «arregla este enlace». La persona decide el orden, lee cada cambio, corre las pruebas, sube el código y avisa al cliente. El asistente acelera las manos, pero la cabeza, la memoria y la responsabilidad siguen siendo de quien lo dirige.</p><p>Con una <b>fábrica de software</b> (<i>software factory</i>) el pedido entra entero. La fábrica lo convierte en una <b>misión</b> (<i>mission</i>), una unidad de trabajo con objetivo, criterios de aceptación, presupuesto y estados. Coordina varios agentes de IA, cada uno con una función y permisos distintos. Verifica el resultado con controles independientes. Publica una versión que se puede restaurar y deja un registro de quién hizo qué. Y cuando el sitio ya existe, sigue cuidándolo: detecta un enlace roto, actualiza una dependencia, corrige.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un carpintero con un ayudante que corta y lija muy rápido. Cada vez que llega un cliente, el carpintero dibuja, decide, supervisa cada corte y entrega el mueble. Eso es un asistente. Una fábrica de muebles es otra cosa: el cliente deja un pedido («cien sillas con estas medidas»), y la fábrica tiene diseño, líneas de producción, control de calidad que no depende de quien fabricó, despacho y servicio de garantía. Nadie en la fábrica «escribe un mueble»: la fábrica produce muebles, y lo que importa es que cada uno salga igual de bien.</p></div><div class="prose"><p>La diferencia se ve mejor en una tabla. Son las mismas preguntas hechas a los dos modelos de trabajo.</p><div class="tbl"><table><thead><tr><th>Pregunta</th><th>Asistente de programación</th><th>Fábrica de software</th></tr></thead><tbody><tr><td>¿Cuál es la unidad de trabajo?</td><td>Un mensaje: «haz este cambio»</td><td>Una misión con objetivo, criterios y presupuesto</td></tr><tr><td>¿Quién la descompone?</td><td>La persona</td><td>La fábrica, con un flujo definido de antemano</td></tr><tr><td>¿Quién verifica?</td><td>La persona que lee el <i>diff</i> (la lista de líneas que cambiaron)</td><td>Una revisión independiente de quien escribió el código</td></tr><tr><td>¿Dónde corre?</td><td>En tu computadora, con tus permisos</td><td>En un espacio aislado, sin tus credenciales</td></tr><tr><td>¿Qué queda registrado?</td><td>La conversación, si la guardas</td><td>Cada decisión, aprobación y costo, por misión</td></tr><tr><td>¿Qué pasa si falla a mitad?</td><td>Se pierde el hilo</td><td>Se reanuda donde quedó</td></tr><tr><td>¿Qué entrega?</td><td>Código en tu carpeta</td><td>Una versión publicada que se puede restaurar</td></tr><tr><td>¿Qué pasa después?</td><td>Nada, hasta que vuelvas a pedir</td><td>Vigila, detecta y abre su propia misión</td></tr></tbody></table></div><p>No es que un modelo sea mejor que el otro. El asistente es la herramienta correcta para explorar, aprender o resolver un problema puntual. La fábrica solo se justifica cuando hay <b>muchos productos que mantener con poca gente</b> y cuando importa que el resultado sea repetible y auditable. El asistente que usa Gaspar sigue ahí: dentro de la fábrica, trabajando como uno de los agentes, con límites.</p></div><figure class="fig fig-comparacion" id="01-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 590" style="min-width:800px" role="img" aria-label="Comparación de un mismo pedido en dos formas de trabajo. A la izquierda el asistente: la persona descompone el pedido en muchos mensajes, el asistente escribe código, y la persona revisa, prueba y publica; entrega código en una carpeta. A la derecha la fábrica: el requerimiento se convierte en una misión, una persona aprueba el alcance, agentes aislados trabajan, puertas de calidad independientes verifican, una persona aprueba producción y se publica una versión restaurable">
+<defs>
+<marker id="01-d1-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="01-d1-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="01-d1-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="01-d1-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="01-d1-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="01-d1-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+<marker id="01-d1-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+<marker id="01-d1-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker>
+<marker id="01-d1-inet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-inet"/></marker>
+<marker id="01-d1-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<text x="215" y="30" class="t t-xs t-b k-apl" text-anchor="middle">ASISTENTE DE PROGRAMACIÓN</text>
+<text x="660" y="30" class="t t-xs t-b k-tra" text-anchor="middle">FÁBRICA DE SOFTWARE</text>
+<line x1="450" y1="14" x2="450" y2="570" class="ln ln-d"/>
+<rect x="30" y="60" width="370" height="50" rx="10" class="caja"/>
+<text x="215.0" y="89.5" class="t t-b" text-anchor="middle">Pedido: «escribe esto»</text>
+<line x1="215.0" y1="110" x2="215.0" y2="148" class="ln" style="stroke-width:1.6" marker-end="url(#01-d1-muted)"/>
+<rect x="30" y="148" width="370" height="50" rx="10" class="d-casa"/>
+<text x="215.0" y="177.5" class="t t-b k-casa" text-anchor="middle">La persona lo descompone</text>
+<line x1="215.0" y1="198" x2="215.0" y2="236" class="ln" style="stroke-width:1.6" marker-end="url(#01-d1-muted)"/>
+<rect x="30" y="236" width="370" height="50" rx="10" class="c-apl"/>
+<text x="215.0" y="265.5" class="t t-b k-apl" text-anchor="middle">El asistente escribe código</text>
+<line x1="215.0" y1="286" x2="215.0" y2="324" class="ln" style="stroke-width:1.6" marker-end="url(#01-d1-muted)"/>
+<rect x="30" y="324" width="370" height="50" rx="10" class="d-casa"/>
+<text x="215.0" y="353.5" class="t t-b k-casa" text-anchor="middle">La persona revisa, prueba y publica</text>
+<line x1="215.0" y1="374" x2="215.0" y2="412" class="ln" style="stroke-width:1.6" marker-end="url(#01-d1-muted)"/>
+<rect x="30" y="412" width="370" height="50" rx="10" class="caja"/>
+<text x="215.0" y="441.5" class="t t-b" text-anchor="middle">Código en tu carpeta</text>
+<rect x="480" y="60" width="390" height="50" rx="10" class="caja"/>
+<text x="675.0" y="89.5" class="t t-b" text-anchor="middle">Requerimiento: «construye el sitio»</text>
+<line x1="675.0" y1="110" x2="675.0" y2="128" class="ln" style="stroke-width:1.6" marker-end="url(#01-d1-muted)"/>
+<rect x="480" y="128" width="390" height="50" rx="10" class="c-fis"/>
+<text x="675.0" y="157.5" class="t t-b k-fis" text-anchor="middle">Misión: objetivo, criterios, presupuesto</text>
+<line x1="675.0" y1="178" x2="675.0" y2="196" class="ln" style="stroke-width:1.6" marker-end="url(#01-d1-muted)"/>
+<rect x="480" y="196" width="390" height="50" rx="10" class="d-casa"/>
+<text x="675.0" y="225.5" class="t t-b k-casa" text-anchor="middle">Una persona aprueba el alcance</text>
+<line x1="675.0" y1="246" x2="675.0" y2="264" class="ln" style="stroke-width:1.6" marker-end="url(#01-d1-muted)"/>
+<rect x="480" y="264" width="390" height="50" rx="10" class="c-apl"/>
+<text x="675.0" y="293.5" class="t t-b k-apl" text-anchor="middle">Agentes aislados: spec, diseño, código</text>
+<line x1="675.0" y1="314" x2="675.0" y2="332" class="ln" style="stroke-width:1.6" marker-end="url(#01-d1-muted)"/>
+<rect x="480" y="332" width="390" height="50" rx="10" class="d-sis"/>
+<text x="675.0" y="361.5" class="t t-b k-sis" text-anchor="middle">Puertas de calidad independientes</text>
+<line x1="675.0" y1="382" x2="675.0" y2="400" class="ln" style="stroke-width:1.6" marker-end="url(#01-d1-muted)"/>
+<rect x="480" y="400" width="390" height="50" rx="10" class="d-casa"/>
+<text x="675.0" y="429.5" class="t t-b k-casa" text-anchor="middle">Una persona aprueba producción</text>
+<line x1="675.0" y1="450" x2="675.0" y2="468" class="ln" style="stroke-width:1.6" marker-end="url(#01-d1-muted)"/>
+<rect x="480" y="468" width="390" height="50" rx="10" class="c-enl"/>
+<text x="675.0" y="497.5" class="t t-b k-enl" text-anchor="middle">Versión publicada y restaurable</text>
+<text x="215" y="568" class="t t-s t-m" text-anchor="middle">Muchos mensajes, y todo el criterio lo pone la persona</text>
+<text x="675" y="568" class="t t-s t-m" text-anchor="middle">Un pedido, dos aprobaciones y una versión que se puede restaurar</text>
+</svg></div><figcaption><b>El mismo pedido, dos formas de trabajo.</b> A la izquierda, el asistente: la persona (verde azulado) descompone el pedido en muchos mensajes y el asistente (rosa) escribe código; después la persona revisa, prueba y publica. A la derecha, la fábrica: el requerimiento entra una sola vez y se convierte en una misión (ámbar); agentes aislados (rosa) trabajan, puertas de calidad independientes (ladrillo) verifican y se publica una versión restaurable (verde). Las personas aparecen solo en las dos aprobaciones: el alcance y la producción.</figcaption></figure><div class="prose"><p>El laboratorio pone los dos modos lado a lado con el pedido de Joaquín. Elige el pedido y compara qué entrega cada modo; fíjate en lo que queda sin hacer cuando el pedido es solo «escribe el código».</p></div><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un mismo pedido, un asistente y una fábrica: lo que entrega cada uno</h3></div><p class="hint">Elige el pedido y mira, entre los diez entregables que necesita un sitio en línea, cuáles llegan con cada modo de trabajo y quién los hace. Cambia cómo trabaja la persona con el asistente («solo el código» o «paso a paso») y compara cuántos quedan a su cargo.</p><style>
+[id="01-lab-2"] .f1b-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){[id="01-lab-2"] .f1b-cols{grid-template-columns:minmax(0,1fr)}}
+[id="01-lab-2"] .f1b-col h4{margin:0 0 6px;font:700 .8rem var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+[id="01-lab-2"] .f1b-col.as h4{color:var(--c-apl)} [id="01-lab-2"] .f1b-col.fa h4{color:var(--c-tra)}
+[id="01-lab-2"] .f1b-lista{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+[id="01-lab-2"] .f1b-lista li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:7px;padding:5px 9px;background:var(--card);align-items:center}
+[id="01-lab-2"] .f1b-lista .t{font:600 .82rem var(--f-display)}
+[id="01-lab-2"] .f1b-lista .d{grid-column:1/-1;font:500 .74rem var(--f-body);color:var(--muted)}
+[id="01-lab-2"] .f1b-lista .q{font:700 .66rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;color:var(--card);white-space:nowrap}
+[id="01-lab-2"] .f1b-lista li.m{border-left-color:var(--c-apl)} [id="01-lab-2"] .f1b-lista li.m .q{background:var(--c-apl)}
+[id="01-lab-2"] .f1b-lista li.p{border-left-color:var(--d-casa)} [id="01-lab-2"] .f1b-lista li.p .q{background:var(--d-casa)}
+[id="01-lab-2"] .f1b-lista li.f{border-left-color:var(--c-red)} [id="01-lab-2"] .f1b-lista li.f .q{background:var(--c-red)}
+[id="01-lab-2"] .f1b-lista li.a{border-left-color:var(--c-fis)} [id="01-lab-2"] .f1b-lista li.a .q{background:var(--c-fis)}
+[id="01-lab-2"] .f1b-lista li.n{border-left-color:var(--warm);background:var(--warm-soft)} [id="01-lab-2"] .f1b-lista li.n .q{background:var(--warm)}
+[id="01-lab-2"] .f1b-tot{font:600 .84rem var(--f-display);margin-top:6px}
+</style>
+<div class="opciones">
+  <label>Pedido
+    <select id="f1b-ped">
+      <option value="a">«Construye el sitio corporativo de la clínica» (M-0001)</option>
+      <option value="b">«Agrega la sección de Vacunación con su horario» (M-0002)</option>
+      <option value="c">«El enlace /servicios/control está roto» (M-0003)</option>
+    </select></label>
+  <label>Cómo trabaja la persona con el asistente
+    <select id="f1b-modo">
+      <option value="solo">Pide solo el código</option>
+      <option value="dir">Le dicta cada paso, uno por uno</option>
+    </select></label>
+</div>
+<div class="f1b-cols">
+  <div class="f1b-col as"><h4>Con un asistente</h4><ol class="f1b-lista" id="f1b-as"></ol><div class="f1b-tot" id="f1b-tas"></div></div>
+  <div class="f1b-col fa"><h4>Con la fábrica</h4><ol class="f1b-lista" id="f1b-fa"></ol><div class="f1b-tot" id="f1b-tfa"></div></div>
+</div>
+<div class="readout texto" id="f1b-out" aria-live="polite"></div></div><div class="prose"><p>Esa lista de diez cosas es lo que hace falta para que un sitio exista de verdad. El código es una parte. La especificación aprobada, las pruebas, la revisión, la publicación, el plan para volver atrás y el mantenimiento son las otras, y son justo las que un asistente deja en manos de la persona.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Ubica el bucle, las herramientas y los permisos de un agente de código abierto</h3></div><p>Vas a recorrer, sin instalar nada, el repositorio y la documentación de un agente de código abierto: OpenCode, uno de los agentes que más adelante usaremos como ejemplo del mercado. Solo lees.</p><ol class="steps"><li><span>Abre el <a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener">repositorio de OpenCode</a>. Anota la licencia y mira la carpeta <code>packages/</code>: cada subcarpeta es un módulo (la interfaz, el servidor, el SDK, los complementos).</span></li><li><span>Abre la página de <a href="https://opencode.ai/docs/tools/" target="_blank" rel="noopener">herramientas</a> de su documentación. Haz una lista de las herramientas que le da al modelo: leer, buscar, editar, escribir y ejecutar comandos de la terminal.</span></li><li><span>Abre la página de <a href="https://opencode.ai/docs/permissions/" target="_blank" rel="noopener">permisos</a>. Busca las tres respuestas posibles ante una acción (permitir, denegar o preguntar) y qué hace el agente cuando ninguna regla coincide.</span></li><li><span>Entra a la <a href="https://opencode.ai/docs/agents/" target="_blank" rel="noopener">página de agentes</a> y busca cómo se define un agente con otro nombre, otras reglas y otro modelo.</span></li><li><span>Vuelve al repositorio, pulsa <code>t</code> (buscador de archivos de GitHub) y escribe <code>permission</code>. Mira cuántos archivos mencionan el tema: los permisos no son un detalle, son una pieza del código.</span></li></ol><p><b>Qué observar:</b> el agente ya trae bucle, herramientas y permisos, pero todo eso gobierna <b>a un agente en tu computadora</b>. Nada de lo que viste habla de requerimientos, de aprobar un alcance, de publicar una versión ni de restaurarla. Eso es lo que le falta a un asistente para ser una fábrica, y lo que construye este curso. Los nombres de carpetas y de páginas cambian entre versiones; las tres piezas siguen ahí.</p></div></section>
+<section><h2>Plataforma, fábrica y producto: tres niveles que no se mezclan</h2><div class="prose"><p>Para construir una fábrica sin que se vuelva un enredo hace falta separar tres niveles. El error más común de quien empieza es mezclarlos: poner reglas de un cliente en el orquestador o copiar el mismo código de seguridad en cada línea de producción.</p><p>La <b>plataforma</b> (<i>platform</i>) es lo común a todo: la puerta por la que se llama a los modelos, los registros de agentes y de <i>skills</i> (guías escritas que le enseñan a un agente cómo hacer un tipo de tarea), los espacios aislados de trabajo, el orquestador que reanuda las misiones, la auditoría, las identidades y los costos. Es lo que construye y opera Gaspar, y no sabe nada de sitios web ni de apps.</p><p>Una <b>fábrica</b> (<i>factory</i>) es una línea de producción especializada <b>configurada sobre la plataforma</b>: un tipo de producto con sus agentes, skills, plantillas, flujos de trabajo y criterios de calidad. La primera es <code>static-web</code>, que produce sitios estáticos. Después vendrán <code>web-app</code> y <code>mobile</code>. Agregar una fábrica no debe obligar a cambiar la plataforma.</p><p>Un <b>producto</b> (<i>product</i>) es la cosa concreta que se mantiene viva: <code>sitio-clinica</code>, el sitio corporativo de Clínica Ejemplo; <code>pagina-rocio</code>, la página personal de Rocío Andrade, la ilustradora que ya tiene su sitio y le pide a Código Ejemplo que lo mantenga; <code>citas-clinica</code>, una aplicación web que llegará más adelante. Un producto pertenece a una fábrica, tiene su repositorio, sus entornos y sus políticas, y <b>dura años</b>.</p><p>Falta una pieza que cruza los tres niveles: la <b>misión</b>. Es temporal: nace con un pedido («construye el sitio», «agrega la sección de Vacunación»), recorre un flujo y termina. El producto permanece; las misiones pasan.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un parque industrial. La <b>plataforma</b> es el parque: la electricidad, el agua, la vigilancia, el almacén y el comedor, que sirven a todos. Cada <b>fábrica</b> es una nave con su línea de ensamblado: una hace bicicletas y otra hace motos, y comparten el parque. Cada <b>producto</b> es una bicicleta concreta que ya salió y a la que se sigue atendiendo en garantía. Una <b>misión</b> es una orden de trabajo: «ensambla esta bicicleta» o «cambia esta cadena». La orden se archiva; la bicicleta sigue rodando.</p></div><figure class="fig fig-capas" id="01-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 470" style="min-width:760px" role="img" aria-label="Tres niveles y la misión que los cruza. Abajo la plataforma con seis servicios comunes: puerta a modelos, registros, sandboxes, orquestador, plano de control y auditoría y costos. En medio las fábricas: static-web existente, y web-app y mobile en punteado, aún por construir. Arriba los productos: sitio-clinica y pagina-rocio sobre static-web, citas-clinica sobre web-app y citas-clinica-movil sobre mobile. Una flecha naranja representa una misión que baja desde sitio-clinica por la fábrica hasta la plataforma">
+<defs>
+<marker id="01-d2-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="01-d2-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<text x="860" y="24" class="t t-xs t-b k-enl" text-anchor="end">PRODUCTOS (duran años)</text>
+<text x="860" y="184" class="t t-xs t-b k-tra" text-anchor="end">FÁBRICAS (una por tipo de producto)</text>
+<text x="860" y="324" class="t t-xs t-b k-red" text-anchor="end">PLATAFORMA (común a todas)</text>
+<rect x="30" y="36" width="130" height="50" rx="10" class="c-enl"/>
+<text x="95.0" y="58" class="t t-s t-mono t-b k-enl" text-anchor="middle">sitio-clinica</text>
+<rect x="172" y="36" width="130" height="50" rx="10" class="c-enl"/>
+<text x="237.0" y="58" class="t t-s t-mono t-b k-enl" text-anchor="middle">pagina-rocio</text>
+<rect x="450" y="36" width="130" height="50" rx="10" class="c-enl" style="stroke-dasharray:6 4"/>
+<text x="515.0" y="58" class="t t-s t-mono t-b k-enl" text-anchor="middle">citas-clinica</text>
+<rect x="690" y="36" width="160" height="50" rx="10" class="c-enl" style="stroke-dasharray:6 4"/>
+<text x="770.0" y="58" class="t t-s t-mono t-b k-enl" text-anchor="middle">citas-clinica-movil</text>
+<text x="95" y="76" class="t t-xs t-m" text-anchor="middle">Clínica Ejemplo</text>
+<text x="237" y="76" class="t t-xs t-m" text-anchor="middle">Rocío Andrade</text>
+<text x="515" y="76" class="t t-xs t-m" text-anchor="middle">capítulo 23</text>
+<text x="770" y="76" class="t t-xs t-m" text-anchor="middle">capítulo 24</text>
+<rect x="30" y="196" width="320" height="80" rx="12" class="c-tra"/>
+<text x="190.0" y="224" class="t t-b t-mono k-tra" text-anchor="middle">static-web</text>
+<rect x="400" y="196" width="190" height="80" rx="12" class="c-tra" style="stroke-dasharray:6 4"/>
+<text x="495.0" y="224" class="t t-b t-mono k-tra" text-anchor="middle">web-app</text>
+<rect x="620" y="196" width="230" height="80" rx="12" class="c-tra" style="stroke-dasharray:6 4"/>
+<text x="735.0" y="224" class="t t-b t-mono k-tra" text-anchor="middle">mobile</text>
+<text x="190" y="246" class="t t-s" text-anchor="middle">agentes · skills · plantillas</text>
+<text x="190" y="262" class="t t-s" text-anchor="middle">workflows · puertas de calidad</text>
+<text x="495" y="244" class="t t-s t-m" text-anchor="middle">viene después,</text>
+<text x="495" y="260" class="t t-s t-m" text-anchor="middle">sobre la misma plataforma</text>
+<text x="735" y="244" class="t t-s t-m" text-anchor="middle">viene después,</text>
+<text x="735" y="260" class="t t-s t-m" text-anchor="middle">sobre la misma plataforma</text>
+<rect x="20" y="334" width="840" height="120" rx="14" class="c-red"/>
+<rect x="36" y="370" width="126" height="56" rx="8" class="caja"/>
+<text x="99.0" y="402.5" class="t t-s t-b" text-anchor="middle">Puerta a modelos</text>
+<rect x="172" y="370" width="126" height="56" rx="8" class="caja"/>
+<text x="235.0" y="402.5" class="t t-s t-b" text-anchor="middle">Registros</text>
+<rect x="308" y="370" width="126" height="56" rx="8" class="caja"/>
+<text x="371.0" y="402.5" class="t t-s t-b" text-anchor="middle">Sandboxes</text>
+<rect x="444" y="370" width="126" height="56" rx="8" class="caja"/>
+<text x="507.0" y="402.5" class="t t-s t-b" text-anchor="middle">Orquestador</text>
+<rect x="580" y="370" width="126" height="56" rx="8" class="caja"/>
+<text x="643.0" y="402.5" class="t t-s t-b" text-anchor="middle">Plano de control</text>
+<rect x="716" y="370" width="126" height="56" rx="8" class="caja"/>
+<text x="779.0" y="402.5" class="t t-s t-b" text-anchor="middle">Auditoría y costos</text>
+<path d="M 95 86 L 95 196" class="ln s-warm" style="stroke-width:2" marker-end="url(#01-d2-warm)"/>
+<path d="M 95 276 L 95 334" class="ln s-warm" style="stroke-width:2;stroke-dasharray:6 4" marker-end="url(#01-d2-warm)"/>
+<text x="108" y="150" class="t t-s t-b k-warm">misión M-0001</text>
+<text x="108" y="166" class="t t-xs k-warm">baja, usa la fábrica y la plataforma</text>
+<line x1="236" y1="86" x2="236" y2="196" class="ln ln-d"/>
+<line x1="515" y1="86" x2="515" y2="196" class="ln ln-d"/>
+<line x1="770" y1="86" x2="770" y2="196" class="ln ln-d"/>
+</svg></div><figcaption><b>Tres niveles y la misión que los cruza.</b> Abajo, la plataforma (azul) con sus servicios comunes. Encima, las fábricas (violeta): <code>static-web</code> ya existe y <code>web-app</code> y <code>mobile</code> están en punteado porque aún no se construyen. En lo alto, los productos (verde) de Código Ejemplo, cada uno colgado de su fábrica. La flecha naranja es una misión: baja desde un producto, usa la fábrica de ese producto y los servicios de la plataforma, y termina.</figcaption></figure><div class="prose"><p>La regla para ubicar cualquier cosa es una pregunta. Si cambia <b>por producto</b>, vive en el producto: su repositorio, su perfil tecnológico, su aprobador. Si cambia <b>por tipo de producto</b>, vive en una fábrica: los agentes y plantillas para sitios estáticos no sirven para una app móvil. Si es igual <b>para todos</b>, vive en la plataforma: cómo se llaman los modelos, cómo se aísla un espacio de trabajo, cómo se registra una aprobación.</p><div class="tbl"><table><thead><tr><th>Nivel</th><th>Qué contiene</th><th>Ejemplo de Código Ejemplo</th><th>Cambia cuando…</th></tr></thead><tbody><tr><td>Plataforma</td><td>Puerta a modelos, registros, sandboxes, orquestador, auditoría</td><td>La puerta que ofrece los alias <code>coding-default</code> y <code>general-default</code></td><td>Se mejora la infraestructura común</td></tr><tr><td>Fábrica</td><td>Agentes, skills, plantillas, workflows, puertas de calidad</td><td><code>static-web</code>, con su agente <code>static-web-developer</code></td><td>Se mejora la línea de un tipo de producto</td></tr><tr><td>Producto</td><td>Repositorio, perfil, entornos, políticas, releases</td><td><code>sitio-clinica</code>, con aprobación de Lucía para producción</td><td>Cambia el cliente o su software</td></tr><tr><td>Misión</td><td>Objetivo, criterios, presupuesto, estado</td><td>M-0001: «Construye el sitio corporativo de la clínica»</td><td>Nace con cada pedido y termina</td></tr></tbody></table></div><p>Cuando un texto de este curso diga «la fábrica», se refiere a todo el sistema que recibe misiones. Cuando diga «la plataforma» o «una fábrica» en particular, será a uno de estos niveles. Los capítulos 2 y 3 le ponen nombre y estructura a cada uno.</p></div></section>
+<section><h2>Los departamentos virtuales: producto, arquitectura, diseño, ingeniería, calidad, seguridad, operaciones y finanzas</h2><div class="prose"><p>Una tentación fuerte es construir <b>un solo agente que haga todo</b>: que entienda el negocio, diseñe, programe, pruebe y publique. Funciona en una demostración. Falla en producción por dos razones. Primero, un agente con todos los permisos es un agente peligroso: si se equivoca o lo engañan, puede hacer cualquier cosa. Segundo, quien escribe el código no debería ser quien lo califica: se confía demasiado en el propio trabajo.</p><p>La alternativa es copiar cómo se organiza una empresa de software, con <b>departamentos virtuales</b> (<i>virtual departments</i>): cada uno con responsabilidades, herramientas, permisos y criterios de aceptación propios.</p><ul><li><b>Producto:</b> convierte el pedido en una especificación con criterios de aceptación.</li><li><b>Arquitectura:</b> decide la estructura, los contratos y las tecnologías.</li><li><b>Diseño:</b> propone la estructura visual y el sistema de diseño.</li><li><b>Ingeniería:</b> escribe el código dentro de un espacio aislado.</li><li><b>Calidad:</b> revisa el resultado de forma independiente: pruebas, accesibilidad, enlaces.</li><li><b>Seguridad:</b> controla credenciales, permisos y dependencias.</li><li><b>Operaciones:</b> publica, vigila y restaura.</li><li><b>Finanzas:</b> mide y limita el costo de cada misión.</li></ul><p>No todo departamento es un agente. Calidad en gran parte son puertas automáticas, y operaciones es sobre todo un servicio determinista que publica y restaura: <b>un agente puede pedir publicar, pero no decide publicar</b>. Seguridad tiene personas (Damián Sepúlveda, responsable de seguridad de Código Ejemplo, aprueba los cambios de políticas) y reglas que ningún agente puede modificar. Finanzas son presupuestos que corta la plataforma.</p><p>En la primera fábrica del curso, seis agentes cubren lo que sí es trabajo de razonamiento:</p><div class="tbl"><table><thead><tr><th>Agente (<code>id</code>)</th><th>Departamento</th><th>Entrega</th></tr></thead><tbody><tr><td><code>product-analyst</code></td><td>Producto</td><td><code>spec.json</code>: la especificación del pedido</td></tr><tr><td><code>repository-analyst</code></td><td>Arquitectura</td><td><code>inventory.json</code>: qué hay en un repositorio existente</td></tr><tr><td><code>designer</code></td><td>Diseño</td><td>Estructura y diseño del sitio</td></tr><tr><td><code>static-web-developer</code></td><td>Ingeniería</td><td>Un <i>commit</i> (un cambio guardado en el historial de Git) en una rama aislada, es decir, una copia de trabajo separada</td></tr><tr><td><code>qa-reviewer</code></td><td>Calidad</td><td>Un informe de calidad independiente</td></tr><tr><td><code>maintenance-analyst</code></td><td>Operaciones</td><td>Un diagnóstico a partir de alertas y dependencias</td></tr></tbody></table></div><p>Cada agente es <b>un componente configurable, no solo un prompt</b>, o sea el texto de instrucciones que se le da al modelo: tiene un identificador, una versión, un modelo, skills, permisos y límites. Así se ve el del desarrollador, escrito como datos. El campo <code>runtime</code> nombra el programa que ejecuta al agente (aquí OpenCode, un agente de código abierto) y <code>model</code> es el alias del modelo que usa, no un modelo concreto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">id: static-web-developer</span>
+<span class="ln">version: 0.1.0</span>
+<span class="ln">runtime: opencode</span>
+<span class="ln">model: coding-default</span>
+<span class="ln">skills: [static-web@0.1.0, git-workflow@0.1.0, accessibility@0.1.0]</span>
+<span class="ln">permissions: [workspace.read, workspace.write, test.run]</span>
+<span class="ln">limits:</span>
+<span class="ln">  maxAttempts: 3</span>
+<span class="ln">  timeoutSeconds: 900</span>
+<span class="ln">  maxCostUsd: 5</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en lo que <b>no</b> tiene: ningún permiso para publicar, para tocar la configuración de seguridad ni para aprobar nada. Puede escribir en su espacio de trabajo y correr pruebas, tres intentos como máximo, quince minutos y cinco dólares. Los capítulos 7 y 8 entran en cada campo.</p></div><figure class="fig fig-arquitectura" id="01-diagrama-3"><div class="lienzo"><svg viewBox="0 0 1120 450" style="min-width:960px" role="img" aria-label="Departamentos virtuales y el camino de un requerimiento: el requerimiento entra por producto y pasa por arquitectura, diseño, ingeniería, calidad y operaciones hasta un producto en línea; una flecha punteada vuelve de operaciones a producto con alertas que abren una misión nueva. Debajo de cada departamento se indica quién lo realiza: agentes como product-analyst, repository-analyst, designer, static-web-developer, qa-reviewer, un servicio determinista de publicación y puertas automáticas. Dos franjas horizontales, seguridad y finanzas, cruzan toda la línea como controles">
+<defs>
+<marker id="01-d3-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="01-d3-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="01-d3-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="20" y="80" width="128" height="56" rx="10" class="caja"/>
+<text x="84.0" y="112.5" class="t t-b" text-anchor="middle">Requerimiento</text>
+<line x1="148" y1="108" x2="156" y2="108" class="ln" style="stroke-width:1.6" marker-end="url(#01-d3-muted)"/>
+<rect x="156" y="80" width="128" height="56" rx="10" class="c-apl"/>
+<text x="220.0" y="112.5" class="t t-b k-apl" text-anchor="middle">Producto</text>
+<line x1="284" y1="108" x2="292" y2="108" class="ln" style="stroke-width:1.6" marker-end="url(#01-d3-muted)"/>
+<rect x="156" y="150" width="128" height="66" rx="8" class="caja"/>
+<text x="220.0" y="174" class="t t-xs" text-anchor="middle">agente</text>
+<text x="220.0" y="190" class="t t-xs t-mono" text-anchor="middle">product-analyst</text>
+<rect x="292" y="80" width="128" height="56" rx="10" class="c-apl"/>
+<text x="356.0" y="112.5" class="t t-b k-apl" text-anchor="middle">Arquitectura</text>
+<line x1="420" y1="108" x2="428" y2="108" class="ln" style="stroke-width:1.6" marker-end="url(#01-d3-muted)"/>
+<rect x="292" y="150" width="128" height="66" rx="8" class="caja"/>
+<text x="356.0" y="174" class="t t-xs" text-anchor="middle">agente</text>
+<text x="356.0" y="190" class="t t-xs t-mono" text-anchor="middle">repository-analyst</text>
+<rect x="428" y="80" width="128" height="56" rx="10" class="c-apl"/>
+<text x="492.0" y="112.5" class="t t-b k-apl" text-anchor="middle">Diseño</text>
+<line x1="556" y1="108" x2="564" y2="108" class="ln" style="stroke-width:1.6" marker-end="url(#01-d3-muted)"/>
+<rect x="428" y="150" width="128" height="66" rx="8" class="caja"/>
+<text x="492.0" y="174" class="t t-xs" text-anchor="middle">agente</text>
+<text x="492.0" y="190" class="t t-xs" text-anchor="middle">designer</text>
+<rect x="564" y="80" width="128" height="56" rx="10" class="c-apl"/>
+<text x="628.0" y="112.5" class="t t-b k-apl" text-anchor="middle">Ingeniería</text>
+<line x1="692" y1="108" x2="700" y2="108" class="ln" style="stroke-width:1.6" marker-end="url(#01-d3-muted)"/>
+<rect x="564" y="150" width="128" height="66" rx="8" class="caja"/>
+<text x="628.0" y="174" class="t t-xs" text-anchor="middle">agente</text>
+<text x="628.0" y="190" class="t t-xs t-mono" text-anchor="middle">static-web-developer</text>
+<rect x="700" y="80" width="128" height="56" rx="10" class="d-sis"/>
+<text x="764.0" y="112.5" class="t t-b k-sis" text-anchor="middle">Calidad</text>
+<line x1="828" y1="108" x2="836" y2="108" class="ln" style="stroke-width:1.6" marker-end="url(#01-d3-muted)"/>
+<rect x="700" y="150" width="128" height="66" rx="8" class="caja"/>
+<text x="764.0" y="174" class="t t-xs t-mono" text-anchor="middle">agente qa-reviewer</text>
+<text x="764.0" y="190" class="t t-xs" text-anchor="middle">+ puertas automáticas</text>
+<rect x="836" y="80" width="128" height="56" rx="10" class="c-red"/>
+<text x="900.0" y="112.5" class="t t-b k-red" text-anchor="middle">Operaciones</text>
+<line x1="964" y1="108" x2="972" y2="108" class="ln" style="stroke-width:1.6" marker-end="url(#01-d3-muted)"/>
+<rect x="836" y="150" width="128" height="66" rx="8" class="caja"/>
+<text x="900.0" y="174" class="t t-xs" text-anchor="middle">servicio determinista:</text>
+<text x="900.0" y="190" class="t t-xs" text-anchor="middle">el agente solo lo pide</text>
+<rect x="972" y="80" width="128" height="56" rx="10" class="c-enl"/>
+<text x="1036.0" y="112.5" class="t t-b k-enl" text-anchor="middle">Producto en línea</text>
+<text x="20" y="20" class="t t-xs t-b t-m">EL REQUERIMIENTO AVANZA</text>
+<text x="20" y="168" class="t t-xs t-b t-m">QUIÉN LO REALIZA</text>
+<path d="M 900 78 C 900 34, 220 34, 220 76" class="ln s-warm" style="stroke-width:2;stroke-dasharray:5 4" marker-end="url(#01-d3-warm)"/>
+<text x="560" y="40" class="t t-s k-warm" text-anchor="middle">alertas y feedback: un enlace roto o una dependencia vieja abre una misión nueva</text>
+<rect x="20" y="252" width="1080" height="56" rx="10" class="d-sis"/>
+<text x="560.0" y="275.5" class="t t-xs t-b k-sis" text-anchor="middle">SEGURIDAD cruza toda la línea</text>
+<text x="560.0" y="293.5" class="t t-s" text-anchor="middle">permisos mínimos por agente · credenciales que caducan · Damián aprueba los cambios de políticas</text>
+<rect x="20" y="320" width="1080" height="56" rx="10" class="d-casa"/>
+<text x="560.0" y="343.5" class="t t-xs t-b k-casa" text-anchor="middle">FINANZAS cruza toda la línea</text>
+<text x="560.0" y="361.5" class="t t-s" text-anchor="middle">presupuesto por misión · la plataforma corta la ejecución cuando se agota</text>
+<text x="560" y="424" class="t t-s t-m" text-anchor="middle">Los departamentos son funciones, no personas: algunos son agentes, otros puertas automáticas, otros personas.</text>
+</svg></div><figcaption><b>Los departamentos virtuales y el camino de un requerimiento.</b> Arriba, el requerimiento entra por producto y avanza por arquitectura, diseño, ingeniería, calidad y operaciones hasta un producto en línea; la flecha punteada que vuelve es la retroalimentación (un enlace roto o una alerta abre una nueva misión). Seguridad y finanzas no están en la fila: cruzan toda la línea como controles. Debajo de cada departamento, quién lo realiza: un agente, una puerta automática o una persona.</figcaption></figure></section>
+<section><h2>Los niveles de autonomía, de L0 asistida a L5 adaptativa, y por qué se apunta a L3</h2><div class="prose"><p>¿Cuánto debe hacer la fábrica sin preguntar? No es una pregunta de sí o no. Se describe con una escala de seis <b>niveles de autonomía</b> (<i>autonomy levels</i>), parecida a la de los autos que se manejan solos:</p><div class="tbl"><table><thead><tr><th>Nivel</th><th>Nombre</th><th>Qué significa</th></tr></thead><tbody><tr><td>L0</td><td>Asistida</td><td>La IA sugiere y la persona hace todo el trabajo</td></tr><tr><td>L1</td><td>Delegación</td><td>La persona le entrega tareas sueltas a un agente y este las cumple</td></tr><tr><td>L2</td><td>Coordinación</td><td>Varios agentes se reparten una funcionalidad completa</td></tr><tr><td>L3</td><td>Autonomía supervisada</td><td>La fábrica lleva un proyecto entero y se detiene a pedir permiso en las decisiones críticas</td></tr><tr><td>L4</td><td>Autonomía operacional</td><td>La fábrica construye y mantiene el producto dentro de reglas fijadas; la persona solo interviene en los casos fuera de lo normal</td></tr><tr><td>L5</td><td>Autonomía adaptativa</td><td>La fábrica sugiere cómo mejorar sus propias formas de trabajar</td></tr></tbody></table></div><p>El curso <b>apunta a L3</b>. En L3 una misión avanza sola, pero hay tres momentos en que se detiene para que una persona decida: <b>aprobar el alcance</b> antes de construir (Lucía Paredes, dueña de producto de la clínica, confirma que el sitio incluye lo que Joaquín pidió), <b>aprobar el paso a producción</b> y <b>aprobar las misiones de mantenimiento</b> que la propia fábrica propone cuando vigila el producto (por ejemplo, arreglar un enlace roto). Entre las dos primeras aprobaciones la fábrica diseña, construye, revisa y publica en un entorno de pruebas sin molestar a nadie. L4 se vuelve posible después, para tareas de bajo riesgo (por ejemplo, una actualización menor de una dependencia que pasa todas las pruebas), y solo cuando haya métricas que lo respalden.</p><p>L5 tiene una condición que no se negocia: la fábrica puede <b>proponer</b> cambios a sus propios procesos, incluso a su propio código, pero <b>nunca elevar por su cuenta sus permisos ni modificar sus controles de seguridad</b>. Una fábrica que puede darse más poder no tiene controles.</p></div><figure class="fig fig-esquema" id="01-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:780px" role="img" aria-label="La escalera de autonomía con seis peldaños de L0 a L5. L0 asistida: la persona ejecuta y la IA recomienda. L1 delegación: el agente ejecuta tareas sueltas. L2 coordinación: varios agentes completan funcionalidades. L3 autonomía supervisada, marcada como objetivo del curso: la fábrica lleva proyectos y pide aprobaciones. L4 autonomía operacional: desarrolla y mantiene dentro de políticas. L5 autonomía adaptativa: propone mejoras a sus propios procesos. Una franja inferior recuerda que aprobar producción y cambiar permisos son decisiones humanas en todos los niveles">
+<defs>
+<marker id="01-d4-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="01-d4-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="01-d4-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="01-d4-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="01-d4-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="01-d4-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+<marker id="01-d4-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+<marker id="01-d4-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker>
+<marker id="01-d4-inet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-inet"/></marker>
+<marker id="01-d4-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="20" y="282" width="135" height="96" rx="8" class="d-inet"/>
+<text x="87" y="310" class="t t-b t-mono k-inet" text-anchor="middle">L0</text>
+<text x="87" y="328" class="t t-s t-b" text-anchor="middle">Asistida</text>
+<text x="87" y="350" class="t t-xs" text-anchor="middle">La persona ejecuta;</text>
+<text x="87" y="364" class="t t-xs" text-anchor="middle">la IA recomienda</text>
+<rect x="163" y="238" width="135" height="140" rx="8" class="d-inet"/>
+<text x="230" y="266" class="t t-b t-mono k-inet" text-anchor="middle">L1</text>
+<text x="230" y="284" class="t t-s t-b" text-anchor="middle">Delegación</text>
+<text x="230" y="306" class="t t-xs" text-anchor="middle">El agente hace</text>
+<text x="230" y="320" class="t t-xs" text-anchor="middle">tareas sueltas</text>
+<rect x="306" y="194" width="135" height="184" rx="8" class="d-inet"/>
+<text x="373" y="222" class="t t-b t-mono k-inet" text-anchor="middle">L2</text>
+<text x="373" y="240" class="t t-s t-b" text-anchor="middle">Coordinación</text>
+<text x="373" y="262" class="t t-xs" text-anchor="middle">Varios agentes</text>
+<text x="373" y="276" class="t t-xs" text-anchor="middle">hacen funciones</text>
+<rect x="449" y="150" width="135" height="228" rx="8" class="c-enl" style="stroke-width:3.4"/>
+<text x="516" y="178" class="t t-b t-mono k-enl" text-anchor="middle">L3</text>
+<text x="516" y="196" class="t t-s t-b" text-anchor="middle">Supervisada</text>
+<text x="516" y="218" class="t t-xs" text-anchor="middle">Lleva proyectos y</text>
+<text x="516" y="232" class="t t-xs" text-anchor="middle">pide aprobación</text>
+<rect x="592" y="106" width="135" height="272" rx="8" class="c-fis"/>
+<text x="659" y="134" class="t t-b t-mono k-fis" text-anchor="middle">L4</text>
+<text x="659" y="152" class="t t-s t-b" text-anchor="middle">Operacional</text>
+<text x="659" y="174" class="t t-xs" text-anchor="middle">Desarrolla y mantiene</text>
+<text x="659" y="188" class="t t-xs" text-anchor="middle">dentro de políticas</text>
+<rect x="735" y="62" width="135" height="316" rx="8" class="c-fis"/>
+<text x="802" y="90" class="t t-b t-mono k-fis" text-anchor="middle">L5</text>
+<text x="802" y="108" class="t t-s t-b" text-anchor="middle">Adaptativa</text>
+<text x="802" y="130" class="t t-xs" text-anchor="middle">Propone mejoras a</text>
+<text x="802" y="144" class="t t-xs" text-anchor="middle">sus procesos</text>
+<text x="516" y="138" class="t t-xs t-b k-enl" text-anchor="middle">OBJETIVO DEL CURSO</text>
+<path d="M 40 392 L 40 392" class="ln"/>
+<rect x="20" y="396" width="860" height="56" rx="10" class="d-sis"/>
+<text x="450.0" y="419.5" class="t t-xs t-b k-sis" text-anchor="middle">EN TODOS LOS NIVELES</text>
+<text x="450.0" y="437.5" class="t t-s" text-anchor="middle">aprobar producción y cambiar permisos o controles de seguridad siguen siendo decisiones humanas</text>
+<text x="20" y="24" class="t t-s t-m">más decisiones en manos de la fábrica →</text>
+</svg></div><figcaption><b>La escalera de autonomía.</b> Seis peldaños de L0 a L5; a mayor altura, más decisiones recaen en la fábrica. El peldaño L3 está marcado como el objetivo del curso. A la derecha de cada peldaño, quién decide: de «la persona ejecuta» a «la fábrica propone cambios sobre sí misma». La franja de color ladrillo, abajo, recuerda el único límite que no cambia en ningún nivel: aprobar producción y modificar permisos siguen siendo decisiones humanas.</figcaption></figure><div class="prose"><p>Mueve el control en el laboratorio. Para un pedido completo hay nueve decisiones, desde escribir la especificación hasta cambiar los procesos de la fábrica. Mira qué parte decide cada uno y cuántas veces interviene una persona.</p></div><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Mueve el nivel de autonomía de L0 a L5 y mira quién decide cada paso</h3></div><p class="hint">Elige un nivel con el deslizador o con los botones. Cada fila es una decisión de un pedido; el color dice si decide una persona, la fábrica o la fábrica con aprobación de una persona. Compara L2, L3 y L4.</p><style>
+[id="01-lab-1"] .f1a-niv{display:flex;flex-wrap:wrap;gap:6px}
+[id="01-lab-1"] .f1a-niv button[aria-pressed="true"]{background:var(--accent);color:var(--card)}
+[id="01-lab-1"] .f1a-meta{font:600 .8rem var(--f-display);color:var(--good)}
+[id="01-lab-1"] .f1a-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;background:var(--card);padding:6px 10px;transition:border-color .25s,background .25s}
+[id="01-lab-1"] .f1a-fila .n{font:600 .9rem var(--f-display)}
+[id="01-lab-1"] .f1a-fila .n i{font:600 .72rem var(--f-mono);color:var(--muted);margin-right:6px;font-style:normal}
+[id="01-lab-1"] .f1a-fila .q{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:var(--card);white-space:nowrap}
+[id="01-lab-1"] .f1a-fila.P{border-left-color:var(--d-casa)} [id="01-lab-1"] .f1a-fila.P .q{background:var(--d-casa)}
+[id="01-lab-1"] .f1a-fila.F{border-left-color:var(--c-red)} [id="01-lab-1"] .f1a-fila.F .q{background:var(--c-red)}
+[id="01-lab-1"] .f1a-fila.A{border-left-color:var(--c-fis)} [id="01-lab-1"] .f1a-fila.A .q{background:var(--c-fis)}
+[id="01-lab-1"] .f1a-fila .nota{grid-column:1/-1;font:500 .78rem var(--f-body);color:var(--muted)}
+[id="01-lab-1"] .f1a-lista{display:grid;gap:6px}
+[id="01-lab-1"] .f1a-barra{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+[id="01-lab-1"] .f1a-barra i{flex:1;display:block;transition:background .25s}
+[id="01-lab-1"] .f1a-barra i+i{border-left:1px solid var(--card)}
+[id="01-lab-1"] .f1a-cuenta{display:flex;flex-wrap:wrap;gap:6px 18px;font:600 .84rem var(--f-display)}
+[id="01-lab-1"] .f1a-cuenta b{font-family:var(--f-mono)}
+@media (prefers-reduced-motion: reduce){[id="01-lab-1"] .f1a-fila,[id="01-lab-1"] .f1a-barra i{transition:none}}
+</style>
+<div class="ctls"><div class="ctl"><label for="f1a-rng">Nivel de autonomía</label><output id="f1a-val" for="f1a-rng">L3</output><input type="range" id="f1a-rng" min="0" max="5" step="1" value="3"></div></div>
+<div class="f1a-niv" id="f1a-niv" role="group" aria-label="Nivel de autonomía"></div>
+<div class="f1a-cuenta" id="f1a-cuenta"></div>
+<div class="f1a-barra" id="f1a-barra" aria-hidden="true"></div>
+<div class="f1a-lista" id="f1a-lista"></div>
+<div class="readout texto" id="f1a-out" aria-live="polite"></div></div><div class="prose"><p>Tres cosas para notar. De L0 a L2, la persona deja de hacer el trabajo, pero sigue decidiendo todo. En L3 cambia algo más profundo: la persona deja de <b>dirigir</b> y empieza a <b>aprobar</b>. Y de L3 en adelante, subir de nivel no elimina a la persona, la mueve hacia las decisiones que de verdad importan.</p></div><div class="ml"><b>En la práctica</b><p>Una agencia como Código Ejemplo suele pasar por los niveles uno por uno: primero usa asistentes (L0 y L1), luego prueba flujos con varios agentes sobre un producto (L2) y recién cuando mide que la revisión independiente atrapa los fallos pasa a misiones completas con aprobaciones (L3). Saltar de L0 a L3 sin las puertas de calidad es la receta del incidente: el código llega a producción con una persona que aprobó sin poder juzgar. El nivel no se declara, se gana con medidas: cuántas misiones terminan sin intervención, cuántas se aceptan al primer intento, cuántos despliegues fallan.</p></div></section>
+<section><h2>Construir horizontal la plataforma y vertical las líneas de producción</h2><div class="prose"><p>Hay dos formas de repartir el trabajo de construcción. <b>Vertical</b> es construir una línea completa de punta a punta para un tipo de producto. <b>Horizontal</b> es construir una capa común para todos. La fábrica necesita las dos, y el orden importa.</p><p>Primero va <b>la capa horizontal</b>: lo que cualquier línea va a necesitar. La puerta a los modelos, el plano de control con su base de datos, los registros, los espacios aislados, el orquestador y la trazabilidad. Si se empieza por una línea vertical sin esto, cada línea inventa su propia versión y después hay que reconciliarlas.</p><p>Después va <b>una sola línea vertical, la más simple</b>: sitios estáticos. No es casualidad. Un sitio estático se construye de forma determinista, no tiene base de datos que migrar, se publica copiando archivos y se restaura cambiando un puntero, una referencia que dice cuál versión es la activa. Eso lo hace el mejor terreno para <b>validar la plataforma completa</b> sin que los problemas del producto tapen los problemas de la plataforma. Cuando una misión de <code>static-web</code> termina en un sitio en línea, publicado y restaurable, la plataforma funciona.</p><p>Recién entonces se agregan líneas: aplicaciones web con base de datos y autenticación, y aplicaciones móviles con compilación y tiendas. Cada una reusa la plataforma y solo agrega su configuración.</p></div><div class="analogia"><b>Imagínalo así</b><p>Se construye una ciudad con calles, agua y electricidad antes que los edificios. Y se construye primero un edificio sencillo para comprobar que el agua llega al último piso, antes de levantar el hospital. La capa horizontal son las calles; las líneas verticales son los edificios.</p></div><figure class="fig fig-esquema" id="01-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 480" style="min-width:780px" role="img" aria-label="Horizontal primero, vertical después. Una base ancha, la plataforma, se construye completa en las etapas uno, capítulos 4 a 11. Encima hay tres columnas verticales, las líneas de producción: static-web, la primera, en las etapas dos y tres, capítulos 12 a 21; web-app, capítulo 23, y mobile, capítulo 24, en punteado porque vienen después y reusan la misma base. Arriba, una flecha recuerda que la meta fábrica del capítulo 25 administra a todas las fábricas">
+<defs>
+<marker id="01-d5-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="01-d5-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="01-d5-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="01-d5-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="01-d5-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="01-d5-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+<marker id="01-d5-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+<marker id="01-d5-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker>
+<marker id="01-d5-inet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-inet"/></marker>
+<marker id="01-d5-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="30" y="40" width="260" height="250" rx="12" class="c-tra"/>
+<text x="160" y="66" class="t t-b t-mono k-tra" text-anchor="middle">static-web</text>
+<text x="160" y="84" class="t t-s t-m" text-anchor="middle">capítulos 12 a 21</text>
+<rect x="46" y="98" width="228" height="36" rx="6" class="caja"/>
+<text x="160.0" y="120.5" class="t t-s" text-anchor="middle">Agentes y skills de la línea</text>
+<rect x="46" y="142" width="228" height="36" rx="6" class="caja"/>
+<text x="160.0" y="164.5" class="t t-s" text-anchor="middle">Workflows de la línea</text>
+<rect x="46" y="186" width="228" height="36" rx="6" class="caja"/>
+<text x="160.0" y="208.5" class="t t-s" text-anchor="middle">Puertas de calidad de la línea</text>
+<rect x="46" y="230" width="228" height="36" rx="6" class="caja"/>
+<text x="160.0" y="252.5" class="t t-s" text-anchor="middle">Plantillas y sistema de diseño</text>
+<text x="160" y="276" class="t t-s t-b k-tra" text-anchor="middle">①  la primera línea</text>
+<rect x="320" y="40" width="260" height="250" rx="12" class="c-tra" style="stroke-dasharray:6 4"/>
+<text x="450" y="66" class="t t-b t-mono k-tra" text-anchor="middle">web-app</text>
+<text x="450" y="84" class="t t-s t-m" text-anchor="middle">capítulo 23</text>
+<rect x="336" y="98" width="228" height="36" rx="6" class="caja"/>
+<text x="450.0" y="120.5" class="t t-s" text-anchor="middle">Agentes y skills de la línea</text>
+<rect x="336" y="142" width="228" height="36" rx="6" class="caja"/>
+<text x="450.0" y="164.5" class="t t-s" text-anchor="middle">Workflows de la línea</text>
+<rect x="336" y="186" width="228" height="36" rx="6" class="caja"/>
+<text x="450.0" y="208.5" class="t t-s" text-anchor="middle">Puertas de calidad de la línea</text>
+<rect x="336" y="230" width="228" height="36" rx="6" class="caja"/>
+<text x="450.0" y="252.5" class="t t-s" text-anchor="middle">Plantillas y sistema de diseño</text>
+<text x="450" y="276" class="t t-s t-b k-tra" text-anchor="middle">②  después</text>
+<rect x="610" y="40" width="260" height="250" rx="12" class="c-tra" style="stroke-dasharray:6 4"/>
+<text x="740" y="66" class="t t-b t-mono k-tra" text-anchor="middle">mobile</text>
+<text x="740" y="84" class="t t-s t-m" text-anchor="middle">capítulo 24</text>
+<rect x="626" y="98" width="228" height="36" rx="6" class="caja"/>
+<text x="740.0" y="120.5" class="t t-s" text-anchor="middle">Agentes y skills de la línea</text>
+<rect x="626" y="142" width="228" height="36" rx="6" class="caja"/>
+<text x="740.0" y="164.5" class="t t-s" text-anchor="middle">Workflows de la línea</text>
+<rect x="626" y="186" width="228" height="36" rx="6" class="caja"/>
+<text x="740.0" y="208.5" class="t t-s" text-anchor="middle">Puertas de calidad de la línea</text>
+<rect x="626" y="230" width="228" height="36" rx="6" class="caja"/>
+<text x="740.0" y="252.5" class="t t-s" text-anchor="middle">Plantillas y sistema de diseño</text>
+<text x="740" y="276" class="t t-s t-b k-tra" text-anchor="middle">③  después</text>
+<text x="30" y="26" class="t t-xs t-b k-tra">VERTICAL: una línea completa por tipo de producto</text>
+<rect x="30" y="316" width="840" height="130" rx="14" class="c-red"/>
+<text x="450" y="342" class="t t-xs t-b k-red" text-anchor="middle">HORIZONTAL: LA PLATAFORMA, QUE SE CONSTRUYE PRIMERO (capítulos 4 a 11)</text>
+<rect x="46" y="358" width="126" height="40" rx="8" class="caja"/>
+<text x="109.0" y="382.5" class="t t-s t-b" text-anchor="middle">Puerta a modelos</text>
+<rect x="182" y="358" width="126" height="40" rx="8" class="caja"/>
+<text x="245.0" y="382.5" class="t t-s t-b" text-anchor="middle">Plano de control</text>
+<rect x="318" y="358" width="126" height="40" rx="8" class="caja"/>
+<text x="381.0" y="382.5" class="t t-s t-b" text-anchor="middle">Registros</text>
+<rect x="454" y="358" width="126" height="40" rx="8" class="caja"/>
+<text x="517.0" y="382.5" class="t t-s t-b" text-anchor="middle">Runtime del agente</text>
+<rect x="590" y="358" width="126" height="40" rx="8" class="caja"/>
+<text x="653.0" y="382.5" class="t t-s t-b" text-anchor="middle">Sandboxes</text>
+<rect x="726" y="358" width="126" height="40" rx="8" class="caja"/>
+<text x="789.0" y="382.5" class="t t-s t-b" text-anchor="middle">Orquestador</text>
+<text x="450" y="426" class="t t-s t-m" text-anchor="middle">una sola vez, sin saber nada de sitios web, de aplicaciones ni de móviles</text>
+<text x="450" y="468" class="t t-s t-m" text-anchor="middle">Meta Factory (capítulo 25): una fábrica que administra a las demás</text>
+</svg></div><figcaption><b>Horizontal primero, vertical después.</b> La base ancha (azul) es la plataforma, que se construye completa y sirve a todas las líneas. Sobre ella, tres columnas (violeta): <code>static-web</code>, la primera y la que valida todo; <code>web-app</code> y <code>mobile</code>, en punteado porque vienen después y reusan la misma base. Los números ①②③ indican el orden de las líneas, y cada columna dice en qué capítulos se construye.</figcaption></figure><div class="prose"><p>Hay una trampa conocida: querer abarcar todo desde el principio. Un diseño de referencia lo dice así: no ampliar a aplicaciones completas antes de pasar las puertas de la primera versión. Cada línea nueva que se agrega sin que la anterior esté sólida duplica los lugares donde puede fallar.</p></div></section>
+<section><h2>La fábrica que se construye en el curso: de la página estática a la aplicación móvil</h2><div class="prose"><p>Este curso construye una fábrica mínima y la hace crecer. Los <b>26 capítulos</b> forman siete partes:</p><ol class="steps"><li><span><b>La idea de una fábrica</b> (capítulos 1 a 3): qué es, el modelo de dominio y la arquitectura.</span></li><li><span><b>Los cimientos de la plataforma</b> (4 a 7): el repositorio, la puerta a los modelos, el plano de control y los registros.</span></li><li><span><b>Ejecutar agentes con seguridad</b> (8 a 11): el runtime, la puerta de herramientas, los espacios aislados y la orquestación persistente.</span></li><li><span><b>La primera línea: sitios estáticos</b> (12 a 15): la fábrica <code>static-web</code>, el workflow de creación, las puertas de calidad y los releases.</span></li><li><span><b>Mantener productos vivos</b> (16 a 18): incorporar un producto existente, cambiarlo sin romperlo y mantenerlo de forma proactiva.</span></li><li><span><b>Gobierno, costo y medición</b> (19 a 21): identidad y políticas, observabilidad y costos, y evaluación de la fábrica.</span></li><li><span><b>Nuevas líneas</b> (22 a 26): sitios con CMS (un panel para que el cliente edite sus contenidos), formularios y APIs (puertas por las que un programa le pide datos a otro), aplicaciones web, aplicaciones móviles, la Meta Factory y el proyecto final.</span></li></ol></div><figure class="fig fig-esquema" id="01-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 560" style="min-width:760px" role="img" aria-label="El mapa del curso como un edificio de siete pisos que se lee de abajo hacia arriba. Parte 1, la idea de una fábrica: capítulos 1 a 3. Parte 2, los cimientos de la plataforma: 4 a 7. Parte 3, ejecutar agentes con seguridad: 8 a 11. Parte 4, la primera línea de sitios estáticos: 12 a 15. Parte 5, mantener productos vivos: 16 a 18. Parte 6, gobierno, costo y medición: 19 a 21. Parte 7, nuevas líneas: 22 a 26">
+<defs>
+<marker id="01-d6-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="01-d6-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="01-d6-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="01-d6-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="01-d6-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="01-d6-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+<marker id="01-d6-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+<marker id="01-d6-casa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker>
+<marker id="01-d6-inet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-inet"/></marker>
+<marker id="01-d6-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="12" y="12" width="176" height="68" rx="10" class="c-fis"/>
+<text x="24" y="34" class="t t-xs t-b k-fis">PARTE 7</text>
+<text x="24" y="52" class="t t-s t-b">Nuevas líneas: de</text>
+<text x="24" y="66" class="t t-s t-b">sitios a aplicaciones</text>
+<rect x="196.0" y="12" width="132.0" height="68" rx="8" class="caja"/>
+<text x="206.0" y="34" class="t t-b t-mono k-fis">22</text>
+<text x="206.0" y="52" class="t t-s">Agregar una línea</text>
+<text x="206.0" y="65" class="t t-s">de producción</text>
+<rect x="336.0" y="12" width="132.0" height="68" rx="8" class="caja"/>
+<text x="346.0" y="34" class="t t-b t-mono k-fis">23</text>
+<text x="346.0" y="52" class="t t-s">La Web App Factory</text>
+<rect x="476.0" y="12" width="132.0" height="68" rx="8" class="caja"/>
+<text x="486.0" y="34" class="t t-b t-mono k-fis">24</text>
+<text x="486.0" y="52" class="t t-s">La Mobile Factory</text>
+<rect x="616.0" y="12" width="132.0" height="68" rx="8" class="caja"/>
+<text x="626.0" y="34" class="t t-b t-mono k-fis">25</text>
+<text x="626.0" y="52" class="t t-s">La Meta Factory</text>
+<rect x="756.0" y="12" width="132.0" height="68" rx="8" class="caja"/>
+<text x="766.0" y="34" class="t t-b t-mono k-fis">26</text>
+<text x="766.0" y="52" class="t t-s">Tu fábrica en ocho</text>
+<text x="766.0" y="65" class="t t-s">sprints</text>
+<rect x="12" y="90" width="176" height="68" rx="10" class="d-casa"/>
+<text x="24" y="112" class="t t-xs t-b k-casa">PARTE 6</text>
+<text x="24" y="130" class="t t-s t-b">Gobierno, costo y</text>
+<text x="24" y="144" class="t t-s t-b">medición</text>
+<rect x="196.0" y="90" width="225.3" height="68" rx="8" class="caja"/>
+<text x="206.0" y="112" class="t t-b t-mono k-casa">19</text>
+<text x="206.0" y="130" class="t t-s">Identidad, secretos y políticas</text>
+<rect x="429.3" y="90" width="225.3" height="68" rx="8" class="caja"/>
+<text x="439.3" y="112" class="t t-b t-mono k-casa">20</text>
+<text x="439.3" y="130" class="t t-s">Observabilidad, auditoría y costos</text>
+<rect x="662.7" y="90" width="225.3" height="68" rx="8" class="caja"/>
+<text x="672.7" y="112" class="t t-b t-mono k-casa">21</text>
+<text x="672.7" y="130" class="t t-s">Evaluar la fábrica</text>
+<rect x="12" y="168" width="176" height="68" rx="10" class="c-enl"/>
+<text x="24" y="190" class="t t-xs t-b k-enl">PARTE 5</text>
+<text x="24" y="208" class="t t-s t-b">Mantener productos</text>
+<text x="24" y="222" class="t t-s t-b">vivos</text>
+<rect x="196.0" y="168" width="225.3" height="68" rx="8" class="caja"/>
+<text x="206.0" y="190" class="t t-b t-mono k-enl">16</text>
+<text x="206.0" y="208" class="t t-s">Incorporar un producto existente</text>
+<rect x="429.3" y="168" width="225.3" height="68" rx="8" class="caja"/>
+<text x="439.3" y="190" class="t t-b t-mono k-enl">17</text>
+<text x="439.3" y="208" class="t t-s">Cambiar sin romper</text>
+<rect x="662.7" y="168" width="225.3" height="68" rx="8" class="caja"/>
+<text x="672.7" y="190" class="t t-b t-mono k-enl">18</text>
+<text x="672.7" y="208" class="t t-s">Mantenimiento proactivo</text>
+<rect x="12" y="246" width="176" height="68" rx="10" class="c-tra"/>
+<text x="24" y="268" class="t t-xs t-b k-tra">PARTE 4</text>
+<text x="24" y="286" class="t t-s t-b">La primera línea:</text>
+<text x="24" y="300" class="t t-s t-b">sitios estáticos</text>
+<rect x="196.0" y="246" width="167.0" height="68" rx="8" class="caja"/>
+<text x="206.0" y="268" class="t t-b t-mono k-tra">12</text>
+<text x="206.0" y="286" class="t t-s">La Static Web Factory</text>
+<rect x="371.0" y="246" width="167.0" height="68" rx="8" class="caja"/>
+<text x="381.0" y="268" class="t t-b t-mono k-tra">13</text>
+<text x="381.0" y="286" class="t t-s">Crear un sitio</text>
+<rect x="546.0" y="246" width="167.0" height="68" rx="8" class="caja"/>
+<text x="556.0" y="268" class="t t-b t-mono k-tra">14</text>
+<text x="556.0" y="286" class="t t-s">Puertas de calidad</text>
+<rect x="721.0" y="246" width="167.0" height="68" rx="8" class="caja"/>
+<text x="731.0" y="268" class="t t-b t-mono k-tra">15</text>
+<text x="731.0" y="286" class="t t-s">Releases y rollback</text>
+<rect x="12" y="324" width="176" height="68" rx="10" class="d-sis"/>
+<text x="24" y="346" class="t t-xs t-b k-sis">PARTE 3</text>
+<text x="24" y="364" class="t t-s t-b">Ejecutar agentes con</text>
+<text x="24" y="378" class="t t-s t-b">seguridad</text>
+<rect x="196.0" y="324" width="167.0" height="68" rx="8" class="caja"/>
+<text x="206.0" y="346" class="t t-b t-mono k-sis">08</text>
+<text x="206.0" y="364" class="t t-s">El runtime del agente</text>
+<rect x="371.0" y="324" width="167.0" height="68" rx="8" class="caja"/>
+<text x="381.0" y="346" class="t t-b t-mono k-sis">09</text>
+<text x="381.0" y="364" class="t t-s">La puerta de herramientas</text>
+<rect x="546.0" y="324" width="167.0" height="68" rx="8" class="caja"/>
+<text x="556.0" y="346" class="t t-b t-mono k-sis">10</text>
+<text x="556.0" y="364" class="t t-s">Sandboxes</text>
+<rect x="721.0" y="324" width="167.0" height="68" rx="8" class="caja"/>
+<text x="731.0" y="346" class="t t-b t-mono k-sis">11</text>
+<text x="731.0" y="364" class="t t-s">Orquestación persistente</text>
+<rect x="12" y="402" width="176" height="68" rx="10" class="c-red"/>
+<text x="24" y="424" class="t t-xs t-b k-red">PARTE 2</text>
+<text x="24" y="442" class="t t-s t-b">Los cimientos de la</text>
+<text x="24" y="456" class="t t-s t-b">plataforma</text>
+<rect x="196.0" y="402" width="167.0" height="68" rx="8" class="caja"/>
+<text x="206.0" y="424" class="t t-b t-mono k-red">04</text>
+<text x="206.0" y="442" class="t t-s">Monorepo y entorno local</text>
+<rect x="371.0" y="402" width="167.0" height="68" rx="8" class="caja"/>
+<text x="381.0" y="424" class="t t-b t-mono k-red">05</text>
+<text x="381.0" y="442" class="t t-s">La puerta a los modelos</text>
+<rect x="546.0" y="402" width="167.0" height="68" rx="8" class="caja"/>
+<text x="556.0" y="424" class="t t-b t-mono k-red">06</text>
+<text x="556.0" y="442" class="t t-s">El plano de control</text>
+<rect x="721.0" y="402" width="167.0" height="68" rx="8" class="caja"/>
+<text x="731.0" y="424" class="t t-b t-mono k-red">07</text>
+<text x="731.0" y="442" class="t t-s">Registros de productos,</text>
+<text x="731.0" y="455" class="t t-s">agentes y skills</text>
+<rect x="12" y="480" width="176" height="68" rx="10" class="d-inet"/>
+<text x="24" y="502" class="t t-xs t-b k-inet">PARTE 1</text>
+<text x="24" y="520" class="t t-s t-b">La idea de una fábrica</text>
+<rect x="196.0" y="480" width="225.3" height="68" rx="8" class="caja"/>
+<text x="206.0" y="502" class="t t-b t-mono k-inet">01</text>
+<text x="206.0" y="520" class="t t-s">De generar código a fabricar</text>
+<rect x="429.3" y="480" width="225.3" height="68" rx="8" class="caja"/>
+<text x="439.3" y="502" class="t t-b t-mono k-inet">02</text>
+<text x="439.3" y="520" class="t t-s">El modelo de dominio</text>
+<rect x="662.7" y="480" width="225.3" height="68" rx="8" class="caja"/>
+<text x="672.7" y="502" class="t t-b t-mono k-inet">03</text>
+<text x="672.7" y="520" class="t t-s">La arquitectura de referencia</text>
+</svg></div><figcaption><b>El mapa del curso.</b> Siete partes de abajo hacia arriba, como los pisos de un edificio. Los cimientos (partes 1 y 2) son la plataforma; la parte 3 la vuelve segura; la 4 agrega la primera línea de producción; la 5 la mantiene viva; la 6 la gobierna y la mide; la 7 agrega más líneas y una fábrica que administra fábricas. Cada recuadro lleva el número del capítulo.</figcaption></figure><div class="prose"><p>El hilo del curso es una historia. Código Ejemplo construye su fábrica, y esta atiende productos reales (inventados):</p><div class="tbl"><table><thead><tr><th>Producto (<code>id</code>)</th><th>Fábrica</th><th>Qué es</th><th>Cómo entra</th></tr></thead><tbody><tr><td><code>sitio-clinica</code></td><td><code>static-web</code></td><td>El sitio corporativo de Clínica Ejemplo, con inicio, servicios, horarios y contacto</td><td>Creado desde cero (misión M-0001)</td></tr><tr><td><code>pagina-rocio</code></td><td><code>static-web</code></td><td>La página personal de Rocío Andrade, en HTML y CSS sin herramientas de compilación</td><td>Incorporada tal como está (M-0006)</td></tr><tr><td><code>citas-clinica</code></td><td><code>web-app</code></td><td>La aplicación web de citas de la clínica</td><td>Capítulo 23 (M-0101)</td></tr><tr><td><code>citas-clinica-movil</code></td><td><code>mobile</code></td><td>La app de citas para los pacientes</td><td>Capítulo 24 (M-0201)</td></tr></tbody></table></div><p>Y el primer hito son cinco misiones sobre <code>sitio-clinica</code>, que atraviesan casi todo lo que la fábrica sabe hacer: <b>M-0001</b> crea el sitio y lo publica; <b>M-0002</b> agrega la sección de Vacunación; <b>M-0003</b> corrige un enlace roto que detectó un monitor; <b>M-0004</b> actualiza una dependencia que propuso un bot; y <b>M-0005</b> restaura la versión anterior cuando un despliegue rompe el menú en el teléfono. Si la fábrica hace bien esas cinco cosas, con aprobación humana, auditoría y costos medidos, es una fábrica.</p><p>Las piezas que construimos no son todas nuestras. La fábrica integra <b>herramientas del mercado</b> para lo genérico: un servidor de modelos (LiteLLM), un orquestador de flujos persistentes (Temporal), un agente de código (OpenCode), un servidor de Git (Gitea). Se presentan como <b>ejemplos del mercado</b>, no como recomendaciones, y sus versiones se verifican en la documentación oficial antes de usarlas. Lo que sí escribimos nosotros es lo que diferencia a una fábrica: el modelo de dominio, el plano de control, los registros de agentes y skills, los flujos de trabajo y las puertas de calidad.</p><p>Este curso no repite lo que enseñan otros. El <b>arnés de un agente por dentro</b> (su bucle, sus herramientas, su aislamiento) está en <a href="https://aaramirez.github.io/arneses/temario.html" target="_blank" rel="noopener">Cómo construir un arnés</a>; cómo <b>llamar a un modelo</b> y qué es MCP (<i>Model Context Protocol</i>, un protocolo para que los modelos usen herramientas externas de forma estándar), en <a href="https://aaramirez.github.io/aplicaciones-con-ia/temario.html" target="_blank" rel="noopener">Aplicaciones con IA</a>; y Git, la integración continua y la operación, en <a href="https://aaramirez.github.io/devops/" target="_blank" rel="noopener">DevOps</a>. Aquí se cuenta lo justo de cada uno para entender la fábrica, y se enlaza al curso que lo explica.</p><p><b>La pieza de la fábrica:</b> El requerimiento, no el código, es la unidad de trabajo.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué cambia en el pedido cuando se pasa de un asistente a una fábrica?</summary><p>En el asistente, el pedido es un cambio de código y la persona lo descompone, lo revisa, lo prueba y lo publica. En la fábrica, el pedido es un requerimiento de negocio que se convierte en una misión, y la fábrica coordina agentes, verifica con controles independientes, publica una versión restaurable y sigue cuidando el producto.</p></details><details><summary>¿Cuáles son los tres niveles que no se deben mezclar y qué es la misión?</summary><p>Plataforma (lo común: modelos, registros, aislamiento, orquestación, auditoría), fábrica (una línea de producción especializada sobre la plataforma) y producto (lo que se mantiene vivo). La misión es temporal y cruza los tres: nace con un pedido y termina; el producto permanece.</p></details><details><summary>¿Dónde vive una regla que cambia por cliente, como «Lucía aprueba producción»?</summary><p>En el producto, en sus políticas. Si viviera en la plataforma, todos los productos heredarían una regla que es de uno.</p></details><details><summary>¿Por qué no se construye un único agente que haga todo?</summary><p>Porque un agente con todos los permisos es peligroso si se equivoca o lo engañan, y porque quien escribe el código no debería ser quien lo califica. Los departamentos virtuales separan responsabilidades, permisos y criterios de aceptación.</p></details><details><summary>¿Qué decisiones se quedan en una persona en el nivel L3?</summary><p>Aprobar el alcance antes de construir, aprobar el paso a producción y aprobar las misiones de mantenimiento que la fábrica propone. Entre las dos primeras, la fábrica avanza sola. Cambiar sus propias políticas y permisos sigue siendo humano en todos los niveles.</p></details><details><summary>¿Por qué se construye primero la plataforma y después una línea de sitios estáticos?</summary><p>La plataforma es lo que todas las líneas necesitan; hacerla primero evita que cada línea invente la suya. Los sitios estáticos son el producto más simple de construir, publicar y restaurar, así que validan la plataforma sin que los problemas del producto los tapen.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un modelo de lenguaje «agéntico» y en qué se diferencia de uno que solo responde mensajes?<small>Pista: busca «agentic LLM tool use».</small></li><li>Se habló de aprobar un alcance. ¿Qué es un criterio de aceptación y cómo se escribe uno que se pueda comprobar?<small>Pista: busca «acceptance criteria Given When Then».</small></li><li>¿Qué niveles de automatización de la conducción propone la norma SAE J3016 y en qué se parecen a los niveles de autonomía de la fábrica?<small>Pista: busca «SAE J3016 levels».</small></li><li>¿Qué es una dependencia de software y por qué un sitio tiene que actualizarlas aunque «funcione bien»?<small>Pista: busca «software dependencies security updates».</small></li><li>¿Qué es una prueba de regresión y por qué una fábrica la necesita antes de publicar un cambio?<small>Pista: busca «regression testing».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents <small>lectura, en inglés</small></a><a class="vid" href="https://opencode.ai/docs/" target="_blank" rel="noopener">Documentación de OpenCode <small>documentación, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/arneses/01-modelo-y-arnes.html" target="_blank" rel="noopener">Cómo construir un arnés: modelo más arnés <small>curso hermano</small></a><a class="vid" href="https://aaramirez.github.io/aplicaciones-con-ia/temario.html" target="_blank" rel="noopener">Aplicaciones con IA <small>curso hermano</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const E=['Especificación con criterios de aceptación','Alcance aprobado por quien decide','Diseño y estructura','Código en una rama aislada','Pruebas automáticas','Revisión independiente','Publicación en staging','Paso a producción con aprobación','Forma de volver atrás','Registro de decisiones y costo'];
+  const D={
+    a:['spec.json con Inicio, Servicios, Horarios y Contacto','Lucía Paredes aprueba lo que se va a construir','Estructura del sitio y sistema de diseño','Sitio Astro en una rama, dentro de un sandbox','Navegación, enlaces y accesibilidad','qa-reviewer, que no escribió el código','Sitio en 127.0.0.1:8081','Lucía aprueba y se promueve el mismo artefacto','Release r-0001 y un puntero «actual»','Auditoría y costo de la misión M-0001 (tope 5 USD)'],
+    b:['spec: sección Vacunación (15 min, 10 USD) con su horario','Lucía aprueba el alcance del cambio','Dónde entra en el menú y en Servicios','Un cambio en rama, sin tocar las otras páginas','Regresión: el resto de la navegación sigue igual','qa-reviewer compara contra la versión anterior','Staging con el cambio','Lucía aprueba el paso a producción','Release r-0002; r-0001 queda a un puntero de distancia','Auditoría y costo de la misión M-0002'],
+    c:['Reproducir: /servicios/control da 404 y la página es /servicios/control-de-salud','Alcance mínimo: solo ese enlace','Sin cambios de diseño','Corregir el enlace en una rama','Comprobador de enlaces internos','qa-reviewer revisa el diff','Staging con la corrección','Aprobación para producción','Release r-0003; r-0002 queda a un puntero de distancia','Una alerta repetida 12 veces genera una sola misión']};
+  // clase: m asistente, p persona, f fábrica, a persona aprueba, n no queda
+  const AS={solo:['p','p','p','m','n','p','p','p','n','n'],dir:['p','p','m','m','m','p','p','p','n','n']};
+  const FA=['f','a','f','f','f','f','f','a','f','f'];
+  const ETQ={m:'asistente',p:'la persona',f:'la fábrica',a:'aprueba una persona',n:'no queda'};
+  const ETQAS={solo:{4:'si se lo pides'},dir:{2:'a tu orden',3:'a tu orden',4:'a tu orden'}};
+  function lista(arr,ped,extra){return arr.map((c,i)=>`<li class="${c}"><span class="t">${i+1}. ${E[i]}</span><span class="q">${(extra&&extra[i])||ETQ[c]}</span><span class="d">${D[ped][i]}</span></li>`).join('');}
+  function pintar(){
+    const ped=$('#f1b-ped').value,modo=$('#f1b-modo').value,as=AS[modo];
+    $('#f1b-as').innerHTML=lista(as,ped,ETQAS[modo]);
+    $('#f1b-fa').innerHTML=lista(FA,ped);
+    const np=as.filter(c=>c==='p').length,nn=as.filter(c=>c==='n').length,na=as.filter(c=>c==='m').length;
+    $('#f1b-tas').innerHTML=`A cargo de la persona: <b>${np}</b> de 10 · sin cubrir: <b>${nn}</b> · del asistente: <b>${na}</b>`;
+    $('#f1b-tfa').innerHTML=`A cargo de la fábrica: <b>8</b> de 10 · aprobaciones humanas: <b>2</b>`;
+    $('#f1b-out').innerHTML=`<span class="big">${modo==='solo'?'Pedir solo el código: el asistente cubre '+na+' de 10 entregables':'Dictar cada paso: el asistente cubre '+na+' de 10, y la persona sigue siendo la fábrica'}</span>`+
+      `<span>${modo==='solo'?'El asistente entrega el código y no escribe pruebas si no se las pides. La especificación, la revisión, la publicación y el plan para volver atrás quedan en manos de la persona o simplemente no existen.':'El asistente ayuda en tres pasos, pero la persona decide el orden, revisa, publica y recuerda qué hizo. Si mañana otra persona hace el mismo pedido, no queda nada que repetir.'}</span>`+
+      `<span class="ok">La fábrica cubre los diez, con la revisión hecha por alguien que no escribió el código y una persona solo en el alcance y en producción.</span>`;
+  }
+  $('#f1b-ped').addEventListener('change',pintar);$('#f1b-modo').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const PASOS=['Escribir la especificación del pedido','Aprobar el alcance','Diseñar y construir','Verificar: pruebas y revisión','Integrar el cambio (merge)','Publicar en staging','Pasar a producción','Vigilar y corregir después','Cambiar los procesos de la fábrica'];
+  // P persona, F fábrica sola, A la fábrica propone o hace y una persona aprueba
+  const M=['PPPPPPPPP','PPFPPPPPP','PPFFPPPPP','FAFFFFAAP','FFFFFFAFP','FFFFFFAFA'];
+  const NOM=['L0 Asistida','L1 Delegación','L2 Coordinación','L3 Supervisada','L4 Operacional','L5 Adaptativa'];
+  const TXT=[
+    'La IA recomienda y la persona hace los nueve pasos. Es un asistente: ayuda, pero no lleva nada de principio a fin.',
+    'El agente ejecuta tareas sueltas, como escribir una función o una página, que la persona le entrega. El resto sigue en manos de la persona.',
+    'Varios agentes completan una funcionalidad: construyen y verifican. La persona todavía escribe el pedido, lo aprueba, integra y publica.',
+    'El objetivo del curso. La fábrica lleva el proyecto de punta a punta, y la persona deja de dirigir para aprobar: el alcance, el paso a producción y las misiones que propone el mantenimiento.',
+    'La fábrica desarrolla y mantiene dentro de políticas: aprueba sola las misiones pequeñas. La producción sigue con aprobación humana, y los procesos de la fábrica siguen siendo de personas.',
+    'La fábrica propone mejoras a sus propios procesos, y una persona las aprueba. Nunca eleva por su cuenta sus permisos ni cambia sus controles de seguridad.'];
+  const ETQ={P:'la persona',F:'la fábrica',A:'fábrica + aprobación'};
+  const NOTA={6:'Siempre con aprobación humana: ningún nivel lo hace solo.',8:'Cambiar políticas, permisos y controles nunca lo hace la fábrica por su cuenta.'};
+  $('#f1a-niv').innerHTML=NOM.map((n,i)=>`<button type="button" data-n="${i}" aria-pressed="false">${n}</button>`).join('');
+  function pintar(){
+    const n=+$('#f1a-rng').value,m=M[n];
+    $('#f1a-val').textContent='L'+n;
+    document.querySelectorAll('#f1a-niv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n?'true':'false'));
+    $('#f1a-lista').innerHTML=PASOS.map((p,i)=>`<div class="f1a-fila ${m[i]}"><span class="n"><i>${i+1}</i>${p}</span><span class="q">${ETQ[m[i]]}</span>${NOTA[i]&&m[i]!=='F'?`<span class="nota">${NOTA[i]}</span>`:''}</div>`).join('');
+    const col={P:'var(--d-casa)',F:'var(--c-red)',A:'var(--c-fis)'};
+    $('#f1a-barra').innerHTML=[...m].map(c=>`<i style="background:${col[c]}"></i>`).join('');
+    const cp=[...m].filter(c=>c==='P').length,ca=[...m].filter(c=>c==='A').length,cf=[...m].filter(c=>c==='F').length;
+    $('#f1a-cuenta').innerHTML=`<span>La persona decide <b>${cp}</b></span><span>La persona aprueba <b>${ca}</b></span><span>La fábrica decide sola <b>${cf}</b></span><span>Intervenciones humanas <b>${cp+ca}</b> de 9</span>`+(n===3?'<span class="f1a-meta">★ objetivo del curso</span>':'');
+    $('#f1a-out').innerHTML=`<span class="big">${NOM[n]}</span><span>${TXT[n]}</span>`+(n>=4?'<span class="warn">Para llegar aquí hacen falta medidas: misiones sin intervención, aceptadas al primer intento y despliegues fallidos.</span>':'');
+  }
+  $('#f1a-rng').addEventListener('input',pintar);
+  $('#f1a-niv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#f1a-rng').value=b.dataset.n;pintar();});
+  pintar();
+})();
+</script>
+</body>
+</html>

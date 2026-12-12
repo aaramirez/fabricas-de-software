@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monorepo y entorno local · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="monorepo-y-entorno">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 26</span><h1>El monorepo y el entorno local</h1><p class="lede">Una fábrica empieza como una carpeta: un repositorio con una estructura clara, un puñado de servicios que corren en tu máquina y una prueba que dice si todo respira. Este capítulo arma ese esqueleto, que es el primer sprint de la plataforma.</p><p class="descargas"><a href="04-monorepo-y-entorno.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Un monorepo TypeScript con pnpm: apps, packages, factories, infrastructure y tests</h2><div class="prose"><p>Los capítulos 2 y 3 dibujaron la fábrica: qué entidades maneja y en qué capas se reparte. Ahora hay que escribirla, y lo primero que se decide es <b>dónde vive el código</b>. Gaspar, el ingeniero de plataforma de Código Ejemplo, elige un <b>monorepo</b> (<i>monorepo</i>): un solo repositorio de Git que contiene todos los proyectos de la fábrica, en lugar de uno por pieza. La carpeta se llama <code>software-factory/</code>.</p><p>Las razones son prácticas. La API (la puerta por la que otros programas le piden cosas a la fábrica), el worker (el proceso que ejecuta tareas largas en segundo plano) y la CLI (la línea de comandos: un programa que se maneja escribiendo órdenes) comparten los mismos tipos de datos (la misión, el producto, los estados del capítulo 2); si cada una viviera en su repositorio, cada cambio en un tipo obligaría a publicar versiones y actualizar tres dependencias. En un monorepo, un solo cambio y un solo pull request (una propuesta de cambio que se revisa y se une al código principal) actualizan todo a la vez, y las pruebas corren sobre el conjunto. Para un equipo pequeño, es la forma más barata de mantener consistente un sistema con muchas piezas.</p><p>El lenguaje es <b>TypeScript</b> (<i>TypeScript</i>, JavaScript con tipos que se comprueban antes de ejecutar). Con un solo lenguaje, los contratos entre la CLI, la API y el worker son tipos que el compilador verifica. El gestor de paquetes es <b>pnpm</b> (<i>performant npm</i>), que organiza el monorepo en <b>espacios de trabajo</b> (<i>workspaces</i>): carpetas con su propio <code>package.json</code> que se declaran en un archivo <code>pnpm-workspace.yaml</code> y se pueden depender unas de otras. pnpm guarda un solo <b>archivo de bloqueo</b> (<i>lockfile</i>), <code>pnpm-lock.yaml</code>, con las versiones exactas de todo.</p><p>Esta es la estructura, tomada del diseño de la plataforma:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">software-factory/</span>
+<span class="ln">  apps/</span>
+<span class="ln">    control-plane/        la API HTTP de la fábrica</span>
+<span class="ln">    cli/                  la línea de comandos factory</span>
+<span class="ln">    worker/               el worker del orquestador</span>
+<span class="ln">  packages/</span>
+<span class="ln">    contracts/            tipos y esquemas compartidos</span>
+<span class="ln">    domain/               entidades y estados del modelo de dominio</span>
+<span class="ln">    registry/             registros de productos, agentes y skills</span>
+<span class="ln">    runtime-opencode/     adaptador del agente de código</span>
+<span class="ln">    tool-gateway/         la puerta de herramientas</span>
+<span class="ln">    sandbox-manager/      creación y destrucción de espacios de trabajo</span>
+<span class="ln">    release-engine/       publicación y restauración</span>
+<span class="ln">    observability/        trazas, costos y auditoría</span>
+<span class="ln">  factories/</span>
+<span class="ln">    static-web/           agents/ skills/ workflows/ quality-gates/ templates/</span>
+<span class="ln">  infrastructure/</span>
+<span class="ln">    local/  litellm/  web/</span>
+<span class="ln">  migrations/             cambios de la base de datos</span>
+<span class="ln">  tests/</span>
+<span class="ln">    unit/  integration/  e2e/</span>
+<span class="ln">  docs/adr/               decisiones de arquitectura</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 22 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada carpeta de primer nivel responde a una pregunta. <b><code>apps/</code></b>: ¿qué programas se ejecutan? <b><code>packages/</code></b>: ¿qué módulos reusables usan esos programas? <b><code>factories/</code></b>: ¿qué sabe cada línea de producción? <b><code>infrastructure/</code></b>: ¿cómo se prepara el entorno? <b><code>migrations/</code></b>: ¿cómo evoluciona la base de datos? <b><code>tests/</code></b>: ¿cómo se comprueba que funciona? Y <b><code>docs/adr/</code></b>: ¿por qué se decidió así?</p><p>Fíjate en que <b><code>factories/</code> no es código que se importa</b>: son datos (YAML y Markdown) que el registro del capítulo 7 carga. Agregar una fábrica nueva (<code>web-app</code>, <code>mobile</code>) es agregar una carpeta ahí, sin tocar <code>apps/</code> ni <code>packages/</code>. Es la frase del capítulo 1, «una fábrica es configuración sobre la plataforma», hecha estructura de carpetas.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un monorepo es como una cocina de restaurante bien organizada. Todo está en una sola cocina (un repositorio), pero con zonas claras: la estación de cortes, la de cocción, la de postres (los <code>packages</code>), los platos que salen al comedor (las <code>apps</code>) y el libro de recetas de cada tipo de cocina (las <code>factories</code>). Si cada estación estuviera en un local distinto, cada pedido exigiría mensajeros y cada cambio de receta, avisar a todos. Juntas y ordenadas, el cambio llega a toda la cocina a la vez.</p></div><figure class="fig fig-esquema" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 1000 500" style="min-width:900px" role="img" aria-label="El árbol del monorepo software-factory coloreado por la capa que implementa cada carpeta. apps contiene control-plane, worker y cli. packages contiene contracts, domain, registry, runtime-opencode, tool-gateway, sandbox-manager, release-engine y observability. factories contiene static-web con agents, skills, workflows, quality-gates y templates. infrastructure contiene local, litellm y web. migrations, tests con unit, integration y e2e, y docs/adr completan el árbol">
+<defs>
+<marker id="04-d1-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="16" y="150" width="140" height="80" rx="10" class="caja"/>
+<text x="86.0" y="187.0" class="t t-s t-b t-mono" text-anchor="middle">software-factory/</text>
+<text x="86.0" y="202.0" class="t t-xs" text-anchor="middle">un solo repositorio</text>
+<rect x="190" y="14" width="180" height="36" rx="8" class="caja"/>
+<text x="202" y="36.0" class="t t-s t-b t-mono">apps/</text>
+<line x1="176" y1="32.0" x2="190" y2="32.0" class="ln"/>
+<rect x="392" y="18" width="112" height="28" rx="7" class="c-red"/>
+<text x="448" y="36" class="t t-xs t-b t-mono k-red" text-anchor="middle">control-plane</text>
+<rect x="512" y="18" width="112" height="28" rx="7" class="c-tra"/>
+<text x="568" y="36" class="t t-xs t-b t-mono k-tra" text-anchor="middle">worker</text>
+<rect x="632" y="18" width="112" height="28" rx="7" class="d-casa"/>
+<text x="688" y="36" class="t t-xs t-b t-mono k-casa" text-anchor="middle">cli</text>
+<rect x="190" y="62" width="180" height="68" rx="8" class="caja"/>
+<text x="202" y="100.0" class="t t-s t-b t-mono">packages/</text>
+<line x1="176" y1="96.0" x2="190" y2="96.0" class="ln"/>
+<rect x="392" y="66" width="112" height="28" rx="7" class="c-red"/>
+<text x="448" y="84" class="t t-xs t-b t-mono k-red" text-anchor="middle">contracts</text>
+<rect x="512" y="66" width="112" height="28" rx="7" class="c-red"/>
+<text x="568" y="84" class="t t-xs t-b t-mono k-red" text-anchor="middle">domain</text>
+<rect x="632" y="66" width="112" height="28" rx="7" class="c-red"/>
+<text x="688" y="84" class="t t-xs t-b t-mono k-red" text-anchor="middle">registry</text>
+<rect x="752" y="66" width="112" height="28" rx="7" class="c-apl"/>
+<text x="808" y="84" class="t t-xs t-b t-mono k-apl" text-anchor="middle">runtime-opencode</text>
+<rect x="872" y="66" width="112" height="28" rx="7" class="c-apl"/>
+<text x="928" y="84" class="t t-xs t-b t-mono k-apl" text-anchor="middle">tool-gateway</text>
+<rect x="392" y="98" width="112" height="28" rx="7" class="c-apl"/>
+<text x="448" y="116" class="t t-xs t-b t-mono k-apl" text-anchor="middle">sandbox-manager</text>
+<rect x="512" y="98" width="112" height="28" rx="7" class="c-enl"/>
+<text x="568" y="116" class="t t-xs t-b t-mono k-enl" text-anchor="middle">release-engine</text>
+<rect x="632" y="98" width="112" height="28" rx="7" class="d-sis"/>
+<text x="688" y="116" class="t t-xs t-b t-mono k-sis" text-anchor="middle">observability</text>
+<rect x="190" y="142" width="180" height="36" rx="8" class="caja"/>
+<text x="202" y="164.0" class="t t-s t-b t-mono">factories/static-web/</text>
+<line x1="176" y1="160.0" x2="190" y2="160.0" class="ln"/>
+<rect x="392" y="146" width="112" height="28" rx="7" class="c-apl"/>
+<text x="448" y="164" class="t t-xs t-b t-mono k-apl" text-anchor="middle">agents</text>
+<rect x="512" y="146" width="112" height="28" rx="7" class="c-apl"/>
+<text x="568" y="164" class="t t-xs t-b t-mono k-apl" text-anchor="middle">skills</text>
+<rect x="632" y="146" width="112" height="28" rx="7" class="c-tra"/>
+<text x="688" y="164" class="t t-xs t-b t-mono k-tra" text-anchor="middle">workflows</text>
+<rect x="752" y="146" width="112" height="28" rx="7" class="c-enl"/>
+<text x="808" y="164" class="t t-xs t-b t-mono k-enl" text-anchor="middle">quality-gates</text>
+<rect x="872" y="146" width="112" height="28" rx="7" class="c-enl"/>
+<text x="928" y="164" class="t t-xs t-b t-mono k-enl" text-anchor="middle">templates</text>
+<rect x="190" y="190" width="180" height="36" rx="8" class="caja"/>
+<text x="202" y="212.0" class="t t-s t-b t-mono">infrastructure/</text>
+<line x1="176" y1="208.0" x2="190" y2="208.0" class="ln"/>
+<rect x="392" y="194" width="112" height="28" rx="7" class="d-inet"/>
+<text x="448" y="212" class="t t-xs t-b t-mono k-inet" text-anchor="middle">local</text>
+<rect x="512" y="194" width="112" height="28" rx="7" class="c-apl"/>
+<text x="568" y="212" class="t t-xs t-b t-mono k-apl" text-anchor="middle">litellm</text>
+<rect x="632" y="194" width="112" height="28" rx="7" class="c-enl"/>
+<text x="688" y="212" class="t t-xs t-b t-mono k-enl" text-anchor="middle">web</text>
+<rect x="190" y="238" width="180" height="36" rx="8" class="caja"/>
+<text x="202" y="260.0" class="t t-s t-b t-mono">migrations/</text>
+<line x1="176" y1="256.0" x2="190" y2="256.0" class="ln"/>
+<rect x="392" y="242" width="112" height="28" rx="7" class="c-red"/>
+<text x="448" y="260" class="t t-xs t-b t-mono k-red" text-anchor="middle">PostgreSQL</text>
+<rect x="190" y="286" width="180" height="36" rx="8" class="caja"/>
+<text x="202" y="308.0" class="t t-s t-b t-mono">tests/</text>
+<line x1="176" y1="304.0" x2="190" y2="304.0" class="ln"/>
+<rect x="392" y="290" width="112" height="28" rx="7" class="d-inet"/>
+<text x="448" y="308" class="t t-xs t-b t-mono k-inet" text-anchor="middle">unit</text>
+<rect x="512" y="290" width="112" height="28" rx="7" class="d-inet"/>
+<text x="568" y="308" class="t t-xs t-b t-mono k-inet" text-anchor="middle">integration</text>
+<rect x="632" y="290" width="112" height="28" rx="7" class="d-inet"/>
+<text x="688" y="308" class="t t-xs t-b t-mono k-inet" text-anchor="middle">e2e</text>
+<rect x="190" y="334" width="180" height="36" rx="8" class="caja"/>
+<text x="202" y="356.0" class="t t-s t-b t-mono">docs/adr/</text>
+<line x1="176" y1="352.0" x2="190" y2="352.0" class="ln"/>
+<rect x="392" y="338" width="112" height="28" rx="7" class="d-inet"/>
+<text x="448" y="356" class="t t-xs t-b t-mono k-inet" text-anchor="middle">decisiones</text>
+<line x1="176" y1="32.0" x2="176" y2="352.0" class="ln"/>
+<line x1="156" y1="190" x2="176" y2="190" class="ln"/>
+<rect x="16" y="476" width="14" height="14" rx="3" class="d-casa"/>
+<text x="36" y="488" class="t t-xs">Interfaz</text>
+<rect x="105.6" y="476" width="14" height="14" rx="3" class="c-red"/>
+<text x="125.6" y="488" class="t t-xs">Plano de control</text>
+<rect x="244.79999999999998" y="476" width="14" height="14" rx="3" class="c-tra"/>
+<text x="264.79999999999995" y="488" class="t t-xs">Orquestación</text>
+<rect x="359.2" y="476" width="14" height="14" rx="3" class="c-apl"/>
+<text x="379.2" y="488" class="t t-xs">Ejecución de agentes</text>
+<rect x="523.2" y="476" width="14" height="14" rx="3" class="c-enl"/>
+<text x="543.2" y="488" class="t t-xs">Entrega</text>
+<rect x="606.6" y="476" width="14" height="14" rx="3" class="d-sis"/>
+<text x="626.6" y="488" class="t t-xs">Transversal</text>
+<rect x="714.8000000000001" y="476" width="14" height="14" rx="3" class="d-inet"/>
+<text x="734.8000000000001" y="488" class="t t-xs">Apoyo</text>
+</svg></div><figcaption><b>El árbol del monorepo, coloreado por la capa que implementa cada carpeta.</b> A la izquierda, la raíz <code>software-factory/</code>; a la derecha, sus carpetas de primer nivel con el color de la capa del capítulo 3: interfaz (verde azulado), plano de control (azul), orquestación (violeta), ejecución de agentes (rosa), entrega de software (verde) y transversales (ladrillo). Las carpetas grises son datos y apoyo: migraciones, pruebas y documentación.</figcaption></figure><div class="prose"><p>El laboratorio abre el árbol completo. Elige cada carpeta: dice qué contiene, qué capa implementa, en qué capítulo se construye y si es un proceso, una biblioteca o datos.</p></div><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Explora el árbol del monorepo: cada carpeta, qué contiene y qué capa implementa</h3></div><p class="hint">Haz clic en una carpeta del árbol. Cambia el criterio de color para ver el mismo árbol por capa de la arquitectura o por tipo (proceso, biblioteca, datos). Después pulsa «Agregar la fábrica web-app» y mira qué carpetas cambian y cuáles quedan igual.</p><style>
+[id="04-lab-1"] .f4a-arbol{margin:0;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:8px;display:grid;gap:1px;max-height:470px;overflow:auto}
+[id="04-lab-1"] .f4a-arbol button{display:flex;align-items:center;gap:8px;text-align:left;font:600 .8rem var(--f-mono);border:1px solid transparent;background:transparent;padding:3px 8px;border-radius:6px;color:var(--ink);white-space:nowrap;cursor:pointer}
+[id="04-lab-1"] .f4a-arbol button:hover{background:var(--card)}
+[id="04-lab-1"] .f4a-arbol button i{width:10px;height:10px;border-radius:3px;background:var(--k);flex:none}
+[id="04-lab-1"] .f4a-arbol button.sel{border-color:var(--accent);background:var(--card);box-shadow:inset 3px 0 0 var(--accent)}
+[id="04-lab-1"] .f4a-arbol button small{font:500 .72rem var(--f-body);color:var(--muted);white-space:normal}
+[id="04-lab-1"] .f4a-ficha{display:grid;gap:8px;align-content:start}
+[id="04-lab-1"] .f4a-ficha h4{margin:0;font:700 1.02rem var(--f-mono);overflow-wrap:anywhere}
+[id="04-lab-1"] .f4a-ficha .datos{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:500 .86rem var(--f-body)}
+[id="04-lab-1"] .f4a-ficha .datos b{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);align-self:center}
+[id="04-lab-1"] .f4a-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font:600 .76rem var(--f-display)}
+[id="04-lab-1"] .f4a-ley span{display:flex;align-items:center;gap:5px}
+[id="04-lab-1"] .f4a-ley i{width:11px;height:11px;border-radius:3px;display:block}
+[id="04-lab-1"] .f4a-arbol button.nuevo{background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+[id="04-lab-1"] .f4a-arbol button em{font:700 .66rem var(--f-display);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+[id="04-lab-1"] .f4a-arbol button.igual{opacity:.6}
+[id="04-lab-1"] .f4a-ficha code.ej{display:block;background:var(--paper);border-radius:6px;padding:6px 9px;font:500 .78rem/1.45 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<div class="opciones"><label>Colorear por
+  <select id="f4a-modo"><option value="capa">Capa de la arquitectura</option><option value="tipo">Tipo: proceso, biblioteca o datos</option></select></label></div>
+<div class="btns"><button type="button" id="f4a-web" aria-pressed="false">Agregar la fábrica web-app</button></div>
+<div class="readout texto" id="f4a-cons" aria-live="polite"></div>
+<div class="f4a-ley" id="f4a-ley"></div>
+<div class="split">
+  <div class="f4a-arbol" id="f4a-arbol" role="tree" aria-label="Árbol de carpetas del monorepo"></div>
+  <div class="f4a-ficha" id="f4a-ficha" aria-live="polite"></div>
+</div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Crea el monorepo con pnpm, sus espacios de trabajo y un primer paquete compartido</h3></div><p>Vas a armar un monorepo mínimo con una aplicación (<code>cli</code>) que usa un paquete compartido (<code>contracts</code>). Necesitas Node.js 24 o más nuevo, pnpm 11 y Git. Si no tienes pnpm, instálalo con <code>npm install -g pnpm@11</code>. La práctica se probó con Node 24 y pnpm 11. Si <code>fabrica-practicas</code> ya existe de otro capítulo, el primer <code>mkdir</code> avisará del error: ignóralo y sigue con <code>cd</code>.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>mkdir fabrica-practicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir cap04</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd cap04</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir software-factory</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd software-factory</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git init</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pnpm init</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea el archivo <code>pnpm-workspace.yaml</code> en la raíz, con las carpetas que forman el monorepo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">packages:</span>
+<span class="ln">  - "apps/*"</span>
+<span class="ln">  - "packages/*"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea también un <code>.gitignore</code> con dos líneas, <code>node_modules/</code> y <code>.env</code>, y las carpetas de los dos proyectos:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>mkdir apps</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir apps/cli</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir apps/cli/src</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir packages</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir packages/contracts</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir packages/contracts/src</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Ahora el paquete compartido. Crea <code>packages/contracts/package.json</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "name": "@fabrica/contracts",</span>
+<span class="ln">  "version": "0.1.0",</span>
+<span class="ln">  "private": true,</span>
+<span class="ln">  "type": "module",</span>
+<span class="ln">  "exports": "./src/index.ts"</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y <code>packages/contracts/src/index.ts</code>, con los estados del capítulo 2. El tipo <code>Mision</code> es una versión simplificada de la misión real: aquí <code>tipo</code> admite solo tres de los seis valores que vimos allá:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">export type EstadoMision =</span>
+<span class="ln">  | "queued"</span>
+<span class="ln">  | "running"</span>
+<span class="ln">  | "awaiting_approval"</span>
+<span class="ln">  | "succeeded"</span>
+<span class="ln">  | "failed"</span>
+<span class="ln">  | "cancelled";</span>
+<span class="ln"></span>
+<span class="ln">export interface Mision {</span>
+<span class="ln">  id: string;</span>
+<span class="ln">  producto: string;</span>
+<span class="ln">  tipo: "create" | "update" | "fix";</span>
+<span class="ln">  estado: EstadoMision;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">export function nuevaMision(id: string, producto: string): Mision {</span>
+<span class="ln">  return { id, producto, tipo: "create", estado: "queued" };</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Después la aplicación. Crea <code>apps/cli/package.json</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "name": "@fabrica/cli",</span>
+<span class="ln">  "version": "0.1.0",</span>
+<span class="ln">  "private": true,</span>
+<span class="ln">  "type": "module",</span>
+<span class="ln">  "scripts": { "start": "node src/main.ts" }</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y <code>apps/cli/src/main.ts</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import { nuevaMision } from "@fabrica/contracts";</span>
+<span class="ln"></span>
+<span class="ln">const mision = nuevaMision("M-0001", "sitio-clinica");</span>
+<span class="ln">console.log(`${mision.id} (${mision.producto}): ${mision.estado}`);</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Conecta la aplicación con el paquete y ejecútala:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>pnpm add @fabrica/contracts --filter @fabrica/cli --workspace</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pnpm --filter @fabrica/cli start</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pnpm -r ls --depth -1</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>La ejecución debe imprimir <code>M-0001 (sitio-clinica): queued</code>.</span></li><li><span>Abre <code>apps/cli/package.json</code> y mira en qué quedó la dependencia: <code>"@fabrica/contracts": "workspace:*"</code>.</span></li><li><span>En <code>packages/contracts/src/index.ts</code> cambia <code>"queued"</code> por <code>"en_cola"</code> en <code>nuevaMision</code> y vuelve a ejecutar, sin reinstalar nada. Después devuélvelo.</span></li><li><span>Fíjate en que Node ejecutó el cambio aunque <code>"en_cola"</code> no es un <code>EstadoMision</code> válido: Node solo borra los tipos, no los comprueba. Quien los verifica es el compilador de TypeScript, un paso que la fábrica automatiza en las puertas de calidad.</span></li></ol><p><b>Qué observar:</b> el paquete se enlaza (no se copia): <code>apps/cli/node_modules/@fabrica/contracts</code> es un acceso directo a <code>packages/contracts</code>, así que un cambio en el paquete llega a la aplicación al instante. Es la ventaja del monorepo: un contrato, un cambio, todos los usuarios al día. <code>pnpm -r ls</code> lista los tres proyectos del espacio de trabajo: la raíz, la CLI y <code>contracts</code>.</p></div></section>
+<section><h2>Procesos separados (API y worker) y módulos como librerías, no microservicios</h2><div class="prose"><p>Una decisión de estructura que se toma temprano y cuesta cambiar: <b>¿qué se ejecuta como proceso y qué como biblioteca?</b> La fábrica tiene tres programas, las carpetas de <code>apps/</code>:</p><ul><li><b><code>control-plane</code></b> (el plano de control): un servidor HTTP que atiende pedidos. Debe contestar rápido y estar siempre disponible; por eso devuelve <code>202</code> (el código HTTP que significa «recibido, lo haré después») y no espera el trabajo.</li><li><b><code>worker</code></b>: el proceso que ejecuta las tareas del orquestador. Trabaja largo rato (una tarea de un agente puede durar quince minutos), gasta CPU y a veces falla.</li><li><b><code>cli</code></b>: un programa de corta vida que traduce una orden a una llamada a la API.</li></ul><p>La API y el worker son <b>procesos distintos</b> por una razón que se entiende al imaginarlos juntos: si el mismo proceso atendiera pedidos y ejecutara tareas largas, una tarea pesada haría lenta la respuesta a Joaquín, y una caída del worker tumbaría la API. Separados, cada uno se reinicia, se escala y se vigila por su lado.</p><p>Todo lo demás, el dominio, los registros, la puerta de herramientas, el gestor de sandboxes, el motor de releases, son <b>bibliotecas</b> (<i>libraries</i>): paquetes que los procesos importan como cualquier dependencia. No son servicios que se llaman por red. La regla de dependencias es simple y se vigila: las <code>apps</code> dependen de <code>packages</code>; los <code>packages</code> pueden depender de <code>contracts</code> y <code>domain</code>, y <b>nunca de una <code>app</code></b>; y las <code>apps</code> no dependen entre sí.</p></div><figure class="fig fig-arquitectura" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:800px" role="img" aria-label="Tres procesos y las bibliotecas que importan. Arriba, la cli, el plano de control y el worker, con el orquestador entre estos dos. La cli habla con el plano de control por HTTP. Debajo de cada proceso, la lista de paquetes que importa: la cli solo contracts; el plano de control, contracts, domain, registry y observability; el worker, contracts, domain, registry, observability, runtime-opencode, tool-gateway, sandbox-manager y release-engine. Una franja inferior recuerda que los paquetes nunca importan una aplicación y que las aplicaciones no se importan entre sí">
+<defs>
+<marker id="04-d2-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="20" y="24" width="190" height="56" rx="10" class="d-casa"/>
+<text x="115.0" y="49.0" class="t t-s t-b t-mono k-casa" text-anchor="middle">apps/cli</text>
+<text x="115.0" y="64.0" class="t t-xs" text-anchor="middle">proceso de corta vida</text>
+<rect x="260" y="24" width="200" height="56" rx="10" class="c-red"/>
+<text x="360.0" y="49.0" class="t t-s t-b t-mono k-red" text-anchor="middle">apps/control-plane</text>
+<text x="360.0" y="64.0" class="t t-xs" text-anchor="middle">responde rápido, 202</text>
+<rect x="500" y="24" width="110" height="56" rx="10" class="c-tra"/>
+<text x="555.0" y="49.0" class="t t-s t-b t-mono k-tra" text-anchor="middle">Temporal</text>
+<text x="555.0" y="64.0" class="t t-xs" text-anchor="middle">orquestador</text>
+<rect x="650" y="24" width="230" height="56" rx="10" class="c-tra"/>
+<text x="765.0" y="49.0" class="t t-s t-b t-mono k-tra" text-anchor="middle">apps/worker</text>
+<text x="765.0" y="64.0" class="t t-xs" text-anchor="middle">trabajo largo, puede fallar</text>
+<line x1="210.0" y1="52.0" x2="260.0" y2="52.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d2-muted)"/>
+<text x="235.0" y="44.0" class="t t-xs t-m" text-anchor="middle">HTTP</text>
+<line x1="460.0" y1="52.0" x2="500.0" y2="52.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d2-muted)"/>
+<line x1="650.0" y1="52.0" x2="610.0" y2="52.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d2-muted)"/>
+<text x="630" y="98" class="t t-xs t-m" text-anchor="middle">toma tareas</text>
+<text x="480" y="98" class="t t-xs t-m" text-anchor="middle">inicia</text>
+<rect x="20" y="120" width="190" height="76" rx="10" class="d-casa"/>
+<text x="34" y="140" class="t t-xs t-b k-casa">importa:</text>
+<rect x="34" y="150" width="162" height="24" rx="6" class="caja"/>
+<text x="115.0" y="166" class="t t-xs t-mono" text-anchor="middle">packages/contracts</text>
+<line x1="115.0" y1="80" x2="115.0" y2="120" class="ln ln-d"/>
+<rect x="260" y="120" width="200" height="166" rx="10" class="c-red"/>
+<text x="274" y="140" class="t t-xs t-b k-red">importa:</text>
+<rect x="274" y="150" width="172" height="24" rx="6" class="caja"/>
+<text x="360.0" y="166" class="t t-xs t-mono" text-anchor="middle">packages/contracts</text>
+<rect x="274" y="180" width="172" height="24" rx="6" class="caja"/>
+<text x="360.0" y="196" class="t t-xs t-mono" text-anchor="middle">packages/domain</text>
+<rect x="274" y="210" width="172" height="24" rx="6" class="caja"/>
+<text x="360.0" y="226" class="t t-xs t-mono" text-anchor="middle">packages/registry</text>
+<rect x="274" y="240" width="172" height="24" rx="6" class="caja"/>
+<text x="360.0" y="256" class="t t-xs t-mono" text-anchor="middle">packages/observability</text>
+<line x1="360.0" y1="80" x2="360.0" y2="120" class="ln ln-d"/>
+<rect x="650" y="120" width="230" height="286" rx="10" class="c-tra"/>
+<text x="664" y="140" class="t t-xs t-b k-tra">importa:</text>
+<rect x="664" y="150" width="202" height="24" rx="6" class="caja"/>
+<text x="765.0" y="166" class="t t-xs t-mono" text-anchor="middle">packages/contracts</text>
+<rect x="664" y="180" width="202" height="24" rx="6" class="caja"/>
+<text x="765.0" y="196" class="t t-xs t-mono" text-anchor="middle">packages/domain</text>
+<rect x="664" y="210" width="202" height="24" rx="6" class="caja"/>
+<text x="765.0" y="226" class="t t-xs t-mono" text-anchor="middle">packages/registry</text>
+<rect x="664" y="240" width="202" height="24" rx="6" class="caja"/>
+<text x="765.0" y="256" class="t t-xs t-mono" text-anchor="middle">packages/observability</text>
+<rect x="664" y="270" width="202" height="24" rx="6" class="caja"/>
+<text x="765.0" y="286" class="t t-xs t-mono" text-anchor="middle">packages/runtime-opencode</text>
+<rect x="664" y="300" width="202" height="24" rx="6" class="caja"/>
+<text x="765.0" y="316" class="t t-xs t-mono" text-anchor="middle">packages/tool-gateway</text>
+<rect x="664" y="330" width="202" height="24" rx="6" class="caja"/>
+<text x="765.0" y="346" class="t t-xs t-mono" text-anchor="middle">packages/sandbox-manager</text>
+<rect x="664" y="360" width="202" height="24" rx="6" class="caja"/>
+<text x="765.0" y="376" class="t t-xs t-mono" text-anchor="middle">packages/release-engine</text>
+<line x1="765.0" y1="80" x2="765.0" y2="120" class="ln ln-d"/>
+<rect x="20" y="440" width="860" height="64" rx="10" class="d-sis"/>
+<text x="450.0" y="460.5" class="t t-xs t-b k-sis" text-anchor="middle">LA REGLA</text>
+<text x="450.0" y="476.5" class="t t-s" text-anchor="middle">las apps dependen de packages · los packages dependen de contracts y domain, nunca de una app</text>
+<text x="450.0" y="492.5" class="t t-s" text-anchor="middle">las apps no se importan entre sí: se hablan por HTTP o por el orquestador</text>
+</svg></div><figcaption><b>Tres procesos y muchas bibliotecas.</b> Arriba, los tres procesos (<code>cli</code>, <code>control-plane</code> y <code>worker</code>) como cajas con su propio ciclo de vida. Debajo, los paquetes que importan: el plano de control usa <code>contracts</code>, <code>domain</code> y <code>registry</code>; el worker usa además <code>runtime-opencode</code>, <code>tool-gateway</code>, <code>sandbox-manager</code> y <code>release-engine</code>. Todos los paquetes descansan sobre <code>contracts</code> y <code>domain</code>. Las flechas van siempre hacia abajo: ningún paquete importa una aplicación, y la <code>cli</code> solo habla con la API por HTTP.</figcaption></figure><div class="prose"><p>Esta estructura se llama a veces un <b>monolito modular</b> (<i>modular monolith</i>): un sistema que se despliega en pocos procesos pero está dividido por dentro en módulos con fronteras claras. ¿Por qué no microservicios, un servicio por componente? Porque un servicio separado cuesta: hay que definir un contrato de red, versionarlo, desplegarlo, vigilarlo y manejar fallos de comunicación que un llamado a una función no tiene. Con un equipo de una persona y una plataforma que aún cambia cada semana, ese costo no compra nada. Una frontera entre módulos se mueve con un refactor (reorganizar el código por dentro sin cambiar lo que hace); una frontera entre servicios, con una migración.</p><p>Eso no quiere decir que los módulos nunca se separen. Cuando uno necesite <b>escalar por su cuenta</b>, <b>aislar sus fallos</b> o ser <b>desplegado por otro equipo</b>, se extrae. Como ya vive detrás de una interfaz clara, la extracción es una mudanza, no una reescritura. Es la idea de empezar con un monolito y dividirlo cuando haga falta, que Martin Fowler llama <i>monolith first</i>.</p></div></section>
+<section><h2>Servicios locales: base de datos, puerta a modelos, orquestador, Git y servidor web</h2><div class="prose"><p>La fábrica no vive sola: necesita servicios alrededor. Para trabajar en tu máquina, Gaspar levanta seis (el plano de control y cinco servicios de apoyo), cada uno en un puerto local (la dirección <code>127.0.0.1</code> significa «esta misma computadora»):</p><div class="tbl"><table><thead><tr><th>Servicio</th><th>Para qué</th><th>Dirección local</th><th>Cómo corre en este curso</th></tr></thead><tbody><tr><td>Plano de control</td><td>La API de la fábrica</td><td><code>127.0.0.1:8080</code></td><td>El proceso de <code>apps/control-plane</code></td></tr><tr><td>PostgreSQL</td><td>Estado de negocio</td><td><code>127.0.0.1:5432</code></td><td>El servicio nativo del sistema</td></tr><tr><td>LiteLLM</td><td>Puerta a los modelos</td><td><code>127.0.0.1:4000</code></td><td>Un proceso de Python, instalado con <code>pip</code> (el instalador de paquetes de Python)</td></tr><tr><td>Temporal</td><td>Orquestador</td><td><code>127.0.0.1:7233</code>; interfaz web en el puerto <code>8233</code></td><td>El binario <code>temporal server start-dev</code></td></tr><tr><td>Gitea</td><td>Git y pull requests</td><td><code>127.0.0.1:3000</code></td><td>Un binario de un solo archivo</td></tr><tr><td>Servidor web</td><td><i>Staging</i> (el entorno de pruebas, <code>127.0.0.1:8081</code>) y producción local (<code>127.0.0.1:8082</code>)</td><td><code>127.0.0.1:8081</code> y <code>:8082</code></td><td>Un servidor de archivos estáticos sobre la carpeta <code>releases/</code></td></tr></tbody></table></div><p>Una nota que importa. Muchos equipos empaquetan estos servicios en contenedores y los levantan con un archivo de composición. Es una opción válida (el curso de <a href="https://aaramirez.github.io/devops/" target="_blank" rel="noopener">DevOps</a> explica los contenedores), pero <b>este curso no usa Docker</b>: cada servicio corre como un proceso normal de tu sistema. Las ideas son las mismas: puertos locales, datos en carpetas, versiones fijadas y comprobaciones de salud. Lo único que cambia es que, en vez de una imagen, tienes un binario o un paquete de <code>pip</code>.</p><p>Dos servicios tienen un modo de desarrollo especialmente cómodo. <b>Temporal</b> se levanta con un solo comando, <code>temporal server start-dev</code>, que arranca el servidor con una base de datos en memoria y su interfaz web: ideal para trabajar, aunque lo que guarda se pierde al apagarlo. <b>LiteLLM</b>, que reparte las llamadas a modelos, se configura con un archivo YAML donde se declaran los alias (<code>coding-default</code>, <code>general-default</code>: nombres fijos que ocultan qué modelo hay detrás) y a qué modelo real apunta cada uno; el capítulo 5 lo arma.</p></div><figure class="fig fig-arquitectura" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 500" style="min-width:760px" role="img" aria-label="Los servicios locales y sus puertos, todos en 127.0.0.1. Arriba, la CLI habla con el plano de control (8080), que guarda en PostgreSQL (5432). Debajo, Temporal (7233, interfaz en 8233) recibe la orden del plano de control; abajo, el worker toma tareas de Temporal. El worker llama a la puerta a los modelos LiteLLM (4000), que sale a los proveedores de modelos por internet; a Gitea (3000) para el código; y escribe releases que sirve el servidor web (8081 para staging, 8082 para producción local)">
+<defs>
+<marker id="04-d3-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="04-d3-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="30" y="24" width="190" height="56" rx="10" class="d-casa"/>
+<text x="125.0" y="49.0" class="t t-s t-b k-casa" text-anchor="middle">CLI factory</text>
+<text x="125.0" y="64.0" class="t t-xs" text-anchor="middle">tu terminal</text>
+<rect x="330" y="24" width="200" height="56" rx="10" class="c-red"/>
+<text x="430.0" y="49.0" class="t t-s t-b k-red" text-anchor="middle">Plano de control</text>
+<text x="430.0" y="64.0" class="t t-xs" text-anchor="middle">:8080</text>
+<rect x="650" y="24" width="200" height="56" rx="10" class="d-inet"/>
+<text x="750.0" y="49.0" class="t t-s t-b k-inet" text-anchor="middle">PostgreSQL</text>
+<text x="750.0" y="64.0" class="t t-xs" text-anchor="middle">:5432</text>
+<rect x="330" y="150" width="200" height="60" rx="10" class="c-tra"/>
+<text x="430.0" y="177.0" class="t t-s t-b k-tra" text-anchor="middle">Temporal</text>
+<text x="430.0" y="192.0" class="t t-xs" text-anchor="middle">:7233 · interfaz :8233</text>
+<rect x="330" y="286" width="200" height="60" rx="10" class="c-tra"/>
+<text x="430.0" y="313.0" class="t t-s t-b k-tra" text-anchor="middle">Worker</text>
+<text x="430.0" y="328.0" class="t t-xs" text-anchor="middle">cola fabrica-misiones</text>
+<rect x="30" y="286" width="200" height="60" rx="10" class="c-apl"/>
+<text x="130.0" y="313.0" class="t t-s t-b k-apl" text-anchor="middle">LiteLLM</text>
+<text x="130.0" y="328.0" class="t t-xs" text-anchor="middle">puerta a los modelos :4000</text>
+<rect x="650" y="286" width="200" height="60" rx="10" class="c-enl"/>
+<text x="750.0" y="313.0" class="t t-s t-b k-enl" text-anchor="middle">Gitea</text>
+<text x="750.0" y="328.0" class="t t-xs" text-anchor="middle">:3000</text>
+<rect x="330" y="404" width="200" height="72" rx="10" class="c-enl"/>
+<text x="430.0" y="427.0" class="t t-s t-b k-enl" text-anchor="middle">Servidor web</text>
+<text x="430.0" y="442.0" class="t t-xs" text-anchor="middle">:8081 staging · :8082 producción</text>
+<text x="430.0" y="457.0" class="t t-xs" text-anchor="middle">sirve la carpeta releases/</text>
+<rect x="30" y="404" width="200" height="56" rx="10" class="caja"/>
+<text x="130.0" y="429.0" class="t t-s t-b" text-anchor="middle">Proveedores de modelos</text>
+<text x="130.0" y="444.0" class="t t-xs" text-anchor="middle">internet, intercambiables</text>
+<line x1="220.0" y1="52.0" x2="330.0" y2="52.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d3-muted)"/>
+<text x="275.0" y="44.0" class="t t-xs t-m" text-anchor="middle">HTTP</text>
+<line x1="530.0" y1="52.0" x2="650.0" y2="52.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d3-muted)"/>
+<text x="590.0" y="44.0" class="t t-xs t-m" text-anchor="middle">lee y escribe</text>
+<line x1="430.0" y1="80.0" x2="430.0" y2="150.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d3-muted)"/>
+<text x="478.0" y="115.0" class="t t-xs t-m" text-anchor="middle">inicia la misión</text>
+<line x1="430.0" y1="286.0" x2="430.0" y2="210.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d3-muted)"/>
+<text x="474.0" y="248.0" class="t t-xs t-m" text-anchor="middle">toma tareas</text>
+<line x1="330.0" y1="316.0" x2="230.0" y2="316.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d3-muted)"/>
+<text x="280.0" y="308.0" class="t t-xs t-m" text-anchor="middle">pide modelos</text>
+<line x1="530.0" y1="316.0" x2="650.0" y2="316.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d3-muted)"/>
+<text x="590.0" y="308.0" class="t t-xs t-m" text-anchor="middle">código y PR</text>
+<line x1="430.0" y1="346.0" x2="430.0" y2="404.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d3-muted)"/>
+<text x="486.0" y="375.0" class="t t-xs t-m" text-anchor="middle">publica releases</text>
+<line x1="130.0" y1="346.0" x2="130.0" y2="404.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d3-muted)"/>
+<text x="176.0" y="375.0" class="t t-xs t-m" text-anchor="middle">alias → modelo</text>
+<text x="440" y="495" class="t t-s t-m" text-anchor="middle">Todos escuchan solo en 127.0.0.1: ningún otro equipo de tu red puede conectarse.</text>
+</svg></div><figcaption><b>Los servicios locales y sus puertos.</b> En el centro, el plano de control (<code>:8080</code>). A su izquierda, PostgreSQL (<code>:5432</code>), que lee y escribe. Arriba, Temporal (<code>:7233</code>, con su interfaz en <code>:8233</code>), al que el plano de control y el worker se conectan. A la derecha, la puerta a los modelos (LiteLLM, <code>:4000</code>), que el worker usa para llamar a modelos externos. Abajo, Gitea (<code>:3000</code>) y el servidor web (<code>:8081</code> para staging y <code>:8082</code> para producción local), que sirve la carpeta <code>releases/</code>. Todo en <code>127.0.0.1</code>: nada se expone fuera de tu máquina.</figcaption></figure><div class="prose"><p>Un principio de seguridad sencillo: <b>todos escuchan solo en <code>127.0.0.1</code></b>, no en todas las interfaces de red. Así ningún otro equipo de tu red puede conectarse a la base de datos ni a la puerta de modelos mientras desarrollas.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Levanta un servidor de desarrollo de Temporal con su binario de un solo archivo y abre su interfaz</h3></div><p>Vas a descargar la CLI de Temporal, arrancar su servidor de desarrollo y ver una misión de ejemplo esperando a un worker. Se probó con Temporal CLI 1.10 (servidor 1.32). Usa dos terminales: una para el servidor y otra para los comandos. Si el puerto 7233 o el 8233 ya está ocupado, arranca con <code>server start-dev --port 17233 --ui-port 18233</code>, agrega <code>--address 127.0.0.1:17233</code> a los demás comandos y abre <code>http://localhost:18233</code>.</p><p>En la primera terminal, descarga la CLI y arranca el servidor según tu sistema:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Invoke-WebRequest -Uri "https://temporal.download/cli/archive/latest?platform=windows&amp;arch=amd64" -OutFile temporal.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Expand-Archive temporal.zip -DestinationPath temporal-cli</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.\temporal-cli\temporal.exe server start-dev</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>brew install temporal</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>temporal server start-dev</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>curl -L -o temporal.tar.gz "https://temporal.download/cli/archive/latest?platform=linux&amp;arch=amd64"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir temporal-cli</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tar -xzf temporal.tar.gz -C temporal-cli</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./temporal-cli/temporal server start-dev</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Déjala abierta: es el servidor. En la segunda terminal, en la misma carpeta, inicia un workflow de prueba, con el nombre de la misión M-0001, y míralo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>.\temporal-cli\temporal.exe workflow start --type MisionDemo --task-queue fabrica-misiones --workflow-id mission-M-0001</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.\temporal-cli\temporal.exe workflow list</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.\temporal-cli\temporal.exe workflow describe --workflow-id mission-M-0001</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>temporal workflow start --type MisionDemo --task-queue fabrica-misiones --workflow-id mission-M-0001</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>temporal workflow list</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>temporal workflow describe --workflow-id mission-M-0001</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>./temporal-cli/temporal workflow start --type MisionDemo --task-queue fabrica-misiones --workflow-id mission-M-0001</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./temporal-cli/temporal workflow list</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./temporal-cli/temporal workflow describe --workflow-id mission-M-0001</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <a href="http://localhost:8233" target="_blank" rel="noopener">http://localhost:8233</a> en el navegador. Verás la interfaz web de Temporal con el <i>namespace</i> <code>default</code> (un espacio separado donde Temporal agrupa sus workflows).</span></li><li><span>Entra a la lista de workflows y abre <code>mission-M-0001</code>. Mira su estado y su historia de eventos.</span></li><li><span>En la segunda terminal, repite el mismo comando <code>workflow start</code> y luego corre <code>workflow list</code>. No hay error: el servidor te devuelve la misma ejecución (fíjate en que el <code>RunId</code> es idéntico al de la primera vez) y la lista sigue mostrando una sola.</span></li><li><span>Para terminar, detén el servidor con <code>Ctrl+C</code> en la primera terminal. Si ya no lo necesitas, borra la carpeta <code>temporal-cli</code> y el archivo descargado.</span></li></ol><p><b>Qué observar:</b> el workflow está <code>Running</code> y no avanza: no hay ningún worker escuchando la cola <code>fabrica-misiones</code>, así que nadie ejecuta sus tareas. La historia tiene apenas dos eventos (la ejecución iniciada y una tarea programada) y queda guardada: cuando llegue un worker, retomará desde ahí. Fíjate también en que repetir el comando no creó una segunda <code>mission-M-0001</code>: devolvió la misma ejecución, y <code>workflow list</code> siguió mostrando una sola. Es la regla «una misión, un workflow» que el capítulo 11 aprovecha: con un identificador determinista, repetir un pedido es inofensivo. Como el servidor de desarrollo guarda en memoria, al detenerlo la historia desaparece.</p></div></section>
+<section><h2>Versiones fijadas, comprobaciones de salud y un .env.example sin secretos</h2><div class="prose"><p>Tres hábitos convierten el entorno local en algo que otra persona (o un agente) puede levantar sin adivinar.</p><p><b>Versiones fijadas</b> (<i>pinned versions</i>). «Funciona en mi máquina» suele significar «tengo otra versión que tú». Se fija todo lo que se puede:</p><ul><li><b>Node.js y pnpm</b> en el propio repositorio: el campo <code>packageManager</code> o <code>devEngines</code> de <code>package.json</code> dice qué pnpm usar, y un archivo <code>.node-version</code> dice qué Node.</li><li><b>Las dependencias de JavaScript</b> con el <code>pnpm-lock.yaml</code>, que se versiona. En automatización (la integración continua: un servicio que corre pruebas y construcciones solo, cada vez que alguien sube un cambio) se instala con <code>pnpm install --frozen-lockfile</code>, que falla si el lockfile no coincide con los <code>package.json</code>.</li><li><b>Las dependencias de Python</b> de LiteLLM en un <code>requirements.txt</code> con versiones exactas (<code>litellm==1.113.3</code>), dentro de un entorno virtual.</li><li><b>Los binarios</b> (Temporal, Gitea, PostgreSQL) en un archivo <code>infrastructure/local/versiones.md</code> con el número de versión y de dónde se descargó cada uno.</li></ul><p>Fijar no es lo mismo que usar la última. Al escribir este capítulo (diciembre de 2026) existen versiones más nuevas que las que usa el curso, y está bien: el curso fija las que probó.</p><div class="tbl"><table><thead><tr><th>Pieza</th><th>Versión que usa el curso</th><th>Más reciente al 12-12-2026</th></tr></thead><tbody><tr><td>Node.js</td><td>24</td><td>26 (LTS: soporte de largo plazo)</td></tr><tr><td>pnpm</td><td>11</td><td>12</td></tr><tr><td>TypeScript</td><td>7.0</td><td>7.0 (7.1 en pruebas)</td></tr><tr><td>Temporal CLI / servidor</td><td>1.10 / 1.32</td><td>1.10 / 1.32</td></tr><tr><td>LiteLLM</td><td>1.113</td><td>1.113</td></tr><tr><td>PostgreSQL</td><td>18</td><td>18.7 (la 19 salió el 19-11-2026)</td></tr></tbody></table></div><p>La columna de la derecha se verificó en los sitios oficiales (nodejs.org, npm, PyPI, postgresql.org y las versiones publicadas de cada proyecto); cada una cambia con frecuencia, y antes de usarla hay que volver a mirarla.</p><p><b>Comprobaciones de salud</b> (<i>health checks</i>). Todo servicio debe poder responder «¿estás bien?» sin hacer nada pesado. Se suelen hacer dos preguntas: la de <b>vida</b> (¿el proceso está en pie?) y la de <b>lista</b> (¿puede recibir trabajo, con su base de datos conectada?). El curso de <a href="https://aaramirez.github.io/devops/" target="_blank" rel="noopener">DevOps</a> explica la diferencia con detalle. Estos servicios las ofrecen así:</p><div class="tbl"><table><thead><tr><th>Servicio</th><th>Cómo se pregunta</th></tr></thead><tbody><tr><td>Plano de control</td><td><code>GET /salud/vida</code> y <code>GET /salud/lista</code> (el que escribimos nosotros)</td></tr><tr><td>LiteLLM</td><td><code>GET /health/liveliness</code> y <code>GET /health/readiness</code></td></tr><tr><td>Gitea</td><td><code>GET /api/healthz</code></td></tr><tr><td>PostgreSQL</td><td>el comando <code>pg_isready</code></td></tr><tr><td>Temporal</td><td>la interfaz en <code>:8233</code> responde, y <code>temporal operator namespace list</code> contesta</td></tr></tbody></table></div><p><b>El archivo <code>.env.example</code>.</b> La configuración que cambia entre máquinas (direcciones, puertos, claves) no va en el código sino en <b>variables de entorno</b> (valores con nombre que el sistema operativo le entrega a cada programa cuando arranca; el curso de <a href="https://aaramirez.github.io/devops/" target="_blank" rel="noopener">DevOps</a> explica el principio completo). Un archivo <code>.env</code> las reúne para el desarrollo local. Dos reglas lo protegen. El <code>.env</code> real, con las claves de verdad, <b>nunca se versiona</b>: está en <code>.gitignore</code>. Y en su lugar se versiona un <code>.env.example</code>, una copia con los <b>nombres</b> de las variables y valores de ejemplo <b>obviamente falsos</b>, para que cualquiera sepa qué completar:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># .env.example: copia este archivo a .env y reemplaza los valores</span>
+<span class="ln">CONTROL_PLANE_PORT=8080</span>
+<span class="ln">DATABASE_URL=postgres://fabrica:cambiame@127.0.0.1:5432/fabrica</span>
+<span class="ln">LITELLM_BASE_URL=http://127.0.0.1:4000</span>
+<span class="ln">LITELLM_MASTER_KEY=sk-reemplazame</span>
+<span class="ln">TEMPORAL_ADDRESS=127.0.0.1:7233</span>
+<span class="ln">TEMPORAL_TASK_QUEUE=fabrica-misiones</span>
+<span class="ln">GITEA_URL=http://127.0.0.1:3000</span>
+<span class="ln">STAGING_URL=http://127.0.0.1:8081</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La clave de proveedor de modelos real (de OpenAI, Anthropic o el que uses) no aparece ni en el ejemplo: vive en el <code>.env</code> de LiteLLM, que solo conoce la puerta a los modelos. Ningún otro proceso la necesita, y por eso el agente jamás la ve.</p></div><figure class="fig fig-esquema" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 560" style="min-width:780px" role="img" aria-label="Qué hace reproducible el entorno. A la izquierda, el repositorio versionado, con las versiones fijadas: .node-version, pnpm-lock.yaml, requirements.txt, versiones.md, y el archivo .env.example con nombres y valores falsos. A la derecha, el archivo .env real, que solo existe en la máquina y está en .gitignore. Los procesos de la fábrica toman las versiones del repositorio y los valores del .env. Abajo, los pasos de un colaborador nuevo: clonar, copiar .env.example a .env, completar las claves, instalar con el lockfile congelado y correr la prueba de humo">
+<defs>
+<marker id="04-d4-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="04-d4-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="20" y="20" width="530" height="230" rx="12" class="c-enl"/>
+<text x="36" y="46" class="t t-xs t-b k-enl">REPOSITORIO (versionado en Git)</text>
+<rect x="36" y="62" width="498" height="30" rx="7" class="caja"/>
+<text x="48" y="81" class="t t-s t-b t-mono">.node-version</text>
+<text x="300" y="81" class="t t-xs t-m">Node 24</text>
+<rect x="36" y="98" width="498" height="30" rx="7" class="caja"/>
+<text x="48" y="117" class="t t-s t-b t-mono">pnpm-lock.yaml</text>
+<text x="300" y="117" class="t t-xs t-m">todas las dependencias, exactas</text>
+<rect x="36" y="134" width="498" height="30" rx="7" class="caja"/>
+<text x="48" y="153" class="t t-s t-b t-mono">requirements.txt</text>
+<text x="300" y="153" class="t t-xs t-m">litellm==1.113.3 (ejemplo)</text>
+<rect x="36" y="170" width="498" height="30" rx="7" class="caja"/>
+<text x="48" y="189" class="t t-s t-b t-mono">infrastructure/local/versiones.md</text>
+<text x="300" y="189" class="t t-xs t-m">binarios y su origen</text>
+<rect x="36" y="206" width="498" height="30" rx="7" class="caja"/>
+<text x="48" y="225" class="t t-s t-b t-mono">.env.example</text>
+<text x="300" y="225" class="t t-xs t-m">nombres y valores falsos</text>
+<rect x="620" y="20" width="260" height="230" rx="12" class="d-sis"/>
+<text x="636" y="46" class="t t-xs t-b k-sis">.env  (solo en tu máquina)</text>
+<text x="636" y="78" class="t t-s">claves y direcciones reales</text>
+<text x="636" y="98" class="t t-xs t-mono">LITELLM_MASTER_KEY=sk-…</text>
+<text x="636" y="114" class="t t-xs t-mono">DATABASE_URL=postgres://…</text>
+<rect x="636" y="150" width="228" height="70" rx="8" class="caja"/>
+<text x="750" y="175" class="t t-s t-b" text-anchor="middle">está en .gitignore:</text>
+<text x="750" y="193" class="t t-s" text-anchor="middle">nunca llega a Git</text>
+<text x="750" y="210" class="t t-s" text-anchor="middle">ni a ningún agente</text>
+<line x1="550" y1="197" x2="620" y2="197" class="ln s-warm" style="stroke-width:2;stroke-dasharray:5 4" marker-end="url(#04-d4-warm)"/>
+<text x="585" y="186" class="t t-xs k-warm" text-anchor="middle">copiar</text>
+<rect x="250" y="290" width="400" height="60" rx="10" class="c-tra"/>
+<text x="450.0" y="317.0" class="t t-s t-b k-tra" text-anchor="middle">Procesos de la fábrica</text>
+<text x="450.0" y="332.0" class="t t-xs" text-anchor="middle">leen las versiones del repositorio y los valores del .env</text>
+<line x1="285" y1="250" x2="380" y2="290" class="ln" style="stroke-width:1.6" marker-end="url(#04-d4-muted)"/>
+<line x1="750" y1="250" x2="560" y2="290" class="ln" style="stroke-width:1.6" marker-end="url(#04-d4-muted)"/>
+<text x="20" y="390" class="t t-xs t-b t-m">UN COLABORADOR NUEVO, EN CINCO PASOS</text>
+<rect x="20" y="404" width="162" height="76" rx="9" class="caja"/>
+<text x="32" y="426" class="t t-b t-mono k-red">1</text>
+<text x="32" y="446" class="t t-xs t-b t-mono">git clone</text>
+<text x="32" y="466" class="t t-xs t-m">trae el repo</text>
+<line x1="182" y1="442" x2="192" y2="442" class="ln" style="stroke-width:1.4" marker-end="url(#04-d4-muted)"/>
+<rect x="192" y="404" width="162" height="76" rx="9" class="caja"/>
+<text x="204" y="426" class="t t-b t-mono k-red">2</text>
+<text x="204" y="446" class="t t-xs t-b t-mono">cp .env.example .env</text>
+<text x="204" y="466" class="t t-xs t-m">copiar</text>
+<line x1="354" y1="442" x2="364" y2="442" class="ln" style="stroke-width:1.4" marker-end="url(#04-d4-muted)"/>
+<rect x="364" y="404" width="162" height="76" rx="9" class="caja"/>
+<text x="376" y="426" class="t t-b t-mono k-red">3</text>
+<text x="376" y="446" class="t t-xs t-b t-mono">completar claves</text>
+<text x="376" y="466" class="t t-xs t-m">solo las tuyas</text>
+<line x1="526" y1="442" x2="536" y2="442" class="ln" style="stroke-width:1.4" marker-end="url(#04-d4-muted)"/>
+<rect x="536" y="404" width="162" height="76" rx="9" class="caja"/>
+<text x="548" y="426" class="t t-b t-mono k-red">4</text>
+<text x="548" y="446" class="t t-xs t-b t-mono">pnpm install</text>
+<text x="548" y="466" class="t t-xs t-m">con --frozen-lockfile</text>
+<line x1="698" y1="442" x2="708" y2="442" class="ln" style="stroke-width:1.4" marker-end="url(#04-d4-muted)"/>
+<rect x="708" y="404" width="162" height="76" rx="9" class="caja"/>
+<text x="720" y="426" class="t t-b t-mono k-red">5</text>
+<text x="720" y="442" class="t t-xs t-b t-mono">node --env-file=.env</text>
+<text x="720" y="456" class="t t-xs t-b t-mono">tests/integration/</text>
+<text x="720" y="470" class="t t-xs t-b t-mono">humo.ts <tspan class="t-m">· ¿respira?</tspan></text>
+<text x="450" y="520" class="t t-s t-m" text-anchor="middle">Si el paso 5 falla, dice qué servicio falta.</text>
+</svg></div><figcaption><b>De qué está hecho un entorno reproducible.</b> En el centro, el repositorio versionado con todo lo que fija el entorno: <code>.node-version</code>, <code>pnpm-lock.yaml</code>, <code>requirements.txt</code>, <code>versiones.md</code> y <code>.env.example</code>. A la derecha, el <code>.env</code> real (ladrillo), que solo existe en tu máquina y está en <code>.gitignore</code>. Abajo, los procesos que arrancan leyendo ambos: las versiones del repositorio y los valores del <code>.env</code>. A la izquierda, un colaborador nuevo que clona el repositorio, copia <code>.env.example</code> a <code>.env</code> y completa sus claves.</figcaption></figure></section>
+<section><h2>La prueba de humo: servicios saludables y una llamada a un modelo</h2><div class="prose"><p>El primer sprint de una plataforma termina con una pregunta: <b>¿está viva?</b> La <b>prueba de humo</b> (<i>smoke test</i>) responde en segundos. Su nombre viene de la electrónica: se enciende un aparato nuevo y se mira si sale humo. No prueba que todo funcione bien, solo que lo básico respira. El criterio de salida del primer sprint es exactamente esta prueba: <b>servicios saludables y una llamada a un modelo</b>.</p><p>Hace dos cosas. Primero pregunta a cada servicio por su salud, en paralelo, con un plazo corto. Segundo hace una <b>llamada real a un modelo</b> por la puerta, con el alias <code>coding-default</code>, y comprueba que vuelva una respuesta con contenido. Esa segunda comprobación vale más de lo que parece: confirma de una vez que la puerta está arriba, que el alias existe, que la clave del proveedor es válida y que hay salida a internet. Si pasa, la cadena completa de la que dependerán todos los agentes funciona.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// tests/integration/humo.ts: ¿respiran los servicios y contesta un modelo?</span>
+<span class="ln">interface Servicio {</span>
+<span class="ln">  nombre: string;</span>
+<span class="ln">  url: string;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">const servicios: Servicio[] = [</span>
+<span class="ln">  { nombre: "plano de control", url: "http://127.0.0.1:8080/salud/lista" },</span>
+<span class="ln">  { nombre: "puerta a modelos", url: "http://127.0.0.1:4000/health/liveliness" },</span>
+<span class="ln">  { nombre: "temporal (interfaz)", url: "http://127.0.0.1:8233" },</span>
+<span class="ln">  { nombre: "gitea", url: "http://127.0.0.1:3000/api/healthz" },</span>
+<span class="ln">  { nombre: "staging", url: "http://127.0.0.1:8081" },</span>
+<span class="ln">];</span>
+<span class="ln"></span>
+<span class="ln">// fetch lanza «fetch failed»; el motivo real (ECONNREFUSED, por ejemplo) va en e.cause.code</span>
+<span class="ln">function motivo(e: unknown): string {</span>
+<span class="ln">  if (e instanceof Error) {</span>
+<span class="ln">    const causa = e.cause as { code?: string } | undefined;</span>
+<span class="ln">    return causa?.code ?? e.message;</span>
+<span class="ln">  }</span>
+<span class="ln">  return String(e);</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">async function revisar(s: Servicio): Promise&lt;boolean&gt; {</span>
+<span class="ln">  const t0 = performance.now();</span>
+<span class="ln">  try {</span>
+<span class="ln">    const r = await fetch(s.url, { signal: AbortSignal.timeout(3000) });</span>
+<span class="ln">    const ms = Math.round(performance.now() - t0);</span>
+<span class="ln">    console.log(`${r.ok ? "OK   " : "FALLA"} ${s.nombre} (${r.status}, ${ms} ms)`);</span>
+<span class="ln">    return r.ok;</span>
+<span class="ln">  } catch (e) {</span>
+<span class="ln">    console.log(`FALLA ${s.nombre} (${motivo(e)})`);</span>
+<span class="ln">    return false;</span>
+<span class="ln">  }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">async function llamarAlModelo(): Promise&lt;boolean&gt; {</span>
+<span class="ln">  const clave = process.env.LITELLM_MASTER_KEY ?? "";</span>
+<span class="ln">  const t0 = performance.now();</span>
+<span class="ln">  try {</span>
+<span class="ln">    const r = await fetch("http://127.0.0.1:4000/v1/chat/completions", {</span>
+<span class="ln">      method: "POST",</span>
+<span class="ln">      headers: { "content-type": "application/json", authorization: `Bearer ${clave}` },</span>
+<span class="ln">      body: JSON.stringify({</span>
+<span class="ln">        model: "coding-default",</span>
+<span class="ln">        messages: [{ role: "user", content: "Responde solo con la palabra: listo" }],</span>
+<span class="ln">        max_tokens: 10,</span>
+<span class="ln">      }),</span>
+<span class="ln">      signal: AbortSignal.timeout(30000),</span>
+<span class="ln">    });</span>
+<span class="ln">    const datos = (await r.json()) as { choices?: { message?: { content?: string } }[] };</span>
+<span class="ln">    const texto = datos.choices?.[0]?.message?.content?.trim() ?? "";</span>
+<span class="ln">    const ms = Math.round(performance.now() - t0);</span>
+<span class="ln">    console.log(`${r.ok &amp;&amp; texto ? "OK   " : "FALLA"} llamada al modelo coding-default (${r.status}, ${ms} ms): «${texto}»`);</span>
+<span class="ln">    return r.ok &amp;&amp; texto.length &gt; 0;</span>
+<span class="ln">  } catch (e) {</span>
+<span class="ln">    console.log(`FALLA llamada al modelo (${motivo(e)})`);</span>
+<span class="ln">    return false;</span>
+<span class="ln">  }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">const resultados = await Promise.all(servicios.map(revisar));</span>
+<span class="ln">const modelo = await llamarAlModelo();</span>
+<span class="ln">const todo = resultados.every(Boolean) &amp;&amp; modelo;</span>
+<span class="ln">console.log(todo ? "\nPrueba de humo: APROBADA" : "\nPrueba de humo: FALLÓ");</span>
+<span class="ln">process.exitCode = todo ? 0 : 1;</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 66 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con Node 24 (que ejecuta TypeScript sin compilarlo, mientras el código use solo sintaxis de tipos) se corre con <code>node --env-file=.env tests/integration/humo.ts</code>. Cada línea empieza con <code>OK</code> o <code>FALLA</code> y el programa termina con código 0 o 1, de modo que la integración continua puede usarla sin cambios. Con todo en marcha, la salida se ve así (los tiempos son de ejemplo):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">OK    plano de control (200, 14 ms)</span>
+<span class="ln">OK    puerta a modelos (200, 9 ms)</span>
+<span class="ln">OK    temporal (interfaz) (200, 22 ms)</span>
+<span class="ln">OK    gitea (200, 18 ms)</span>
+<span class="ln">OK    staging (200, 6 ms)</span>
+<span class="ln">OK    llamada al modelo coding-default (200, 1240 ms): «listo»</span>
+<span class="ln"></span>
+<span class="ln">Prueba de humo: APROBADA</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Si Gitea estuviera apagado, su línea sería <code>FALLA gitea (ECONNREFUSED)</code>: la función <code>motivo</code> va a buscar el código a <code>e.cause.code</code>, porque el mensaje del propio error solo dice <code>fetch failed</code>. El resumen final diría <code>Prueba de humo: FALLÓ</code> y el programa terminaría con código 1.</p></div><figure class="fig fig-flujo" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 1000 470" style="min-width:900px" role="img" aria-label="La prueba de humo paso a paso. El guion humo.ts lanza en paralelo cinco comprobaciones de salud: plano de control, puerta a modelos, interfaz de Temporal, Gitea y staging. Cuando todas terminan, hace una llamada real al alias coding-default por la puerta a los modelos. Si las seis salen bien termina con código 0 y el primer sprint está cumplido; si alguna falla, imprime cuál y termina con código 1. Abajo, los cuatro mensajes de fallo más comunes y qué suelen indicar">
+<defs>
+<marker id="04-d5-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="04-d5-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="20" y="150" width="130" height="70" rx="10" class="c-red"/>
+<text x="85.0" y="182.0" class="t t-b t-mono k-red" text-anchor="middle">humo.ts</text>
+<text x="85.0" y="197.0" class="t t-xs" text-anchor="middle">el guion</text>
+<rect x="200" y="24" width="190" height="44" rx="10" class="c-enl"/>
+<text x="295.0" y="43.5" class="t t-s t-b k-enl" text-anchor="middle">plano de control</text>
+<text x="295.0" y="57.5" class="t t-xs t-mono" text-anchor="middle">/salud/lista</text>
+<line x1="175" y1="46" x2="200" y2="46" class="ln" style="stroke-width:1.2" marker-end="url(#04-d5-muted)"/>
+<line x1="390" y1="46" x2="415" y2="46" class="ln" style="stroke-width:1.2"/>
+<rect x="200" y="80" width="190" height="44" rx="10" class="c-enl"/>
+<text x="295.0" y="99.5" class="t t-s t-b k-enl" text-anchor="middle">puerta a modelos</text>
+<text x="295.0" y="113.5" class="t t-xs t-mono" text-anchor="middle">/health/liveliness</text>
+<line x1="175" y1="102" x2="200" y2="102" class="ln" style="stroke-width:1.2" marker-end="url(#04-d5-muted)"/>
+<line x1="390" y1="102" x2="415" y2="102" class="ln" style="stroke-width:1.2"/>
+<rect x="200" y="136" width="190" height="44" rx="10" class="c-enl"/>
+<text x="295.0" y="155.5" class="t t-s t-b k-enl" text-anchor="middle">Temporal</text>
+<text x="295.0" y="169.5" class="t t-xs t-mono" text-anchor="middle">interfaz :8233</text>
+<line x1="175" y1="158" x2="200" y2="158" class="ln" style="stroke-width:1.2" marker-end="url(#04-d5-muted)"/>
+<line x1="390" y1="158" x2="415" y2="158" class="ln" style="stroke-width:1.2"/>
+<rect x="200" y="192" width="190" height="44" rx="10" class="c-enl"/>
+<text x="295.0" y="211.5" class="t t-s t-b k-enl" text-anchor="middle">Gitea</text>
+<text x="295.0" y="225.5" class="t t-xs t-mono" text-anchor="middle">/api/healthz</text>
+<line x1="175" y1="214" x2="200" y2="214" class="ln" style="stroke-width:1.2" marker-end="url(#04-d5-muted)"/>
+<line x1="390" y1="214" x2="415" y2="214" class="ln" style="stroke-width:1.2"/>
+<rect x="200" y="248" width="190" height="44" rx="10" class="c-enl"/>
+<text x="295.0" y="267.5" class="t t-s t-b k-enl" text-anchor="middle">staging</text>
+<text x="295.0" y="281.5" class="t t-xs t-mono" text-anchor="middle">:8081</text>
+<line x1="175" y1="270" x2="200" y2="270" class="ln" style="stroke-width:1.2" marker-end="url(#04-d5-muted)"/>
+<line x1="390" y1="270" x2="415" y2="270" class="ln" style="stroke-width:1.2"/>
+<line x1="150" y1="185" x2="175" y2="185" class="ln"/>
+<line x1="175" y1="46" x2="175" y2="270" class="ln"/>
+<line x1="415" y1="46" x2="415" y2="270" class="ln"/>
+<line x1="415" y1="185" x2="440" y2="185" class="ln" style="stroke-width:1.2" marker-end="url(#04-d5-muted)"/>
+<rect x="440" y="120" width="120" height="130" rx="10" class="caja"/>
+<text x="500.0" y="167.0" class="t t-s t-b" text-anchor="middle">esperar a</text>
+<text x="500.0" y="182.0" class="t t-xs" text-anchor="middle">las cinco</text>
+<text x="500.0" y="197.0" class="t t-xs" text-anchor="middle">(en paralelo,</text>
+<text x="500.0" y="212.0" class="t t-xs" text-anchor="middle">plazo de 3 s)</text>
+<rect x="610" y="140" width="170" height="90" rx="10" class="c-apl"/>
+<text x="695.0" y="168.5" class="t t-s t-b k-apl" text-anchor="middle">llamada al modelo</text>
+<text x="695.0" y="182.5" class="t t-xs" text-anchor="middle">alias coding-default</text>
+<text x="695.0" y="196.5" class="t t-xs" text-anchor="middle">por la puerta, :4000</text>
+<text x="695.0" y="210.5" class="t t-xs" text-anchor="middle">plazo de 30 s</text>
+<line x1="560.0" y1="185.0" x2="610.0" y2="185.0" class="ln" style="stroke-width:1.5" marker-end="url(#04-d5-muted)"/>
+<rect x="830" y="60" width="150" height="80" rx="10" class="c-enl"/>
+<text x="905.0" y="89.5" class="t t-s t-b k-enl" text-anchor="middle">código 0</text>
+<text x="905.0" y="104.5" class="t t-xs" text-anchor="middle">primer sprint</text>
+<text x="905.0" y="119.5" class="t t-xs" text-anchor="middle">cumplido</text>
+<rect x="830" y="230" width="150" height="80" rx="10" class="d-sis"/>
+<text x="905.0" y="259.5" class="t t-s t-b k-sis" text-anchor="middle">código 1</text>
+<text x="905.0" y="274.5" class="t t-xs" text-anchor="middle">imprime cuál</text>
+<text x="905.0" y="289.5" class="t t-xs" text-anchor="middle">falló</text>
+<line x1="780.0" y1="150.6" x2="830.0" y2="130.4" class="ln" style="stroke-width:1.5" marker-end="url(#04-d5-muted)"/>
+<line x1="780.0" y1="219.4" x2="830.0" y2="239.6" class="ln" style="stroke-width:1.5" marker-end="url(#04-d5-muted)"/>
+<text x="790" y="112" class="t t-xs t-m" text-anchor="middle">las seis OK</text>
+<text x="790" y="258" class="t t-xs t-m" text-anchor="middle">alguna falla</text>
+<rect x="20" y="340" width="232" height="74" rx="8" class="caja"/>
+<text x="34" y="362" class="t t-s t-b t-mono k-warm">ECONNREFUSED</text>
+<text x="34" y="382" class="t t-xs">el servicio no está arriba</text>
+<text x="34" y="398" class="t t-xs">o el puerto es otro</text>
+<rect x="264" y="340" width="232" height="74" rx="8" class="caja"/>
+<text x="278" y="362" class="t t-s t-b t-mono k-warm">401</text>
+<text x="278" y="382" class="t t-xs">falta o es incorrecta</text>
+<text x="278" y="398" class="t t-xs">la clave del .env</text>
+<rect x="508" y="340" width="232" height="74" rx="8" class="caja"/>
+<text x="522" y="362" class="t t-s t-b t-mono k-warm">404 en el modelo</text>
+<text x="522" y="382" class="t t-xs">el alias coding-default</text>
+<text x="522" y="398" class="t t-xs">no está en la configuración</text>
+<rect x="752" y="340" width="232" height="74" rx="8" class="caja"/>
+<text x="766" y="362" class="t t-s t-b t-mono k-warm">timeout</text>
+<text x="766" y="382" class="t t-xs">sin salida a internet</text>
+<text x="766" y="398" class="t t-xs">o proveedor caído</text>
+<text x="20" y="330" class="t t-xs t-b t-m">CUANDO FALLA, EL MENSAJE ORIENTA</text>
+</svg></div><figcaption><b>La prueba de humo, paso a paso.</b> El guion <code>humo.ts</code> lanza en paralelo cinco comprobaciones de salud (plano de control, puerta a modelos, Temporal, Gitea y staging) y, cuando terminan, una llamada al alias <code>coding-default</code> por la puerta. Un semáforo final reúne los seis resultados: si todos son verdes, el guion termina con código 0 (primer sprint cumplido); si alguno falla, imprime cuál y termina con código 1. A la derecha, el mensaje que cada fallo suele indicar.</figcaption></figure><div class="prose"><p>La prueba no reemplaza a las pruebas de verdad. Tiene un solo trabajo: que cada vez que alguien levante el entorno, pueda decir en diez segundos «está sano» o «esto falta». Es lo primero que corre en una máquina nueva, después de una actualización de versiones y, más adelante, antes de cada prueba de aceptación de punta a punta.</p></div><div class="ml"><b>En la práctica</b><p>Un equipo recién formado pierde media mañana por persona levantando el entorno: una variable que falta, un puerto ocupado por otro programa, una versión de Node distinta. Quien tiene una prueba de humo la corre, ve en rojo «gitea (ECONNREFUSED)», que es el aviso del sistema operativo de que nadie escucha en ese puerto, y sabe a dónde mirar. Y como es un programa, puede correrse en la integración continua para detectar que un cambio de configuración rompió el entorno antes de que lo descubra una persona.</p></div><div class="prose"><p><b>La pieza de la fábrica:</b> Un monorepo con prueba de humo desde el día uno.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué ventaja tiene un monorepo para una fábrica cuyas piezas comparten tipos de datos?</summary><p>Un cambio en un tipo (por ejemplo, un estado de misión) se hace una vez, en un solo pull request, y llega a la API, al worker y a la CLI a la vez, con las pruebas corriendo sobre el conjunto. En repositorios separados habría que publicar versiones y actualizar cada dependencia.</p></details><details><summary>¿Por qué la API y el worker son procesos separados, pero la puerta de herramientas y el gestor de sandboxes son bibliotecas?</summary><p>La API debe responder rápido y estar siempre disponible, mientras que el worker hace trabajo largo y pesado; juntos, uno afectaría al otro. Las demás piezas se importan como módulos: así se evita el costo de contratos de red, despliegues y fallos de comunicación que no se necesitan todavía.</p></details><details><summary>¿Cuándo conviene extraer un módulo a un servicio propio?</summary><p>Cuando necesita escalar por su cuenta, aislar sus fallos o ser desplegado por otro equipo. Como ya está detrás de una interfaz clara, la extracción es una mudanza y no una reescritura.</p></details><details><summary>¿Por qué todos los servicios locales escuchan solo en <code>127.0.0.1</code>?</summary><p>Para que nadie más en tu red pueda conectarse a la base de datos ni a la puerta de modelos mientras desarrollas.</p></details><details><summary>¿Qué diferencia hay entre fijar una versión y usar la última, y qué se versiona de la configuración?</summary><p>Fijar es declarar la versión exacta que se probó (lockfile, <code>.node-version</code>, <code>requirements.txt</code>); usar la última cambia sin avisar. Se versiona <code>.env.example</code>, con nombres y valores falsos; el <code>.env</code> real, con claves, está en <code>.gitignore</code>.</p></details><details><summary>¿Qué comprueba la llamada al modelo dentro de la prueba de humo?</summary><p>Que la puerta a los modelos está arriba, que el alias existe, que la clave del proveedor es válida y que hay salida a internet. Si responde con contenido, la cadena de la que dependerán los agentes funciona.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es una variable de entorno y cómo la lee un programa mientras corre?<small>Pista: busca «environment variables explained».</small></li><li>¿Qué ventajas y qué riesgos tiene distribuir un servicio como un binario de un solo archivo, como Gitea o la CLI de Temporal, en lugar de un contenedor?<small>Pista: busca «single binary deployment vs containers».</small></li><li>¿Para qué sirve un <i>namespace</i> en Temporal y cómo se usan para separar equipos o entornos?<small>Pista: busca «Temporal namespace».</small></li><li>¿Qué sintaxis de TypeScript (como <code>enum</code>) necesita transformarse para ejecutarse y por qué no basta con borrar los tipos?<small>Pista: busca «TypeScript erasableSyntaxOnly enum».</small></li><li>¿Qué es un puerto TCP y qué hace un programa cuando «escucha» en uno?<small>Pista: busca «what is a TCP port listening».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://pnpm.io/workspaces" target="_blank" rel="noopener">pnpm: espacios de trabajo <small>documentación, en inglés</small></a><a class="vid" href="https://martinfowler.com/bliki/MonolithFirst.html" target="_blank" rel="noopener">Monolith First <small>artículo de Martin Fowler, en inglés</small></a><a class="vid" href="https://docs.temporal.io/cli/setup-cli" target="_blank" rel="noopener">Instalar la CLI de Temporal <small>documentación, en inglés</small></a><a class="vid" href="https://nodejs.org/api/typescript.html" target="_blank" rel="noopener">Node.js: ejecutar TypeScript de forma nativa <small>documentación, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/devops/" target="_blank" rel="noopener">DevOps: variables de entorno, salud de los servicios e integración continua <small>curso hermano</small></a><a class="vid" href="https://monorepo.tools" target="_blank" rel="noopener">Monorepo tools <small>sitio comparativo, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const CAPA=[['Interfaz','--d-casa'],['Plano de control','--c-red'],['Orquestación','--c-tra'],['Ejecución de agentes','--c-apl'],['Entrega de software','--c-enl'],['Transversal','--d-sis'],['Apoyo: datos, pruebas y documentos','--d-inet']];
+  const TIPO={proceso:['Proceso (se ejecuta)','--c-red'],lib:['Biblioteca (se importa)','--c-enl'],datos:['Datos y configuración','--c-fis'],apoyo:['Apoyo: pruebas y documentos','--d-inet']};
+  // [ruta, profundidad, capa, tipo, descripción, capítulo, ejemplo]
+  const N0=[
+    ['software-factory/',0,6,'apoyo','La raíz del monorepo: un solo repositorio de Git con todo lo de la fábrica. Aquí viven pnpm-workspace.yaml, pnpm-lock.yaml, .node-version y .env.example.','4','packageManager: pnpm@11\n.env.example sin secretos'],
+    ['apps/',1,6,'apoyo','Los programas que se ejecutan. Cada uno es un espacio de trabajo de pnpm y puede importar paquetes, pero ninguno importa a otro.','4',''],
+    ['apps/control-plane/',2,1,'proceso','El proceso del plano de control: la API HTTP de la fábrica. Atiende pedidos, valida y guarda; responde 202 y no hace trabajo largo.','6','POST /v1/products/:id/missions → 202'],
+    ['apps/cli/',2,0,'proceso','La línea de comandos factory. Traduce una orden a una llamada a la API y muestra el resultado.','6','factory run static-web --request "…"'],
+    ['apps/worker/',2,2,'proceso','El worker del orquestador: ejecuta las actividades de las misiones (lanzar agentes, crear sandboxes, publicar). Es un proceso aparte para no frenar a la API.','11','cola de tareas: fabrica-misiones'],
+    ['packages/',1,6,'apoyo','Los módulos reusables. Son bibliotecas que los procesos importan, no servicios que se llaman por red.','4',''],
+    ['packages/contracts/',2,1,'lib','Tipos y esquemas compartidos: la forma de una misión, de un evento, de una respuesta de la API.','4','EstadoMision, Mision'],
+    ['packages/domain/',2,1,'lib','Las entidades del capítulo 2 y sus reglas: productos, misiones, estados y transiciones permitidas.','2','transición queued → running'],
+    ['packages/registry/',2,1,'lib','Los registros de productos, agentes y skills: carga las fichas YAML, valida y resuelve versiones y huellas.','7','static-web-developer@0.1.0'],
+    ['packages/runtime-opencode/',2,3,'lib','El adaptador que implementa el contrato AgentRuntime sobre un agente de código del mercado, con salida estructurada y cancelación.','8','run({ missionId, taskId, … })'],
+    ['packages/tool-gateway/',2,3,'lib','La puerta de herramientas: valida y autoriza cada acción que pide un agente, con permisos y credenciales de corta duración.','9','invoke({ tool, args, idempotencyKey })'],
+    ['packages/sandbox-manager/',2,3,'lib','Crea y destruye los espacios aislados de trabajo, con límites de CPU, memoria y tiempo, y red cerrada.','10','create({ missionId, baseCommit })'],
+    ['packages/release-engine/',2,4,'lib','Publica releases inmutables y restaura una versión anterior cambiando un puntero.','15','releases/sitio-clinica/r-0001/'],
+    ['packages/observability/',2,5,'lib','Trazas, registros, costos y auditoría que usan todos los demás módulos.','20','AuditEvent, trace_id'],
+    ['factories/',1,6,'apoyo','Lo que sabe cada línea de producción. Son datos, no código que se importe: el registro los carga.','12',''],
+    ['factories/static-web/agents/',2,3,'datos','Las definiciones de los agentes de la fábrica de sitios estáticos (YAML).','12','static-web-developer.yaml'],
+    ['factories/static-web/skills/',2,3,'datos','Los skills: objetivo, procedimiento, restricciones y casos de evaluación, en Markdown.','12','static-web/SKILL.md'],
+    ['factories/static-web/workflows/',2,2,'datos','Las definiciones de los flujos: create, onboard, update, fix, dependency-update, rollback y monitor.','13','create.yaml'],
+    ['factories/static-web/quality-gates/',2,4,'datos','Las puertas de calidad de la línea: enlaces, accesibilidad, rendimiento, secretos.','14','links.yaml'],
+    ['factories/static-web/templates/',2,4,'datos','Las plantillas y el sistema de diseño de partida de los sitios.','12','astro-base/'],
+    ['infrastructure/',1,6,'apoyo','Cómo se prepara el entorno local. En este curso no hay contenedores: son scripts, configuración y la lista de versiones.','4',''],
+    ['infrastructure/local/',2,6,'datos','Scripts para arrancar los servicios y el archivo versiones.md con las versiones fijadas.','4','versiones.md'],
+    ['infrastructure/litellm/',2,3,'datos','La configuración de la puerta a los modelos: los alias coding-default y general-default y sus respaldos.','5','config.yaml'],
+    ['infrastructure/web/',2,4,'datos','La configuración del servidor web que sirve staging y producción desde releases/.','15','servidor de archivos estáticos'],
+    ['migrations/',1,1,'datos','Los cambios ordenados de la base de datos de PostgreSQL, uno por archivo.','6','0001_crear_productos.sql'],
+    ['tests/',1,6,'apoyo','Las pruebas del propio código de la fábrica.','4',''],
+    ['tests/unit/',2,6,'apoyo','Pruebas de piezas sueltas, rápidas y sin servicios.','4',''],
+    ['tests/integration/',2,6,'apoyo','Pruebas que usan los servicios locales. Aquí vive la prueba de humo.','4','humo.ts'],
+    ['tests/e2e/',2,6,'apoyo','Pruebas de punta a punta: crear un sitio, actualizarlo, restaurar una versión.','21',''],
+    ['docs/adr/',1,6,'apoyo','Las decisiones de arquitectura escritas, una por archivo y numeradas.','3','0001-temporal-para-orquestar.md']
+  ];
+  const NUEVAS=['agents','skills','workflows','quality-gates','templates'].map(c=>['factories/web-app/'+c+'/',2,[3,3,2,4,4][['agents','skills','workflows','quality-gates','templates'].indexOf(c)],'datos','Lo mismo que en static-web, pero para aplicaciones web con base de datos y autenticación: son archivos de datos de la nueva línea.','23','',true]);
+  let N=N0,agregada=false,sel='software-factory/';
+  function lista(){if(!agregada)return N0;const i=N0.findIndex(n=>n[0]==='factories/static-web/templates/');return N0.slice(0,i+1).concat(NUEVAS,N0.slice(i+1));}
+  function color(n){return $('#f4a-modo').value==='capa'?CAPA[n[2]][1]:TIPO[n[3]][1];}
+  function ley(){const m=$('#f4a-modo').value==='capa'?CAPA:Object.values(TIPO);$('#f4a-ley').innerHTML=m.map(c=>`<span><i style="background:var(${c[1]})"></i>${c[0]}</span>`).join('');}
+  function arbol(){
+    $('#f4a-arbol').innerHTML=N.map((n,i)=>{const igual=agregada&&!n[7]&&(n[0].startsWith('apps/')||n[0].startsWith('packages/'));return `<button type="button" role="treeitem" data-i="${i}" class="${n[0]===sel?'sel':''}${n[7]?' nuevo':''}${igual?' igual':''}" style="padding-left:${8+n[1]*18}px;--k:var(${color(n)})"><i></i>${n[0]}${n[7]?' <em>nuevo</em>':''}${igual?' <small>sin cambios</small>':''}</button>`;}).join('');
+  }
+  function ficha(){
+    const n=N.find(x=>x[0]===sel)||N[0];
+    $('#f4a-ficha').innerHTML=`<h4>${n[0]}</h4><div class="datos"><b>Capa</b><span>${CAPA[n[2]][0]}</span><b>Tipo</b><span>${TIPO[n[3]][0]}</span><b>Capítulo</b><span>${n[5]}</span></div><div class="readout texto">${n[4]}</div>${n[6]?`<code class="ej">${n[6]}</code>`:''}${n[3]==='datos'&&n[0].startsWith('factories/')?'<div class="readout texto"><span class="ok">Agregar una fábrica nueva (web-app, mobile) es crear una carpeta aquí, sin tocar apps/ ni packages/.</span></div>':''}${n[7]?'<div class="readout texto"><span class="ok">Carpeta nueva: es la única parte del repositorio que crece al agregar la fábrica.</span></div>':''}${agregada&&!n[7]&&(n[0].startsWith('apps/')||n[0].startsWith('packages/'))?'<div class="readout texto"><span class="ok">Sin cambios: la fábrica web-app se configura sobre la plataforma que ya existe.</span></div>':''}${n[0]==='apps/'?'<div class="readout texto"><span class="warn">Regla de dependencias: apps depende de packages; packages nunca depende de apps; las apps no dependen entre sí.</span></div>':''}`;
+  }
+  $('#f4a-arbol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=N[+b.dataset.i][0];arbol();ficha();});
+  $('#f4a-modo').addEventListener('change',()=>{ley();arbol();});
+  function cons(){$('#f4a-cons').innerHTML=agregada?'<span class="ok">Se agregaron 5 carpetas, todas dentro de <code>factories/web-app/</code>. Las carpetas <code>apps/</code> y <code>packages/</code> no cambian: el código de la plataforma sigue igual.</span>':'<span>Pulsa el botón para ver qué carpetas cambian cuando llega una fábrica nueva.</span>';}
+  $('#f4a-web').addEventListener('click',()=>{agregada=!agregada;N=lista();$('#f4a-web').setAttribute('aria-pressed',agregada);$('#f4a-web').textContent=agregada?'Quitar la fábrica web-app':'Agregar la fábrica web-app';if(!N.some(n=>n[0]===sel))sel='software-factory/';cons();arbol();ficha();});
+  cons();ley();arbol();ficha();
+})();
+</script>
+</body>
+</html>

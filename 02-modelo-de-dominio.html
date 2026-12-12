@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El modelo de dominio · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="modelo-de-dominio">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 26</span><h1>El modelo de dominio: plataforma, fábrica, producto y misión</h1><p class="lede">Antes de escribir una línea de la fábrica hay que ponerse de acuerdo en las palabras: qué es un producto, qué es una misión, qué es un release y en qué estados puede estar cada cosa. Ese vocabulario, escrito como datos, es el modelo de dominio.</p><p class="descargas"><a href="02-modelo-de-dominio.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>El producto como entidad central: permanente, mientras las misiones son temporales</h2><div class="prose"><p>Un <b>modelo de dominio</b> (<i>domain model</i>) es la lista de las cosas de las que trata un sistema, con sus datos y sus relaciones. No es todavía una base de datos ni una API (la puerta por la que un programa le pide cosas a otro): es el vocabulario común. Si Gaspar, Lucía y los agentes de la fábrica llaman «proyecto» a tres cosas distintas, nada de lo que se construya después va a encajar.</p><p>La decisión más importante del modelo es qué entidad va al centro. Una fábrica pensada alrededor del <b>código</b> pondría en el centro el repositorio: cada pedido sería un cambio en un repositorio. Una fábrica pensada alrededor del <b>proyecto</b> pondría el pedido y lo daría por terminado cuando se entrega. La fábrica de este curso pone en el centro el <b>producto</b> (<i>product</i>): la cosa que existe en el mundo, que tiene usuarios, que se publica en entornos y que <b>sigue viva después de cada entrega</b>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una casa y sus obras. La casa existe años: tiene dueño, dirección, planos, instalaciones y un historial. Las obras son temporales: «pintar la fachada», «cambiar la caldera», «arreglar la gotera». Cada obra tiene un presupuesto y un final, y deja huella en la casa, pero la casa no desaparece cuando termina la obra. Si el sistema solo conociera obras, cada una empezaría de cero, sin saber qué se hizo antes. Si conoce la casa, cada obra parte de su estado actual.</p></div><div class="prose"><p>En Código Ejemplo, <code>sitio-clinica</code> es la casa: el sitio corporativo de Clínica Ejemplo. Las misiones son las obras: M-0001 lo construye, M-0002 le agrega la sección de Vacunación, M-0003 arregla un enlace roto. El producto permanece; las misiones pasan, y cada una deja un <b>release</b>, una versión publicada, en la historia del producto.</p></div><figure class="fig fig-esquema" id="02-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:780px" role="img" aria-label="Un producto y sus misiones en el tiempo. Arriba una barra larga, el producto sitio-clinica, que dura de principio a fin. En una fila, cinco misiones cortas: M-0001 create, M-0002 update, M-0003 fix, M-0004 dependency-update y M-0005 rollback. Cada una de las cuatro primeras deja un release, de r-0001 a r-0004. Abajo, el puntero actual: apunta a r-0001, luego r-0002, r-0003, r-0004 y, después de M-0005, vuelve a r-0003">
+<defs>
+<marker id="02-d1-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="02-d1-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<rect x="20" y="40" width="860" height="34" rx="8" class="c-enl"/>
+<text x="34" y="62" class="t t-s t-b k-enl">PRODUCTO sitio-clinica: permanente, con su repositorio, su perfil y sus políticas</text>
+<text x="20" y="30" class="t t-xs t-m">tiempo →</text>
+<text x="20" y="112" class="t t-xs t-b k-fis">MISIONES: temporales, cada una con su principio y su final</text>
+<rect x="40" y="122" width="110" height="44" rx="8" class="c-fis"/>
+<text x="95.0" y="142" class="t t-s t-b k-fis" text-anchor="middle">M-0001</text>
+<text x="95.0" y="157" class="t t-xs" text-anchor="middle">create</text>
+<rect x="190" y="122" width="80" height="44" rx="8" class="c-fis"/>
+<text x="230.0" y="142" class="t t-s t-b k-fis" text-anchor="middle">M-0002</text>
+<text x="230.0" y="157" class="t t-xs" text-anchor="middle">update</text>
+<rect x="310" y="122" width="70" height="44" rx="8" class="c-fis"/>
+<text x="345.0" y="142" class="t t-s t-b k-fis" text-anchor="middle">M-0003</text>
+<text x="345.0" y="157" class="t t-xs" text-anchor="middle">fix</text>
+<rect x="420" y="122" width="120" height="44" rx="8" class="c-fis"/>
+<text x="480.0" y="142" class="t t-s t-b k-fis" text-anchor="middle">M-0004</text>
+<text x="480.0" y="157" class="t t-xs" text-anchor="middle">dependency-update</text>
+<rect x="590" y="122" width="90" height="44" rx="8" class="c-fis"/>
+<text x="635.0" y="142" class="t t-s t-b k-fis" text-anchor="middle">M-0005</text>
+<text x="635.0" y="157" class="t t-xs" text-anchor="middle">rollback</text>
+<text x="20" y="210" class="t t-xs t-b k-enl">RELEASES: versiones inmutables</text>
+<rect x="120" y="222" width="60" height="30" rx="7" class="c-enl"/>
+<text x="150" y="242" class="t t-s t-mono t-b k-enl" text-anchor="middle">r-0001</text>
+<line x1="150" y1="166" x2="150" y2="222" class="ln ln-d"/>
+<rect x="240" y="222" width="60" height="30" rx="7" class="c-enl"/>
+<text x="270" y="242" class="t t-s t-mono t-b k-enl" text-anchor="middle">r-0002</text>
+<line x1="270" y1="166" x2="270" y2="222" class="ln ln-d"/>
+<rect x="350" y="222" width="60" height="30" rx="7" class="c-enl"/>
+<text x="380" y="242" class="t t-s t-mono t-b k-enl" text-anchor="middle">r-0003</text>
+<line x1="380" y1="166" x2="380" y2="222" class="ln ln-d"/>
+<rect x="510" y="222" width="60" height="30" rx="7" class="c-enl"/>
+<text x="540" y="242" class="t t-s t-mono t-b k-enl" text-anchor="middle">r-0004</text>
+<line x1="540" y1="166" x2="540" y2="222" class="ln ln-d"/>
+<line x1="635" y1="166" x2="635" y2="300" class="ln ln-d"/>
+<text x="20" y="292" class="t t-xs t-b k-red">PUNTERO «actual»: qué versión sirve el entorno</text>
+<rect x="150" y="304" width="118" height="36" rx="6" class="c-red"/>
+<text x="210.0" y="327" class="t t-s t-mono t-b k-red" text-anchor="middle">r-0001</text>
+<rect x="270" y="304" width="108" height="36" rx="6" class="c-red"/>
+<text x="325.0" y="327" class="t t-s t-mono t-b k-red" text-anchor="middle">r-0002</text>
+<rect x="380" y="304" width="158" height="36" rx="6" class="c-red"/>
+<text x="460.0" y="327" class="t t-s t-mono t-b k-red" text-anchor="middle">r-0003</text>
+<rect x="540" y="304" width="93" height="36" rx="6" class="d-sis"/>
+<text x="587.5" y="327" class="t t-s t-mono t-b k-sis" text-anchor="middle">r-0004</text>
+<rect x="635" y="304" width="223" height="36" rx="6" class="c-red"/>
+<text x="747.5" y="327" class="t t-s t-mono t-b k-red" text-anchor="middle">r-0003</text>
+<text x="635" y="362" class="t t-s t-b k-warm" text-anchor="middle">M-0005 cambia el puntero de vuelta: no regenera nada</text>
+<text x="450" y="400" class="t t-s t-m" text-anchor="middle">El producto nunca se «termina»: solo cambian sus versiones.</text>
+</svg></div><figcaption><b>Un producto, muchas misiones.</b> La línea gruesa de arriba es <code>sitio-clinica</code>: dura de principio a fin. Debajo, cada misión es un tramo corto con su inicio y su final, y deja un release en la línea de abajo, que va de <code>r-0001</code> a <code>r-0004</code>. M-0005, la restauración, no genera un release nuevo: mueve el puntero de vuelta a <code>r-0003</code>. El producto nunca se «termina»; solo cambian sus versiones.</figcaption></figure><div class="prose"><p>Esta decisión tiene consecuencias prácticas. Como el producto es permanente, <b>la memoria vive en él</b>: su repositorio, su perfil tecnológico, sus políticas, su historial de releases. Una misión nueva no tiene que preguntarle a nadie qué <i>framework</i> (el armazón de programación sobre el que está hecho) usa el sitio ni quién aprueba producción: lo lee del producto. Y como las misiones son temporales, se pueden contar, medir, cancelar y auditar una por una sin tocar al producto.</p></div></section>
+<section><h2>Factory, Product, Environment y Mission</h2><div class="prose"><p>Las cuatro entidades de más arriba. Cada una con los campos mínimos que necesita y con quién es dueño de quién.</p><div class="tbl"><table><thead><tr><th>Entidad</th><th>Qué es</th><th>Campos mínimos</th><th>Ejemplo</th></tr></thead><tbody><tr><td><b>Factory</b> (fábrica)</td><td>Una línea de producción registrada en la plataforma</td><td><code>id</code>, <code>nombre</code>, <code>versión</code>, <code>capacidades</code>, <code>workflows permitidos</code></td><td><code>static-web</code> 0.1.0</td></tr><tr><td><b>Product</b> (producto)</td><td>Lo que se mantiene vivo</td><td><code>id</code>, <code>factory_id</code>, <code>owner</code>, <code>repositorio</code>, <code>rama</code>, <code>estado</code>, <code>perfil tecnológico</code>, <code>políticas</code></td><td><code>sitio-clinica</code></td></tr><tr><td><b>Environment</b> (entorno)</td><td>Un destino donde corre una versión del producto</td><td><code>id</code>, <code>product_id</code>, <code>tipo</code>, <code>destino</code>, <code>release actual</code></td><td><code>staging</code> (el entorno de pruebas) de <code>sitio-clinica</code></td></tr><tr><td><b>Mission</b> (misión)</td><td>Un pedido de trabajo sobre un producto</td><td><code>id</code>, <code>product_id</code>, <code>tipo</code>, <code>objetivo</code>, <code>criterios</code>, <code>base_commit</code>, <code>presupuesto</code>, <code>estado</code>, <code>idempotency_key</code></td><td>M-0002</td></tr></tbody></table></div><p>Un detalle de la tabla: <code>base_commit</code> es el <i>commit</i>, un punto guardado del historial de Git, desde el que parte la misión. Las relaciones se leen con facilidad: <b>una fábrica tiene muchos productos; un producto tiene muchos entornos, muchas misiones y muchos releases</b>. Un producto pertenece a una sola fábrica. Si algún día <code>pagina-rocio</code> necesita pasar de <code>static-web</code> a una fábrica con CMS (un panel para que el cliente edite sus contenidos), será una <b>migración explícita</b>, una misión en sí misma, y no un cambio de un campo en una tabla.</p><p>Una <b>misión</b> tiene un <code>tipo</code> que decide qué flujo de trabajo corre: <code>create</code> (producto nuevo), <code>onboard</code> (incorporar uno existente sin tocarlo), <code>update</code> (agregar o cambiar algo), <code>fix</code> (corregir un defecto), <code>dependency-update</code> (actualizar una dependencia) y <code>rollback</code> (restaurar una versión anterior). Así se ve el pedido de M-0002, la sección de Vacunación, tal como llega a la API de la fábrica:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "type": "update",</span>
+<span class="ln">  "objective": "Agrega la sección de Vacunación con su horario",</span>
+<span class="ln">  "acceptance": [</span>
+<span class="ln">    "La página /servicios/vacunacion existe y aparece en el menú",</span>
+<span class="ln">    "Muestra la duración de 15 minutos y el precio de 10 USD",</span>
+<span class="ln">    "Los enlaces internos siguen sin romperse"</span>
+<span class="ln">  ],</span>
+<span class="ln">  "environment": "staging",</span>
+<span class="ln">  "budgetUsd": 5,</span>
+<span class="ln">  "idempotencyKey": "sitio-clinica-servicios-001"</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Tres campos merecen atención. <code>acceptance</code> son los <b>criterios de aceptación</b> (<i>acceptance criteria</i>): cosas que se pueden comprobar. Una misión sin criterios comprobables no se puede dar por terminada ni calificar de forma independiente. <code>budgetUsd</code> es el tope de gasto en modelos para esta misión: cuando se agota, la ejecución se detiene. Y <code>idempotencyKey</code> es la clave que impide crear dos veces la misma misión si el pedido se repite por un error de red; el capítulo 6 la usa a fondo.</p></div><figure class="fig fig-esquema" id="02-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 500" style="min-width:700px" role="img" aria-label="Diagrama entidad-relación del modelo de dominio con dieciséis entidades en cinco zonas de color. Catálogo: Factory, WorkflowDefinition, AgentDefinition, Skill y Tool. Producto: Product, Environment y Mission. Ejecución: WorkflowRun y TaskRun. Resultado: Artifact, Release y Deployment. Gobierno: Event, Approval y AuditEvent. Una fábrica tiene muchos productos; un producto tiene entornos, misiones, releases y eventos; una misión tiene ejecuciones de flujo y aprobaciones; una ejecución tiene tareas; una tarea produce artefactos; un artefacto da lugar a un release; un release se despliega en entornos. AuditEvent registra lo que hacen todas las demás">
+<defs>
+<marker id="02-d2-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<line x1="170.0" y1="40.0" x2="210.0" y2="40.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="190.0" y="35.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="360.0" y1="40.0" x2="400.0" y2="40.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="380.0" y="35.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="285.0" y1="60.0" x2="285.0" y2="100.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="285.0" y="75.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="360.0" y1="55.8" x2="590.0" y2="104.2" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="475.0" y="75.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="332.5" y1="60.0" x2="427.5" y2="100.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="380.0" y="75.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="400.0" y1="120.0" x2="360.0" y2="120.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="380.0" y="115.0" class="t t-xs t-m" text-anchor="middle">origina</text>
+<line x1="285.0" y1="140.0" x2="285.0" y2="180.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="285.0" y="155.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="170.0" y1="200.0" x2="210.0" y2="200.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="190.0" y="195.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="285.0" y1="220.0" x2="285.0" y2="260.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="285.0" y="235.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="210.0" y1="120.0" x2="170.0" y2="120.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="190.0" y="115.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="170.0" y1="280.0" x2="210.0" y2="280.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="190.0" y="275.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="95.0" y1="300.0" x2="95.0" y2="340.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="95.0" y="315.0" class="t t-xs t-m" text-anchor="middle">N:M</text>
+<line x1="285.0" y1="300.0" x2="285.0" y2="340.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="285.0" y="315.0" class="t t-xs t-m" text-anchor="middle">usa</text>
+<line x1="360.0" y1="280.0" x2="400.0" y2="280.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="380.0" y="275.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="498.8" y1="260.0" x2="641.2" y2="140.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="570.0" y="195.0" class="t t-xs t-m" text-anchor="middle">1:1</text>
+<line x1="665.0" y1="100.0" x2="665.0" y2="60.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="665.0" y="75.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<line x1="550.0" y1="40.0" x2="590.0" y2="40.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d2-muted)"/>
+<text x="570.0" y="35.0" class="t t-xs t-m" text-anchor="middle">1:N</text>
+<rect x="20" y="20" width="150" height="40" rx="9" class="c-tra"/>
+<text x="95.0" y="45" class="t t-s t-b t-mono k-tra" text-anchor="middle">Factory</text>
+<rect x="210" y="20" width="150" height="40" rx="9" class="c-enl"/>
+<text x="285.0" y="45" class="t t-s t-b t-mono k-enl" text-anchor="middle">Product</text>
+<rect x="400" y="20" width="150" height="40" rx="9" class="c-enl"/>
+<text x="475.0" y="45" class="t t-s t-b t-mono k-enl" text-anchor="middle">Environment</text>
+<rect x="590" y="20" width="150" height="40" rx="9" class="c-fis"/>
+<text x="665.0" y="45" class="t t-s t-b t-mono k-fis" text-anchor="middle">Deployment</text>
+<rect x="20" y="100" width="150" height="40" rx="9" class="d-sis"/>
+<text x="95.0" y="125" class="t t-s t-b t-mono k-sis" text-anchor="middle">Approval</text>
+<rect x="210" y="100" width="150" height="40" rx="9" class="c-enl"/>
+<text x="285.0" y="125" class="t t-s t-b t-mono k-enl" text-anchor="middle">Mission</text>
+<rect x="400" y="100" width="150" height="40" rx="9" class="d-sis"/>
+<text x="475.0" y="125" class="t t-s t-b t-mono k-sis" text-anchor="middle">Event</text>
+<rect x="590" y="100" width="150" height="40" rx="9" class="c-fis"/>
+<text x="665.0" y="125" class="t t-s t-b t-mono k-fis" text-anchor="middle">Release</text>
+<rect x="20" y="180" width="150" height="40" rx="9" class="c-tra"/>
+<text x="95.0" y="205" class="t t-s t-b t-mono k-tra" text-anchor="middle">WorkflowDefinition</text>
+<rect x="210" y="180" width="150" height="40" rx="9" class="c-red"/>
+<text x="285.0" y="205" class="t t-s t-b t-mono k-red" text-anchor="middle">WorkflowRun</text>
+<rect x="20" y="260" width="150" height="40" rx="9" class="c-tra"/>
+<text x="95.0" y="285" class="t t-s t-b t-mono k-tra" text-anchor="middle">AgentDefinition</text>
+<rect x="210" y="260" width="150" height="40" rx="9" class="c-red"/>
+<text x="285.0" y="285" class="t t-s t-b t-mono k-red" text-anchor="middle">TaskRun</text>
+<rect x="400" y="260" width="150" height="40" rx="9" class="c-fis"/>
+<text x="475.0" y="285" class="t t-s t-b t-mono k-fis" text-anchor="middle">Artifact</text>
+<rect x="20" y="340" width="150" height="40" rx="9" class="c-tra"/>
+<text x="95.0" y="365" class="t t-s t-b t-mono k-tra" text-anchor="middle">Skill</text>
+<rect x="210" y="340" width="150" height="40" rx="9" class="c-tra"/>
+<text x="285.0" y="365" class="t t-s t-b t-mono k-tra" text-anchor="middle">Tool</text>
+<rect x="20" y="420" width="720" height="40" rx="9" class="d-sis"/>
+<text x="380" y="445" class="t t-s t-b t-mono k-sis" text-anchor="middle">AuditEvent: registra lo que hace cualquiera de las demás</text>
+<text x="770" y="20" class="t t-xs t-b t-m">ZONAS</text>
+<rect x="770" y="30" width="22" height="16" rx="4" class="c-tra"/>
+<text x="800" y="43" class="t t-s">Catálogo</text>
+<rect x="770" y="56" width="22" height="16" rx="4" class="c-enl"/>
+<text x="800" y="69" class="t t-s">Producto</text>
+<rect x="770" y="82" width="22" height="16" rx="4" class="c-red"/>
+<text x="800" y="95" class="t t-s">Ejecución</text>
+<rect x="770" y="108" width="22" height="16" rx="4" class="c-fis"/>
+<text x="800" y="121" class="t t-s">Resultado</text>
+<rect x="770" y="134" width="22" height="16" rx="4" class="d-sis"/>
+<text x="800" y="147" class="t t-s">Gobierno</text>
+</svg></div><figcaption><b>El modelo de dominio de un vistazo.</b> Las entidades de la fábrica agrupadas en cinco zonas de color: catálogo (fábrica y definiciones versionadas), producto (producto, entornos y misiones), ejecución (workflows y tareas), resultado (artefactos, releases y despliegues) y gobierno (eventos, aprobaciones y auditoría). Cada línea es una relación de uno a muchos, de la entidad de arriba hacia la de abajo. El laboratorio siguiente permite recorrerlo entidad por entidad.</figcaption></figure><div class="prose"><p>Esta es la vista completa. Haz clic en cada entidad: el laboratorio muestra sus campos, de quién depende, qué otras entidades dependen de ella y un ejemplo del curso.</p></div><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El diagrama entidad-relación interactivo: haz clic en una entidad y mira sus campos y relaciones</h3></div><p class="hint">Cada recuadro es una entidad del modelo. Al elegir una, se iluminan las relaciones que entran y salen, y a la derecha aparecen sus campos y un ejemplo con <code>sitio-clinica</code>. Usa el filtro para ver una sola zona.</p><style>
+[id="02-lab-1"] .f2a-fil{display:flex;flex-wrap:wrap;gap:6px}
+[id="02-lab-1"] .f2a-svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="02-lab-1"] .f2a-e{cursor:pointer}
+[id="02-lab-1"] .f2a-e rect{fill:var(--card);stroke-width:1.6;transition:opacity .2s,stroke-width .2s}
+[id="02-lab-1"] .f2a-e text{font:700 12.5px var(--f-mono);fill:var(--ink);pointer-events:none}
+[id="02-lab-1"] .f2a-e.sel rect{stroke-width:3.4}
+[id="02-lab-1"] .f2a-e.apag{opacity:.25}
+[id="02-lab-1"] .f2a-e:focus-visible rect{stroke:var(--accent);stroke-width:3}
+[id="02-lab-1"] .f2a-r{stroke:var(--muted);stroke-width:1.4;fill:none;transition:opacity .2s}
+[id="02-lab-1"] .f2a-r.apag{opacity:.12}
+[id="02-lab-1"] .f2a-r.on{stroke:var(--warm);stroke-width:2.6}
+[id="02-lab-1"] .f2a-rl{font:600 10px var(--f-display);fill:var(--muted);text-anchor:middle;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+[id="02-lab-1"] .f2a-rl.on{fill:var(--warm)}
+[id="02-lab-1"] .f2a-rl.apag{opacity:.15}
+[id="02-lab-1"] .f2a-ficha{display:grid;gap:8px}
+[id="02-lab-1"] .f2a-ficha h4{margin:0;font:700 1.05rem var(--f-mono)}
+[id="02-lab-1"] .f2a-ficha .z{font:700 .68rem var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+[id="02-lab-1"] .f2a-ficha ul{margin:0;padding-left:18px;display:grid;gap:2px;font:500 .84rem var(--f-mono)}
+[id="02-lab-1"] .f2a-ficha .s{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="02-lab-1"] .f2a-ficha .ej{font:500 .84rem var(--f-body);background:var(--paper);border-radius:6px;padding:6px 9px}
+[id="02-lab-1"] .f2a-ficha button{font:600 .8rem var(--f-mono);padding:2px 8px}
+@media (prefers-reduced-motion: reduce){[id="02-lab-1"] .f2a-e rect,[id="02-lab-1"] .f2a-r{transition:none}}
+</style>
+<div class="opciones"><label>Mostrar
+  <select id="f2a-zona"><option value="todas">Todas las entidades</option><option value="catalogo">Catálogo: fábricas y definiciones</option><option value="producto">Producto: producto, entornos y misiones</option><option value="ejecucion">Ejecución: workflows y tareas</option><option value="resultado">Resultado: artefactos, releases y despliegues</option><option value="gobierno">Gobierno: eventos, aprobaciones y auditoría</option></select></label></div>
+<div class="split">
+  <svg class="f2a-svg" id="f2a-svg" viewBox="0 0 760 500" role="group" aria-label="Diagrama entidad-relación del modelo de dominio de la fábrica: dieciséis entidades agrupadas en cinco zonas y sus relaciones de uno a muchos"></svg>
+  <div class="f2a-ficha" id="f2a-ficha" aria-live="polite"></div>
+</div></div></section>
+<section><h2>WorkflowDefinition, WorkflowRun y TaskRun</h2><div class="prose"><p>Una misión no es solo un registro: se <b>ejecuta</b>. Para describir esa ejecución el modelo usa tres entidades encadenadas, que conviene no confundir.</p><p><b>WorkflowDefinition</b> (definición de flujo de trabajo) es la receta: una lista de pasos con sus condiciones, escrita una vez y versionada. Por ejemplo, <code>create@0.1.0</code> dice que primero se escribe la especificación, luego se pide aprobar el alcance, luego se diseña, se construye, se revisa y así hasta publicar. Es un dato, no una ejecución.</p><p><b>WorkflowRun</b> (ejecución de un flujo) es una vez que la receta se corrió para una misión concreta. Guarda qué versión de la definición se usó y el identificador que le dio el orquestador (el motor que lleva la misión paso a paso y recuerda dónde va) a esa ejecución (<code>temporal_id</code>). Una misión puede tener más de una ejecución si, por ejemplo, la primera falló por un error de infraestructura y hubo que reintentarla desde cero.</p><p><b>TaskRun</b> (ejecución de una tarea) es un paso dentro de una ejecución: «el agente <code>static-web-developer</code> construye el sitio». Guarda el agente y su versión, las entradas, las salidas, el número de intento y el estado. Si el desarrollador entrega, la revisión independiente lo rechaza y vuelve a intentarlo, hay dos TaskRun para el mismo paso.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una receta de cocina, una tarde cocinando y cada paso de esa tarde. La receta es la definición: está escrita en un libro y no cambia mientras cocinas. La ejecución es la tarde en que la hiciste, con la fecha, los ingredientes que usaste y el resultado. Cada tarea es un paso concreto («batir los huevos»): si se te cae el bol, lo repites y quedan dos intentos de la misma tarea.</p></div><figure class="fig fig-flujo" id="02-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:780px" role="img" aria-label="Árbol de la misión M-0001. La misión tiene una ejecución del flujo create@0.1.0, y esta tiene seis tareas en orden: product-analyst, designer, static-web-developer en el intento 1, qa-reviewer en su primera vuelta, que rechaza por un enlace roto, static-web-developer en el intento 2 y qa-reviewer en su segunda vuelta, que aprueba. Cada tarea lista su salida: spec.json, diseño, commit, informe con el enlace roto, commit corregido e informe de calidad. Abajo a la izquierda, la definición create@0.1.0 sigue intacta y se usa en todas las misiones futuras">
+<defs>
+<marker id="02-d3-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="02-d3-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<text x="20" y="24" class="t t-xs t-b k-fis">MISIÓN</text>
+<text x="250" y="24" class="t t-xs t-b k-red">EJECUCIÓN DEL FLUJO</text>
+<text x="520" y="24" class="t t-xs t-b k-apl">TAREAS, EN ORDEN</text>
+<text x="760" y="24" class="t t-xs t-b t-m">SALIDA</text>
+<rect x="20" y="190" width="180" height="60" rx="10" class="c-fis"/>
+<text x="110.0" y="217.0" class="t t-b t-mono k-fis" text-anchor="middle">Mission M-0001</text>
+<text x="110.0" y="232.0" class="t t-s" text-anchor="middle">create · 5 USD</text>
+<rect x="250" y="190" width="210" height="60" rx="10" class="c-red"/>
+<text x="355.0" y="210.5" class="t t-b t-mono k-red" text-anchor="middle">WorkflowRun</text>
+<text x="355.0" y="224.5" class="t t-xs" text-anchor="middle">create@0.1.0</text>
+<text x="355.0" y="238.5" class="t t-xs" text-anchor="middle">id del orquestador: mission-M-0001</text>
+<line x1="200.0" y1="220.0" x2="250.0" y2="220.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d3-muted)"/>
+<rect x="520" y="40" width="200" height="50" rx="10" class="c-apl"/>
+<text x="620.0" y="62" class="t t-s t-b t-mono k-apl" text-anchor="middle">product-analyst</text>
+<text x="620.0" y="78" class="t t-xs" text-anchor="middle">intento 1 · ok</text>
+<text x="735" y="70" class="t t-s t-b">spec.json</text>
+<line x1="460.0" y1="220.0" x2="520.0" y2="65" class="ln" style="stroke-width:1.5" marker-end="url(#02-d3-muted)"/>
+<rect x="520" y="102" width="200" height="50" rx="10" class="c-apl"/>
+<text x="620.0" y="124" class="t t-s t-b t-mono k-apl" text-anchor="middle">designer</text>
+<text x="620.0" y="140" class="t t-xs" text-anchor="middle">intento 1 · ok</text>
+<text x="735" y="132" class="t t-s t-b">diseño</text>
+<line x1="460.0" y1="220.0" x2="520.0" y2="127" class="ln" style="stroke-width:1.5" marker-end="url(#02-d3-muted)"/>
+<rect x="520" y="164" width="200" height="50" rx="10" class="c-apl"/>
+<text x="620.0" y="186" class="t t-s t-b t-mono k-apl" text-anchor="middle">static-web-developer</text>
+<text x="620.0" y="202" class="t t-xs" text-anchor="middle">intento 1 · ok</text>
+<text x="735" y="194" class="t t-s t-b">commit</text>
+<line x1="460.0" y1="220.0" x2="520.0" y2="189" class="ln" style="stroke-width:1.5" marker-end="url(#02-d3-muted)"/>
+<rect x="520" y="226" width="200" height="50" rx="10" class="d-sis"/>
+<text x="620.0" y="248" class="t t-s t-b t-mono k-sis" text-anchor="middle">qa-reviewer</text>
+<text x="620.0" y="264" class="t t-xs" text-anchor="middle">vuelta 1 · rechaza</text>
+<text x="735" y="256" class="t t-s k-warm">enlace /horario roto</text>
+<line x1="460.0" y1="220.0" x2="520.0" y2="251" class="ln" style="stroke-width:1.5" marker-end="url(#02-d3-muted)"/>
+<rect x="520" y="288" width="200" height="50" rx="10" class="c-apl"/>
+<text x="620.0" y="310" class="t t-s t-b t-mono k-apl" text-anchor="middle">static-web-developer</text>
+<text x="620.0" y="326" class="t t-xs" text-anchor="middle">intento 2 · ok</text>
+<text x="735" y="318" class="t t-s t-b">commit corregido</text>
+<line x1="460.0" y1="220.0" x2="520.0" y2="313" class="ln" style="stroke-width:1.5" marker-end="url(#02-d3-muted)"/>
+<rect x="520" y="350" width="200" height="50" rx="10" class="c-apl"/>
+<text x="620.0" y="372" class="t t-s t-b t-mono k-apl" text-anchor="middle">qa-reviewer</text>
+<text x="620.0" y="388" class="t t-xs" text-anchor="middle">vuelta 2 · ok</text>
+<text x="735" y="380" class="t t-s t-b">informe de calidad</text>
+<line x1="460.0" y1="220.0" x2="520.0" y2="375" class="ln" style="stroke-width:1.5" marker-end="url(#02-d3-muted)"/>
+<text x="520" y="432" class="t t-s t-m">Si QA rechaza, el desarrollador corre</text>
+<text x="520" y="448" class="t t-s t-m">otra TaskRun: la historia conserva las dos</text>
+<rect x="20" y="340" width="210" height="70" rx="10" class="c-tra"/>
+<text x="125.0" y="364.5" class="t t-b t-mono k-tra" text-anchor="middle">WorkflowDefinition</text>
+<text x="125.0" y="379.5" class="t t-xs" text-anchor="middle">create@0.1.0</text>
+<text x="125.0" y="394.5" class="t t-xs" text-anchor="middle">la receta, versionada</text>
+<line x1="230" y1="375" x2="340" y2="252" class="ln ln-d" marker-end="url(#02-d3-muted)"/>
+<text x="250" y="345" class="t t-xs t-m">la ejecución usa esta versión</text>
+<text x="20" y="436" class="t t-xs t-m">La definición no cambia mientras la misión corre.</text>
+</svg></div><figcaption><b>De la misión a las tareas.</b> Un árbol de izquierda a derecha para M-0001. La misión (ámbar) tiene una ejecución del flujo <code>create@0.1.0</code> (azul), y esta tiene una tarea por paso (rosa): el analista de producto, el diseñador, el desarrollador y el revisor. El desarrollador y el revisor aparecen dos veces: la primera vuelta del revisor rechaza un enlace roto (en ladrillo), el desarrollador lo corrige en su intento 2 y la segunda vuelta aprueba. Abajo a la izquierda, la definición <code>create@0.1.0</code> (violeta) sigue intacta y sirve a todas las misiones futuras.</figcaption></figure><div class="prose"><p>La separación importa por una razón práctica. Se puede <b>cambiar la receta sin perder la historia</b>: mañana existirá <code>create@0.2.0</code>, pero M-0001 conserva el registro de que corrió con la 0.1.0. Y se puede <b>reanudar</b> una ejecución sin reescribirla, porque cada tarea queda anotada. El capítulo 11 muestra cómo el orquestador usa esto para sobrevivir a una caída.</p></div></section>
+<section><h2>AgentDefinition, Skill y Tool: definiciones versionadas y fijadas al iniciar una misión</h2><div class="prose"><p>Las otras tres definiciones son el conocimiento de la fábrica, guardado como datos:</p><ul><li><b>AgentDefinition</b> (definición de agente): quién trabaja. Un <code>id</code>, una <code>versión</code>, el programa que lo ejecuta (<code>runtime</code>), el alias del modelo, sus skills, sus permisos y sus límites. Es la ficha YAML (un formato de texto para escribir datos con sangrías, fácil de leer para personas) que viste en el capítulo 1.</li><li><b>Skill</b> (habilidad): cómo se hace una tarea. Un documento versionado con su procedimiento, sus restricciones y sus casos de evaluación, que lleva una <b>huella</b> (<i>digest</i>, el resultado de una función que resume el contenido en un código corto: si el contenido cambia, cambia la huella). Por ejemplo <code>static-web@0.1.0</code>.</li><li><b>Tool</b> (herramienta): qué puede tocar el agente. Un nombre, un esquema de entrada, un alcance y un nivel de riesgo, como <code>repo.commit</code> o <code>tests.run</code>.</li></ul><p>Estas tres tienen algo en común: <b>son datos versionados, no código escondido</b>. Eso permite revisarlas como se revisa un programa, compararlas y volver a una versión anterior. Y tienen una regla que no admite excepciones: <b>se fijan al iniciar la misión</b>. Cuando M-0002 arranca, la fábrica anota qué versión exacta de cada agente, skill y herramienta usará, con su huella. Si a mitad de la misión alguien publica <code>static-web@0.1.1</code>, M-0002 sigue con la 0.1.0.</p></div><figure class="fig fig-esquema" id="02-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:760px" role="img" aria-label="Línea de tiempo con tres momentos. A las 10:00 arranca la misión M-0002 y anota que usará static-web@0.1.0 con la huella sha256:7d41c0a9e3b2. A las 10:20 se publica en el registro static-web@0.1.1 con la huella sha256:b60e95d8f142. A las 10:30 arranca la misión M-0003, que usa la 0.1.1, mientras M-0002 sigue con la 0.1.0 hasta que termina, a las 10:50">
+<defs>
+<marker id="02-d4-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="02-d4-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<line x1="170" y1="44" x2="170" y2="370" class="ln ln-d"/>
+<text x="170" y="34" class="t t-s t-b" text-anchor="middle">10:00</text>
+<line x1="390" y1="44" x2="390" y2="370" class="ln ln-d"/>
+<text x="390" y="34" class="t t-s t-b" text-anchor="middle">10:20</text>
+<line x1="500" y1="44" x2="500" y2="370" class="ln ln-d"/>
+<text x="500" y="34" class="t t-s t-b" text-anchor="middle">10:30</text>
+<line x1="720" y1="44" x2="720" y2="370" class="ln ln-d"/>
+<text x="720" y="34" class="t t-s t-b" text-anchor="middle">10:50</text>
+<text x="20" y="110" class="t t-xs t-b k-tra">REGISTRO</text>
+<text x="20" y="125" class="t t-xs t-m">de skills</text>
+<rect x="160" y="80" width="570" height="56" rx="8" class="caja"/>
+<rect x="170" y="90" width="190" height="36" rx="7" class="c-tra"/>
+<text x="265" y="112" class="t t-s t-b t-mono k-tra" text-anchor="middle">static-web@0.1.0</text>
+<rect x="390" y="90" width="270" height="36" rx="7" class="c-tra"/>
+<text x="525" y="112" class="t t-s t-b t-mono k-tra" text-anchor="middle">se publica static-web@0.1.1</text>
+<text x="20" y="210" class="t t-xs t-b k-fis">MISIÓN M-0002</text>
+<text x="20" y="225" class="t t-xs t-m">arranca a las 10:00</text>
+<rect x="170" y="190" width="550" height="50" rx="8" class="c-fis"/>
+<text x="182" y="212" class="t t-s t-b t-mono k-fis">usa static-web@0.1.0</text>
+<text x="182" y="230" class="t t-xs">huella sha256:7d41c0a9e3b2, anotada al iniciar</text>
+<text x="20" y="310" class="t t-xs t-b k-fis">MISIÓN M-0003</text>
+<text x="20" y="325" class="t t-xs t-m">arranca a las 10:30</text>
+<rect x="500" y="290" width="270" height="50" rx="8" class="c-fis"/>
+<text x="512" y="312" class="t t-s t-b t-mono k-fis">usa static-web@0.1.1</text>
+<text x="512" y="330" class="t t-xs">huella sha256:b60e95d8f142</text>
+<line x1="410" y1="136" x2="410" y2="190" class="ln s-warm" style="stroke-width:1.6;stroke-dasharray:4 3"/>
+<text x="418" y="168" class="t t-xs k-warm">M-0002 no se entera: sigue con la 0.1.0</text>
+<line x1="520" y1="136" x2="520" y2="290" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#02-d4-muted)"/>
+<text x="450" y="398" class="t t-s t-m" text-anchor="middle">Las dos misiones son reproducibles: cada una sabe con qué versión trabajó.</text>
+</svg></div><figcaption><b>Las definiciones se fijan al iniciar la misión.</b> Una línea de tiempo con tres momentos. A las 10:00 arranca M-0002 y anota las versiones y huellas que usará. A las 10:20 alguien publica <code>static-web@0.1.1</code> en el registro. A las 10:30 una misión nueva, M-0003, arranca y sí usa la 0.1.1, mientras que M-0002 sigue con la 0.1.0. Las dos misiones son reproducibles: cada una sabe exactamente con qué trabajó.</figcaption></figure><div class="prose"><p>¿Por qué tanta insistencia? Sin fijarlas, una misión que dura una hora podría mezclar dos versiones de un skill: la primera mitad con las reglas viejas y la segunda con las nuevas. El resultado sería imposible de reproducir y de explicar. Con las versiones fijadas, ante cualquier duda («¿por qué hizo esto?») se puede abrir el registro y ver con qué estaba trabajando exactamente. El detalle de los registros está en el capítulo 7; aquí basta la idea de <b>qué entidades son y por qué se fijan</b>.</p></div></section>
+<section><h2>Artifact, Release, Deployment, Event, Approval y AuditEvent</h2><div class="prose"><p>Las últimas seis entidades describen lo que la fábrica <b>produce y deja registrado</b>.</p><ul><li><b>Artifact</b> (artefacto): un archivo o conjunto de archivos que sale de una tarea: la especificación <code>spec.json</code>, el informe de calidad, el sitio construido. Se identifica por su <b>huella</b>, no por su nombre: <code>sha256:3f9a7c21e0b4</code> (abreviada a 12 caracteres). Dos archivos con la misma huella son el mismo archivo.</li><li><b>Release</b> (versión publicable): un artefacto de producto aprobado, con el commit del que salió. Es <b>inmutable</b>: <code>r-0001</code> nunca cambia. Cuando se corrige algo se crea <code>r-0002</code>.</li><li><b>Deployment</b> (despliegue): una release puesta en un entorno. Guarda el entorno, la release y cuál era la release anterior, para poder volver.</li><li><b>Event</b> (evento): algo que ocurrió y que puede disparar trabajo: una alerta del monitor, un pull request (la propuesta de unir un cambio al código principal) de un bot, un mensaje del cliente. Lleva una <code>dedup_key</code>, una clave de deduplicación: si la misma alerta llega doce veces, se reconoce como una sola.</li><li><b>Approval</b> (aprobación): la decisión de una persona sobre algo concreto. Guarda quién, de qué alcance y, sobre todo, <b>la huella de lo que aprobó</b>. «Aprobado» sin esa huella no vale: Lucía aprueba <i>esta</i> especificación, y si cambia después, la aprobación ya no corresponde.</li><li><b>AuditEvent</b> (evento de auditoría): una fila del libro de actas de la fábrica: quién (persona, agente o servicio), qué hizo, sobre qué recurso, con qué resultado, con qué <code>trace_id</code>, cuándo. Solo se agrega, nunca se edita.</li></ul><p>La ficha de un release publicado es breve:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">id: r-0001</span>
+<span class="ln">producto: sitio-clinica</span>
+<span class="ln">mision: M-0001</span>
+<span class="ln">commit: a41c9e7</span>
+<span class="ln">artefacto: sha256:3f9a7c21e0b4</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa huella une las piezas: el artefacto que se probó en staging es <b>el mismo</b> que se promueve a producción, porque tiene la misma huella. Nadie vuelve a construirlo «igual» a última hora.</p></div><div class="ml"><b>En la práctica</b><p>Los equipos que mezclan generar y publicar suelen descubrirlo con un incidente. Alguien reconstruye el sitio para producción «con los mismos archivos» y la nueva construcción baja una dependencia distinta; lo que se probó en staging no es lo que está en producción. Fijar las huellas elimina esa discusión: lo aprobado, lo probado y lo publicado se comparan con un solo texto de 64 caracteres.</p></div></section>
+<section><h2>Estados del producto, de la misión y del despliegue: no confundir generar con publicar</h2><div class="prose"><p>Tres entidades llevan un estado, y cada uno cuenta una historia distinta. Se escriben en inglés, como en el diseño, para que coincidan con el código.</p><p><b>Producto:</b> <code>draft</code> (registrado, sin nada construido), <code>onboarding</code> (se está incorporando un producto existente), <code>active</code> (en servicio, acepta misiones), <code>suspended</code> (en pausa: no acepta misiones nuevas, pero sigue publicado) y <code>archived</code> (retirado).</p><p><b>Misión:</b> <code>queued</code> (en cola), <code>running</code> (corriendo), <code>awaiting_approval</code> (detenida esperando a una persona), <code>succeeded</code>, <code>failed</code> y <code>cancelled</code>.</p><p><b>Despliegue:</b> <code>pending</code> (pedido), <code>deploying</code> (en curso), <code>healthy</code> (publicado y con las comprobaciones en verde), <code>failed</code> (no se pudo publicar) y <code>rolled_back</code> (se restauró la versión anterior).</p></div><figure class="fig fig-flujo" id="02-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 640" style="min-width:780px" role="img" aria-label="Tres máquinas de estados independientes. Producto: draft pasa a active cuando se publica el primer release; onboarding pasa a active al aprobar el perfil; active y suspended se alternan; desde ambos se puede ir a archived. Misión: queued pasa a running; running puede pausarse en awaiting_approval y volver; running termina en succeeded, failed o cancelled; una misión también puede cancelarse desde queued y awaiting_approval. Despliegue: pending pasa a deploying; deploying termina en healthy o failed; healthy puede pasar a rolled_back">
+<defs>
+<marker id="02-d5-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="02-d5-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<text x="20" y="24" class="t t-xs t-b k-enl">PRODUCTO</text>
+<rect x="20" y="40" width="124" height="34" rx="17" class="c-enl"/>
+<text x="82.0" y="62" class="t t-s t-b t-mono k-enl" text-anchor="middle">draft</text>
+<rect x="20" y="110" width="124" height="34" rx="17" class="c-enl"/>
+<text x="82.0" y="132" class="t t-s t-b t-mono k-enl" text-anchor="middle">onboarding</text>
+<rect x="320" y="75" width="124" height="34" rx="17" class="c-enl"/>
+<text x="382.0" y="97" class="t t-s t-b t-mono k-enl" text-anchor="middle">active</text>
+<rect x="540" y="75" width="124" height="34" rx="17" class="c-enl"/>
+<text x="602.0" y="97" class="t t-s t-b t-mono k-enl" text-anchor="middle">suspended</text>
+<rect x="740" y="75" width="124" height="34" rx="17" class="caja"/>
+<text x="802.0" y="97" class="t t-s t-b t-mono " text-anchor="middle">archived</text>
+<line x1="144.0" y1="64.2" x2="320.0" y2="84.8" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="232.0" y="64.5" class="t t-xs t-m" text-anchor="middle">M-0001 publica r-0001</text>
+<line x1="144.0" y1="119.8" x2="320.0" y2="99.2" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="232.0" y="125.5" class="t t-xs t-m" text-anchor="middle">se aprueba el perfil</text>
+<line x1="444" y1="85" x2="540" y2="85" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<line x1="540" y1="101" x2="444" y2="101" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="492" y="79" class="t t-xs t-m" text-anchor="middle">pausar</text>
+<text x="492" y="118" class="t t-xs t-m" text-anchor="middle">reactivar</text>
+<line x1="664" y1="92" x2="740" y2="92" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="702" y="86" class="t t-xs t-m" text-anchor="middle">retirar</text>
+<path d="M 382 109 C 382 165, 802 165, 802 109" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="592" y="158" class="t t-xs t-m" text-anchor="middle">retirar</text>
+<line x1="20" y1="200" x2="880" y2="200" class="ln ln-d"/>
+<text x="20" y="224" class="t t-xs t-b k-fis">MISIÓN</text>
+<rect x="20" y="300" width="124" height="34" rx="17" class="c-fis"/>
+<text x="82.0" y="322" class="t t-s t-b t-mono k-fis" text-anchor="middle">queued</text>
+<rect x="260" y="300" width="124" height="34" rx="17" class="c-fis"/>
+<text x="322.0" y="322" class="t t-s t-b t-mono k-fis" text-anchor="middle">running</text>
+<rect x="230" y="240" width="184" height="34" rx="17" class="d-casa"/>
+<text x="322.0" y="262" class="t t-s t-b t-mono k-casa" text-anchor="middle">awaiting_approval</text>
+<rect x="560" y="258" width="124" height="34" rx="17" class="c-enl"/>
+<text x="622.0" y="280" class="t t-s t-b t-mono k-enl" text-anchor="middle">succeeded</text>
+<rect x="560" y="312" width="124" height="34" rx="17" class="d-sis"/>
+<text x="622.0" y="334" class="t t-s t-b t-mono k-sis" text-anchor="middle">failed</text>
+<rect x="560" y="366" width="124" height="34" rx="17" class="caja"/>
+<text x="622.0" y="388" class="t t-s t-b t-mono " text-anchor="middle">cancelled</text>
+<line x1="144.0" y1="317.0" x2="260.0" y2="317.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="202.0" y="308.0" class="t t-xs t-m" text-anchor="middle">un worker la toma</text>
+<line x1="300" y1="300" x2="300" y2="274" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<line x1="340" y1="274" x2="340" y2="300" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="292" y="292" class="t t-xs t-m" text-anchor="end">pide aprobación</text>
+<text x="348" y="292" class="t t-xs t-m">aprueba</text>
+<line x1="384.0" y1="308.3" x2="560.0" y2="283.7" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="458.0" y="290.0" class="t t-xs t-m" text-anchor="middle">termina bien</text>
+<line x1="384.0" y1="319.5" x2="560.0" y2="326.5" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="468.0" y="319.0" class="t t-xs t-m" text-anchor="middle">agota intentos</text>
+<line x1="384.0" y1="330.6" x2="560.0" y2="369.4" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="462.0" y="362.0" class="t t-xs t-m" text-anchor="middle">se cancela</text>
+<text x="20" y="360" class="t t-xs t-m">También se cancela desde queued y awaiting_approval</text>
+<text x="20" y="376" class="t t-xs t-m">(un rechazo en la aprobación la cancela)</text>
+<text x="700" y="276" class="t t-xs t-m">final</text>
+<text x="700" y="330" class="t t-xs t-m">final</text>
+<text x="700" y="384" class="t t-xs t-m">final</text>
+<line x1="20" y1="425" x2="880" y2="425" class="ln ln-d"/>
+<text x="20" y="449" class="t t-xs t-b k-red">DESPLIEGUE</text>
+<rect x="20" y="480" width="124" height="34" rx="17" class="c-red"/>
+<text x="82.0" y="502" class="t t-s t-b t-mono k-red" text-anchor="middle">pending</text>
+<rect x="220" y="480" width="124" height="34" rx="17" class="c-red"/>
+<text x="282.0" y="502" class="t t-s t-b t-mono k-red" text-anchor="middle">deploying</text>
+<rect x="480" y="456" width="124" height="34" rx="17" class="c-enl"/>
+<text x="542.0" y="478" class="t t-s t-b t-mono k-enl" text-anchor="middle">healthy</text>
+<rect x="480" y="520" width="124" height="34" rx="17" class="d-sis"/>
+<text x="542.0" y="542" class="t t-s t-b t-mono k-sis" text-anchor="middle">failed</text>
+<rect x="700" y="456" width="140" height="34" rx="17" class="c-fis"/>
+<text x="770.0" y="478" class="t t-s t-b t-mono k-fis" text-anchor="middle">rolled_back</text>
+<line x1="144.0" y1="497.0" x2="220.0" y2="497.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="182.0" y="489.0" class="t t-xs t-m" text-anchor="middle">empieza</text>
+<line x1="344.0" y1="491.3" x2="480.0" y2="478.7" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="406.0" y="471.0" class="t t-xs t-m" text-anchor="middle">comprobaciones en verde</text>
+<line x1="344.0" y1="506.5" x2="480.0" y2="527.5" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="406.0" y="531.0" class="t t-xs t-m" text-anchor="middle">falla</text>
+<line x1="604.0" y1="473.0" x2="700.0" y2="473.0" class="ln" style="stroke-width:1.5" marker-end="url(#02-d5-muted)"/>
+<text x="652.0" y="464.0" class="t t-xs t-m" text-anchor="middle">se restaura</text>
+<text x="20" y="580" class="t t-s t-b k-warm">La misión y el despliegue no comparten estado: una misión succeeded puede tener un despliegue rolled_back.</text>
+</svg></div><figcaption><b>Las tres máquinas de estados.</b> Arriba, el producto: de <code>draft</code> a <code>active</code> por una creación, o de <code>onboarding</code> a <code>active</code> al aprobar el perfil; de <code>active</code> a <code>suspended</code> y de vuelta; y de ahí a <code>archived</code>. En medio, la misión: de <code>queued</code> a <code>running</code>, con una pausa en <code>awaiting_approval</code>, y tres finales posibles (verde, rojo y gris). Abajo, el despliegue: de <code>pending</code> a <code>deploying</code> y a <code>healthy</code> o <code>failed</code>, y de <code>healthy</code> a <code>rolled_back</code>. Las tres máquinas son independientes.</figcaption></figure><div class="prose"><p>Lo más importante de esta sección está en el título: <b>generar no es publicar</b>. Una misión llega a <code>succeeded</code> cuando la fábrica terminó <b>su</b> trabajo: construyó, probó y entregó un resultado. Eso no dice nada sobre si esa versión está sirviendo tráfico real ni si funciona.</p><p>Mira el caso de M-0004 y M-0005. La actualización de dependencias de M-0004 pasa toda la suite de pruebas y termina <code>succeeded</code>, con el release <code>r-0004</code>. El despliegue de <code>r-0004</code> llega a <code>healthy</code>: el sitio responde. Pero esa versión rompe el menú en el teléfono, algo que las pruebas no cubrían. M-0005 restaura <code>r-0003</code>: el despliegue de <code>r-0004</code> pasa a <code>rolled_back</code> y el puntero vuelve atrás. <b>M-0004 sigue siendo <code>succeeded</code></b>: la fábrica generó lo que se le pidió, y el hecho de que se haya restaurado no cambia esa historia. Lo que cambió es el estado del despliegue. Si un solo campo dijera «éxito» para las dos cosas, el panel mostraría una misión verde junto a un sitio roto.</p><p>Las máquinas de estados tienen otra virtud: <b>no todas las transiciones están permitidas</b>. Una misión <code>cancelled</code> no puede volver a <code>running</code>; un producto <code>archived</code> no puede recibir misiones. El plano de control (la API de la fábrica, que guarda el estado de negocio; el capítulo 3 lo ubica en su capa) verifica cada cambio contra la tabla de transiciones, y una orden inválida se rechaza en lugar de dejar el sistema en un estado imposible. Prueba las máquinas en el laboratorio: dispara los eventos y mira cuáles se aceptan y cuáles no.</p></div><div class="lab" id="02-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La máquina de estados de una misión: dispara eventos y mira qué transiciones se permiten</h3></div><p class="hint">Elige una máquina (misión, despliegue o producto) y dispara sus eventos. Los permitidos mueven el estado; los que no corresponden se rechazan con la razón. Prueba llevar una misión a <code>succeeded</code> y observa qué le pasa al despliegue.</p><style>
+[id="02-lab-2"] .f2b-vars{display:grid;gap:10px}
+[id="02-lab-2"] .f2b-var .nom{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+[id="02-lab-2"] .f2b-est{display:flex;flex-wrap:wrap;gap:6px}
+[id="02-lab-2"] .f2b-est span{font:600 .8rem var(--f-mono);padding:5px 11px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);background:var(--card);transition:all .2s}
+[id="02-lab-2"] .f2b-est span.on{color:var(--card);background:var(--c-red);border-color:var(--c-red)}
+[id="02-lab-2"] .f2b-est span.on.fin{background:var(--good);border-color:var(--good)}
+[id="02-lab-2"] .f2b-est span.on.mal{background:var(--warm);border-color:var(--warm)}
+[id="02-lab-2"] .f2b-est span.on.pausa{background:var(--c-fis);border-color:var(--c-fis)}
+[id="02-lab-2"] .f2b-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px}
+[id="02-lab-2"] .f2b-ev button{text-align:left;font:600 .82rem var(--f-display);line-height:1.3}
+[id="02-lab-2"] .f2b-log{margin:0;padding:8px 10px 8px 30px;background:var(--paper);border-radius:8px;display:grid;gap:3px;font:500 .8rem var(--f-body);max-height:200px;overflow:auto}
+[id="02-lab-2"] .f2b-log li.ok{color:var(--good)} [id="02-lab-2"] .f2b-log li.no{color:var(--warm)}
+@media (prefers-reduced-motion: reduce){[id="02-lab-2"] .f2b-est span{transition:none}}
+</style>
+<div class="opciones">
+  <label>Máquina de estados
+    <select id="f2b-maq">
+      <option value="mision">La misión</option>
+      <option value="desp">El despliegue</option>
+      <option value="prod">El producto</option>
+      <option value="par">Misión y despliegue juntos (M-0004 y M-0005)</option>
+    </select></label>
+  <label id="f2b-ini-l" hidden>El producto empieza
+    <select id="f2b-ini"><option value="draft">como producto nuevo (draft)</option><option value="onboarding">como producto existente (onboarding)</option></select></label>
+</div>
+<div class="f2b-vars" id="f2b-vars"></div>
+<div class="f2b-ev" id="f2b-ev"></div>
+<div class="btns"><button type="button" id="f2b-reini">Reiniciar</button></div>
+<div class="readout texto" id="f2b-out" aria-live="polite"></div>
+<ol class="f2b-log" id="f2b-log" aria-label="Eventos disparados"></ol></div></section>
+<section><h2>La ficha de un producto en YAML</h2><div class="prose"><p>Todo lo anterior se junta en un archivo. La <b>ficha del producto</b> (<i>product record</i>) es un YAML que describe un producto de forma que una persona lo lea, un agente lo entienda y la fábrica lo valide. Es el dato más importante del registro de productos. Esta es la de <code>sitio-clinica</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">id: sitio-clinica</span>
+<span class="ln">nombre: Sitio corporativo de Clínica Ejemplo</span>
+<span class="ln">fabrica: static-web</span>
+<span class="ln">estado: draft</span>
+<span class="ln">duena: lucia.paredes</span>
+<span class="ln">repositorio: git.codigo.ejemplo.com/fabrica/sitio-clinica</span>
+<span class="ln">rama: main</span>
+<span class="ln">perfil:</span>
+<span class="ln">  lenguaje: typescript</span>
+<span class="ln">  framework: astro</span>
+<span class="ln">  gestor: pnpm</span>
+<span class="ln">entornos: [development, staging, production]</span>
+<span class="ln">politicas:</span>
+<span class="ln">  produccion: aprobacion-humana</span>
+<span class="ln">  aprobador: lucia.paredes</span>
+<span class="ln">  presupuesto_mision_usd: 5</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada bloque responde una pregunta. <b>Quién es</b>: <code>id</code>, <code>nombre</code>, <code>fabrica</code> y <code>estado</code>. <b>De quién es</b>: <code>duena</code>, la persona responsable (Lucía Paredes, dueña de producto de la clínica). <b>Dónde vive el código</b>: <code>repositorio</code> y <code>rama</code>. <b>Con qué está hecho</b>: <code>perfil</code>, que le dice a las misiones qué herramientas usar sin tener que adivinarlas. <b>Dónde corre</b>: <code>entornos</code>. Y <b>qué reglas lo gobiernan</b>: <code>politicas</code>, donde se fija que producción siempre pide aprobación humana y quién la da.</p></div><figure class="fig fig-esquema" id="02-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:780px" role="img" aria-label="La ficha YAML de sitio-clinica con seis llaves de colores que agrupan sus campos por la pregunta que responden: quién es (id, nombre, fabrica, estado), de quién es (duena), dónde vive el código (repositorio, rama), con qué está hecho (perfil), dónde corre (entornos) y qué reglas lo gobiernan (politicas). Abajo, el flujo de validación: la ficha pasa por un validador con un esquema, que la acepta o la rechaza con el campo y la razón">
+<defs>
+<marker id="02-d6-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="02-d6-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="02-d6-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+</defs>
+<rect x="20" y="20" width="470" height="344" rx="10" class="caja"/>
+<text x="36" y="46" class="t t-s t-mono">id: sitio-clinica</text>
+<text x="36" y="66" class="t t-s t-mono">nombre: Sitio corporativo de Clínica Ejemplo</text>
+<text x="36" y="86" class="t t-s t-mono">fabrica: static-web</text>
+<text x="36" y="106" class="t t-s t-mono">estado: draft</text>
+<text x="36" y="126" class="t t-s t-mono">duena: lucia.paredes</text>
+<text x="36" y="146" class="t t-s t-mono">repositorio: git.codigo.ejemplo.com/fabrica/sitio-clinica</text>
+<text x="36" y="166" class="t t-s t-mono">rama: main</text>
+<text x="36" y="186" class="t t-s t-mono">perfil:</text>
+<text x="36" y="206" class="t t-s t-mono">  lenguaje: typescript</text>
+<text x="36" y="226" class="t t-s t-mono">  framework: astro</text>
+<text x="36" y="246" class="t t-s t-mono">  gestor: pnpm</text>
+<text x="36" y="266" class="t t-s t-mono">entornos: [development, staging, production]</text>
+<text x="36" y="286" class="t t-s t-mono">politicas:</text>
+<text x="36" y="306" class="t t-s t-mono">  produccion: aprobacion-humana</text>
+<text x="36" y="326" class="t t-s t-mono">  aprobador: lucia.paredes</text>
+<text x="36" y="346" class="t t-s t-mono">  presupuesto_mision_usd: 5</text>
+<line x1="500" y1="31" x2="500" y2="107" class="ln s-red" style="stroke-width:4"/>
+<text x="516" y="67.0" class="t t-s t-b k-red">¿Quién es?</text>
+<text x="516" y="82.0" class="t t-xs t-m">id, nombre, fábrica y estado</text>
+<line x1="500" y1="111" x2="500" y2="127" class="ln s-apl" style="stroke-width:4"/>
+<text x="516" y="123.0" class="t t-s t-b k-apl">¿De quién es?</text>
+<text x="624.2" y="123.0" class="t t-xs t-m">la persona responsable</text>
+<line x1="500" y1="131" x2="500" y2="167" class="ln s-enl" style="stroke-width:4"/>
+<text x="516" y="147.0" class="t t-s t-b k-enl">¿Dónde vive el código?</text>
+<text x="516" y="162.0" class="t t-xs t-m">repositorio y rama</text>
+<line x1="500" y1="171" x2="500" y2="247" class="ln s-tra" style="stroke-width:4"/>
+<text x="516" y="207.0" class="t t-s t-b k-tra">¿Con qué está hecho?</text>
+<text x="516" y="222.0" class="t t-xs t-m">perfil tecnológico</text>
+<line x1="500" y1="251" x2="500" y2="267" class="ln s-fis" style="stroke-width:4"/>
+<text x="516" y="263.0" class="t t-s t-b k-fis">¿Dónde corre?</text>
+<text x="624.2" y="263.0" class="t t-xs t-m">los entornos</text>
+<line x1="500" y1="271" x2="500" y2="347" class="ln s-warm" style="stroke-width:4"/>
+<text x="516" y="307.0" class="t t-s t-b k-sis">¿Qué reglas lo gobiernan?</text>
+<text x="516" y="322.0" class="t t-xs t-m">producción con aprobación</text>
+<rect x="20" y="400" width="190" height="56" rx="10" class="caja"/>
+<text x="115.0" y="425.0" class="t t-s t-b t-mono" text-anchor="middle">sitio-clinica.yaml</text>
+<text x="115.0" y="440.0" class="t t-xs" text-anchor="middle">la ficha</text>
+<rect x="260" y="400" width="220" height="56" rx="10" class="c-red"/>
+<text x="370.0" y="425.0" class="t t-s t-b k-red" text-anchor="middle">Validador + esquema</text>
+<text x="370.0" y="440.0" class="t t-xs" text-anchor="middle">JSON Schema</text>
+<rect x="540" y="392" width="320" height="32" rx="10" class="c-enl"/>
+<text x="700.0" y="412.5" class="t t-s t-b k-enl" text-anchor="middle">✔ la acepta: entra al registro</text>
+<rect x="540" y="432" width="320" height="32" rx="10" class="d-sis"/>
+<text x="700.0" y="452.5" class="t t-s t-b k-sis" text-anchor="middle">✖ la rechaza: estado: publicado</text>
+<line x1="210" y1="428" x2="260" y2="428" class="ln" style="stroke-width:1.6" marker-end="url(#02-d6-muted)"/>
+<line x1="480" y1="420" x2="540" y2="408" class="ln" style="stroke-width:1.6" marker-end="url(#02-d6-muted)"/>
+<line x1="480" y1="436" x2="540" y2="448" class="ln" style="stroke-width:1.6" marker-end="url(#02-d6-muted)"/>
+<text x="540" y="490" class="t t-s t-m">El error dice dónde está el problema y qué valores se esperaban.</text>
+</svg></div><figcaption><b>La ficha de <code>sitio-clinica</code> anotada.</b> A la izquierda, el YAML; a la derecha, seis llaves de color que agrupan sus campos por la pregunta que responden: quién es, de quién es, dónde está el código, con qué está hecho, dónde corre y qué reglas lo gobiernan. Debajo, la fábrica valida la ficha contra un esquema antes de aceptarla: un campo con un valor fuera de lo permitido hace que el registro la rechace.</figcaption></figure><div class="prose"><p>Fíjate en dos detalles. El <code>estado</code> es <code>draft</code>: el producto se registra antes de que exista nada. Es la misión M-0001 la que lo lleva a <code>active</code> cuando termina y se publica. Y <code>pagina-rocio</code>, que entra por <code>onboard</code>, tendría <code>estado: onboarding</code> y un perfil distinto (HTML y CSS sin herramientas de compilación): la fábrica <b>conserva el <i>stack</i> del producto</b> (el conjunto de tecnologías con que está hecho) salvo que una misión pida migrarlo.</p><p>Una ficha es útil solo si se puede <b>validar</b>. Un <code>estado: publicado</code> (que no existe) o un entorno mal escrito no deberían entrar al registro. Para eso se usa un <b>esquema</b> (<i>schema</i>), un documento que describe qué forma debe tener un dato. La práctica lo hace con JSON Schema, el mismo estándar que usan las herramientas de los agentes.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Valida la ficha de un producto contra su esquema y rompe un campo a propósito</h3></div><p>Vas a usar Python con un entorno virtual para validar <code>sitio-clinica.yaml</code> con un esquema JSON. Trabaja en <code>fabrica-practicas/cap02/</code> dentro de tu carpeta personal. Necesitas Python 3.10 o más nuevo. Si <code>fabrica-practicas</code> ya existe de otro capítulo, el primer <code>mkdir</code> avisará del error: ignóralo y sigue con <code>cd</code>.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>mkdir fabrica-practicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir cap02</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd cap02</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Activa el entorno según tu sistema y instala las dos bibliotecas:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><p>En Windows, si PowerShell responde que la ejecución de scripts está deshabilitada, corre <code>Set-ExecutionPolicy -Scope Process Bypass</code> (solo vale para esa ventana) y repite la activación. Otra salida es no activar nada y escribir <code>.venv\Scripts\python.exe -m pip install pyyaml jsonschema</code> y, después, <code>.venv\Scripts\python.exe validar.py sitio-clinica.yaml</code>.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>pip install pyyaml jsonschema</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea tres archivos en esa carpeta con tu editor. Primero <code>sitio-clinica.yaml</code>, con la ficha de esta sección. Segundo <code>esquema-producto.json</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "$schema": "https://json-schema.org/draft/2020-12/schema",</span>
+<span class="ln">  "type": "object",</span>
+<span class="ln">  "required": ["id", "nombre", "fabrica", "estado", "repositorio", "entornos", "politicas"],</span>
+<span class="ln">  "additionalProperties": false,</span>
+<span class="ln">  "properties": {</span>
+<span class="ln">    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },</span>
+<span class="ln">    "nombre": { "type": "string", "minLength": 3 },</span>
+<span class="ln">    "fabrica": { "enum": ["static-web", "web-app", "mobile"] },</span>
+<span class="ln">    "estado": { "enum": ["draft", "onboarding", "active", "suspended", "archived"] },</span>
+<span class="ln">    "duena": { "type": "string" },</span>
+<span class="ln">    "repositorio": { "type": "string" },</span>
+<span class="ln">    "rama": { "type": "string" },</span>
+<span class="ln">    "perfil": { "type": "object" },</span>
+<span class="ln">    "entornos": {</span>
+<span class="ln">      "type": "array",</span>
+<span class="ln">      "items": { "enum": ["development", "staging", "production"] },</span>
+<span class="ln">      "minItems": 1,</span>
+<span class="ln">      "uniqueItems": true</span>
+<span class="ln">    },</span>
+<span class="ln">    "politicas": {</span>
+<span class="ln">      "type": "object",</span>
+<span class="ln">      "required": ["produccion"],</span>
+<span class="ln">      "properties": {</span>
+<span class="ln">        "produccion": { "enum": ["aprobacion-humana"] },</span>
+<span class="ln">        "aprobador": { "type": "string" },</span>
+<span class="ln">        "presupuesto_mision_usd": { "type": "number", "exclusiveMinimum": 0, "maximum": 50 }</span>
+<span class="ln">      }</span>
+<span class="ln">    }</span>
+<span class="ln">  }</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 31 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y tercero, <code>validar.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import json</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">import yaml</span>
+<span class="ln">from jsonschema import Draft202012Validator</span>
+<span class="ln"></span>
+<span class="ln">ficha = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))</span>
+<span class="ln">esquema = json.load(open("esquema-producto.json", encoding="utf-8"))</span>
+<span class="ln"></span>
+<span class="ln">errores = sorted(Draft202012Validator(esquema).iter_errors(ficha), key=lambda e: list(e.path))</span>
+<span class="ln">if not errores:</span>
+<span class="ln">    print(f"OK: {ficha['id']} es una ficha válida")</span>
+<span class="ln">for e in errores:</span>
+<span class="ln">    donde = "/".join(str(p) for p in e.path) or "(raíz)"</span>
+<span class="ln">    print(f"ERROR en {donde}: {e.message}")</span>
+<span class="ln">sys.exit(1 if errores else 0)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python validar.py sitio-clinica.yaml</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Debe imprimir <code>OK: sitio-clinica es una ficha válida</code>.</span></li><li><span>Cambia <code>estado: draft</code> por <code>estado: publicado</code> y vuelve a correrlo. Anota el mensaje.</span></li><li><span>Devuelve el estado y escribe <code>produccion</code>, con la grafía en español en lugar de <code>production</code>, en la lista de entornos. Corre otra vez.</span></li><li><span>Cambia <code>presupuesto_mision_usd: 5</code> por <code>500</code> y corre de nuevo.</span></li><li><span>Agrega un campo inventado, como <code>color: azul</code>, en el primer nivel.</span></li></ol><p><b>Qué observar:</b> cada error dice <b>dónde</b> está el problema y <b>qué se esperaba</b>. El esquema impide estados que no existen, entornos mal escritos, topes de gasto desmedidos y campos de más. Es la misma idea con que la fábrica rechazará una ficha mala antes de que una misión la use.</p></div><div class="prose"><p><b>La pieza de la fábrica:</b> El producto es permanente; las misiones son temporales; el conocimiento es versionado.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el producto, y no el repositorio ni el proyecto, es la entidad central?</summary><p>Porque el producto es lo que existe, tiene usuarios y sigue vivo después de cada entrega. Guarda la memoria (repositorio, perfil, políticas, historial) y cada misión nueva parte de su estado actual. Un proyecto se da por terminado; un producto no.</p></details><details><summary>¿Qué diferencia hay entre WorkflowDefinition, WorkflowRun y TaskRun?</summary><p>La definición es la receta versionada. La ejecución (run) es una vez que esa receta se corrió para una misión, con la versión que usó. La tarea es un paso concreto de esa ejecución, con su agente, su intento y su estado.</p></details><details><summary>Una dependencia se actualiza, las pruebas pasan, la misión termina <code>succeeded</code> y al día siguiente se descubre un fallo. ¿Qué estado cambia al restaurar la versión anterior?</summary><p>El del despliegue, que pasa a <code>rolled_back</code>. La misión sigue <code>succeeded</code> porque la fábrica sí entregó lo que se le pidió: generar y publicar son éxitos distintos.</p></details><details><summary>¿Por qué las definiciones de agentes, skills y herramientas se fijan al iniciar la misión?</summary><p>Para que una misión larga no mezcle versiones y para que sea reproducible: ante cualquier duda se abre el registro y se ve con qué trabajó exactamente. Una publicación nueva afecta solo a las misiones que arrancan después.</p></details><details><summary>¿Qué guarda una aprobación para que tenga valor?</summary><p>Quién aprobó, el alcance y la huella de lo aprobado. Sin la huella, «aprobado» no dice qué se aprobó y no sirve si el contenido cambia después.</p></details><details><summary>¿Qué hace el plano de control con una transición no permitida, por ejemplo de <code>cancelled</code> a <code>running</code>?</summary><p>La rechaza. Las máquinas de estados evitan que el sistema llegue a un estado imposible, como una misión cancelada que sigue corriendo.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el diseño guiado por el dominio (<i>domain-driven design</i>) y qué es un «lenguaje ubicuo»?<small>Pista: busca «Eric Evans domain-driven design ubiquitous language».</small></li><li>¿Qué es una colisión en una función hash y por qué SHA-256 se considera seguro frente a ellas, mientras que MD5 ya no?<small>Pista: busca «hash collision MD5 SHA-256».</small></li><li>¿Qué es el patrón «saga» y cómo ayuda a deshacer los pasos ya hechos cuando un proceso largo falla a mitad?<small>Pista: busca «saga pattern compensating transaction».</small></li><li>¿Qué diferencia hay entre YAML y JSON y por qué los archivos de configuración suelen escribirse en YAML?<small>Pista: busca «YAML vs JSON configuration».</small></li><li>¿Qué es el versionado semántico (los tres números de <code>0.1.0</code>) y qué promete cada uno?<small>Pista: busca «semantic versioning».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://json-schema.org/understanding-json-schema" target="_blank" rel="noopener">JSON Schema: Understanding JSON Schema <small>guía, en inglés</small></a><a class="vid" href="https://pyyaml.org/wiki/PyYAMLDocumentation" target="_blank" rel="noopener">Documentación de PyYAML <small>documentación, en inglés</small></a><a class="vid" href="https://python-jsonschema.readthedocs.io/en/stable/" target="_blank" rel="noopener">Documentación de jsonschema para Python <small>documentación, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/devops/02-git.html" target="_blank" rel="noopener">DevOps: Git, el sistema de versiones <small>curso hermano</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+  const Z={catalogo:['Catálogo','--c-tra'],producto:['Producto','--c-enl'],ejecucion:['Ejecución','--c-red'],resultado:['Resultado','--c-fis'],gobierno:['Gobierno','--d-sis']};
+  const W=150,H=40;
+  const E={
+    Factory:{z:'catalogo',c:0,r:0,f:['id','nombre','versión','capacidades','workflows permitidos'],ej:'static-web 0.1.0, con los workflows create, onboard, update, fix, dependency-update, rollback y monitor.'},
+    Product:{z:'producto',c:1,r:0,f:['id','factory_id','owner','repositorio','rama','estado','perfil tecnológico','políticas'],ej:'sitio-clinica: fábrica static-web, dueña Lucía Paredes, Astro y pnpm, estado active.'},
+    Environment:{z:'producto',c:2,r:0,f:['id','product_id','tipo','destino','release actual'],ej:'El entorno staging de sitio-clinica, en 127.0.0.1:8081, con la release r-0001.'},
+    Deployment:{z:'resultado',c:3,r:0,f:['id','release_id','environment_id','estado','release anterior'],ej:'r-0004 en production: llegó a healthy y después a rolled_back; la release anterior era r-0003.'},
+    Approval:{z:'gobierno',c:0,r:1,f:['id','mission_id','actor','alcance','digest aprobado','fecha'],ej:'Lucía aprueba la spec de M-0001, con la huella sha256:b81d4e07c9a2 de lo aprobado.'},
+    Mission:{z:'producto',c:1,r:1,f:['id','product_id','tipo','objetivo','criterios','base_commit','presupuesto','estado','idempotency_key'],ej:'M-0002, tipo update: «Agrega la sección de Vacunación con su horario», 5 USD.'},
+    Event:{z:'gobierno',c:2,r:1,f:['id','product_id','tipo','origen','payload','dedup_key'],ej:'La alerta del monitor «enlace roto /servicios/control», repetida 12 veces con la misma dedup_key.'},
+    Release:{z:'resultado',c:3,r:1,f:['id','product_id','commit','artifact_digest','estado'],ej:'r-0001: el commit a41c9e7 y el artefacto sha256:3f9a7c21e0b4. Inmutable.'},
+    WorkflowDefinition:{z:'catalogo',c:0,r:2,f:['id','versión','esquema de entradas','pasos y políticas'],ej:'create@0.1.0: especificación, aprobación del alcance, diseño, construcción, revisión, PR y staging.'},
+    WorkflowRun:{z:'ejecucion',c:1,r:2,f:['id','mission_id','workflow_version','temporal_id'],ej:'La ejecución de create@0.1.0 para M-0001, con el id del orquestador mission-M-0001.'},
+    AgentDefinition:{z:'catalogo',c:0,r:3,f:['id','versión','runtime','modelo','skills','permisos','límites'],ej:'static-web-developer@0.1.0: modelo coding-default, 3 intentos, 900 s, 5 USD.'},
+    TaskRun:{z:'ejecucion',c:1,r:3,f:['id','workflow_run_id','agente/versión','entradas','salidas','intento','estado'],ej:'El intento 2 de static-web-developer en M-0001, después de que el revisor rechazara el intento 1 por un enlace roto.'},
+    Artifact:{z:'resultado',c:2,r:3,f:['id','mission_id','task_id','tipo','URI','digest'],ej:'El sitio construido de M-0001, con huella sha256:3f9a7c21e0b4.'},
+    Skill:{z:'catalogo',c:0,r:4,f:['id','versión','digest','contenido','permisos requeridos'],ej:'static-web@0.1.0, con su huella; un cambio de una línea cambia la huella.'},
+    Tool:{z:'catalogo',c:1,r:4,f:['id','versión','esquema','alcance','riesgo'],ej:'tests.run: alcance de lectura y pruebas, riesgo bajo.'},
+    AuditEvent:{z:'gobierno',c:0,r:5,wide:true,f:['actor','acción','recurso','resultado','trace_id','fecha'],ej:'«static-web-developer · repo.commit · rama mission/M-0001 · permitido · trace 4bf92f3577b34da6a3ce929d0e0e4736». Solo se agrega, nunca se edita.'}
+  };
+  const R=[['Factory','Product','1:N'],['Product','Environment','1:N'],['Product','Mission','1:N'],['Product','Release','1:N'],['Product','Event','1:N'],['Event','Mission','origina'],['Mission','WorkflowRun','1:N'],['WorkflowDefinition','WorkflowRun','1:N'],['WorkflowRun','TaskRun','1:N'],['Mission','Approval','1:N'],['AgentDefinition','TaskRun','1:N'],['AgentDefinition','Skill','N:M'],['TaskRun','Tool','usa'],['TaskRun','Artifact','1:N'],['Artifact','Release','1:1'],['Release','Deployment','1:N'],['Environment','Deployment','1:N']];
+  const pos=k=>{const e=E[k];return{x:20+e.c*190,y:20+e.r*80,w:e.wide?720:W,h:H};};
+  const cen=k=>{const p=pos(k);return[p.x+p.w/2,p.y+p.h/2];};
+  function borde(k,tx,ty){const p=pos(k),[cx,cy]=cen(k);const dx=tx-cx,dy=ty-cy;const t=Math.min((p.w/2)/Math.abs(dx||1e-9),(p.h/2)/Math.abs(dy||1e-9));return[cx+dx*t,cy+dy*t];}
+  const svg=$('#f2a-svg');let sel=null,zona='todas';
+  const rel=k=>R.filter(r=>r[0]===k||r[1]===k);
+  function dibujar(){
+    svg.innerHTML='';
+    R.forEach((r,i)=>{
+      const [a,b,l]=r,[ax,ay]=cen(a),[bx,by]=cen(b),[x1,y1]=borde(a,bx,by),[x2,y2]=borde(b,ax,ay);
+      const ln=document.createElementNS(NS,'line');ln.setAttribute('x1',x1);ln.setAttribute('y1',y1);ln.setAttribute('x2',x2);ln.setAttribute('y2',y2);ln.setAttribute('class','f2a-r');ln.dataset.i=i;svg.appendChild(ln);
+      const tx=document.createElementNS(NS,'text');tx.setAttribute('x',(x1+x2)/2);tx.setAttribute('y',(y1+y2)/2+3);tx.setAttribute('class','f2a-rl');tx.textContent=l;tx.dataset.i=i;svg.appendChild(tx);
+    });
+    // auditoría: línea punteada a todas
+    Object.keys(E).forEach(k=>{const e=E[k];const p=pos(k);const g=document.createElementNS(NS,'g');g.setAttribute('class','f2a-e');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',k);g.dataset.k=k;
+      const col=`var(${Z[e.z][1]})`;
+      g.innerHTML=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="9" style="stroke:${col}"/><text x="${p.x+p.w/2}" y="${p.y+25}" text-anchor="middle">${k}</text>`;
+      g.addEventListener('click',()=>elegir(k));g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();elegir(k);}});
+      svg.appendChild(g);});
+    estilo();
+  }
+  function relacionadas(k){if(!k)return null;const s=new Set([k]);if(k==='AuditEvent'){Object.keys(E).forEach(x=>s.add(x));return s;}rel(k).forEach(r=>{s.add(r[0]);s.add(r[1]);});s.add('AuditEvent');return s;}
+  function estilo(){
+    const rs=relacionadas(sel);
+    svg.querySelectorAll('.f2a-e').forEach(g=>{const k=g.dataset.k;const fueraZona=zona!=='todas'&&E[k].z!==zona;g.classList.toggle('sel',k===sel);g.classList.toggle('apag',fueraZona||(rs&&!rs.has(k)));
+      g.querySelector('rect').style.fill=(k===sel)?`var(${Z[E[k].z][1]}-s)`:'';});
+    svg.querySelectorAll('.f2a-r,.f2a-rl').forEach(n=>{const r=R[+n.dataset.i];const inc=sel&&(r[0]===sel||r[1]===sel);const fz=zona!=='todas'&&(E[r[0]].z!==zona||E[r[1]].z!==zona);n.classList.toggle('on',!!inc);n.classList.toggle('apag',(!!sel&&!inc)||fz);});
+  }
+  function elegir(k){sel=k;estilo();ficha();}
+  function lista(ar){return ar.length?ar.map(x=>`<button type="button" data-k="${x}">${x}</button>`).join(' '):'<span>ninguna</span>';}
+  function ficha(){
+    const f=$('#f2a-ficha');
+    if(!sel){f.innerHTML='<div class="readout texto">Haz clic en una entidad para ver sus campos y sus relaciones.</div>';return;}
+    const e=E[sel];let dep,tie;
+    if(sel==='AuditEvent'){dep=[];tie=[];}else{dep=R.filter(r=>r[1]===sel).map(r=>r[0]);tie=R.filter(r=>r[0]===sel).map(r=>r[1]);}
+    f.innerHTML=`<span class="z" style="color:var(${Z[e.z][1]})">Zona ${Z[e.z][0]}</span><h4>${sel}</h4>
+      <div><div class="s">Campos</div><ul>${e.f.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      ${sel==='AuditEvent'?'<div class="readout texto">Se relaciona con todas las demás: registra lo que cualquiera de ellas hace. Por eso las líneas están en gris.</div>':`<div><div class="s">Depende de</div>${lista(dep)}</div><div><div class="s">De ella dependen</div>${lista(tie)}</div>`}
+      <div class="ej"><b>Ejemplo del curso.</b> ${e.ej}</div>`;
+    f.querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('click',()=>elegir(b.dataset.k)));
+  }
+  $('#f2a-zona').addEventListener('change',e=>{zona=e.target.value;estilo();});
+  dibujar();ficha();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const FIN={succeeded:'fin',failed:'mal',cancelled:'mal',healthy:'fin',rolled_back:'pausa',failed:'mal',active:'fin',suspended:'pausa',archived:'mal',awaiting_approval:'pausa'};
+  const MS=['queued','running','awaiting_approval','succeeded','failed','cancelled'];
+  const DS=['pending','deploying','healthy','failed','rolled_back'];
+  const PS=['draft','onboarding','active','suspended','archived'];
+  const M={
+    mision:{vars:{m:{n:'Misión',s:MS,i:'queued'}},ev:[
+      {t:'Un worker toma la misión',v:'m',de:['queued'],a:'running',x:'La misión sale de la cola y empieza a correr.'},
+      {t:'Llega a una puerta que pide aprobación',v:'m',de:['running'],a:'awaiting_approval',x:'La misión se detiene: el trabajo espera a una persona y no gasta nada mientras tanto.'},
+      {t:'Lucía aprueba',v:'m',de:['awaiting_approval'],a:'running',x:'La aprobación queda registrada con la huella de lo aprobado y la misión continúa.'},
+      {t:'Lucía rechaza',v:'m',de:['awaiting_approval'],a:'cancelled',x:'El rechazo cierra la misión sin publicar nada.'},
+      {t:'Terminan todas las tareas y pasan las puertas',v:'m',de:['running'],a:'succeeded',x:'La fábrica terminó su trabajo y registró el release. Esto no dice nada sobre el despliegue.'},
+      {t:'Una tarea agota sus intentos',v:'m',de:['running'],a:'failed',x:'Se agotó el máximo de intentos de una tarea: la misión falla y queda su registro.'},
+      {t:'Alguien cancela la misión',v:'m',de:['queued','running','awaiting_approval'],a:'cancelled',x:'Se cancela de forma ordenada y no se publica nada.'}]},
+    desp:{vars:{d:{n:'Despliegue',s:DS,i:'pending'}},ev:[
+      {t:'Empieza a publicarse la release',v:'d',de:['pending'],a:'deploying',x:'El servicio de publicación empieza a copiar los archivos del release al entorno.'},
+      {t:'Las comprobaciones salen en verde',v:'d',de:['deploying'],a:'healthy',x:'El sitio responde y pasan las comprobaciones de humo: el despliegue está healthy.'},
+      {t:'El despliegue falla',v:'d',de:['deploying'],a:'failed',x:'No se pudo publicar. El puntero no se movió: la versión anterior sigue sirviendo.'},
+      {t:'Se restaura la release anterior',v:'d',de:['healthy'],a:'rolled_back',x:'El puntero vuelve a la release anterior. No se regenera código.'}]},
+    prod:{vars:{p:{n:'Producto',s:PS,i:'draft'}},ev:[
+      {t:'M-0001 termina y se publica r-0001',v:'p',de:['draft'],a:'active',x:'El producto nuevo pasa a active y empieza a aceptar misiones.'},
+      {t:'Se aprueba el perfil del producto',v:'p',de:['onboarding'],a:'active',x:'Terminó el inventario del producto existente y la persona aprobó su perfil.'},
+      {t:'Se pausa el producto',v:'p',de:['active'],a:'suspended',x:'El producto sigue publicado, pero no acepta misiones nuevas.'},
+      {t:'Se reactiva el producto',v:'p',de:['suspended'],a:'active',x:'Vuelve a aceptar misiones.'},
+      {t:'Se retira el producto',v:'p',de:['active','suspended'],a:'archived',x:'El producto se retira: es un estado final.'},
+      {t:'Alguien pide una misión nueva',v:'p',de:['active'],a:null,x:'El producto está active: la misión se acepta y entra en la cola. El estado del producto no cambia.'}]},
+    par:{vars:{m:{n:'Misión M-0004',s:MS,i:'queued'},d:{n:'Despliegue de r-0004',s:DS,i:'pending'}},ev:[
+      {t:'Arranca M-0004 (dependency-update)',v:'m',de:['queued'],a:'running',x:'Renovate abrió el PR #12 y la fábrica empieza a trabajar.'},
+      {t:'Se despliega r-0004',v:'d',de:['pending'],a:'deploying',x:'La release r-0004 empieza a publicarse.'},
+      {t:'Las comprobaciones de r-0004 salen en verde',v:'d',de:['deploying'],a:'healthy',x:'El sitio responde y las pruebas pasan.'},
+      {t:'M-0004 termina: pasa la suite',v:'m',de:['running'],a:'succeeded',x:'La fábrica entregó lo que se le pidió. Fíjate en que el despliegue es otra historia.'},
+      {t:'Una visitante ve el menú roto en el teléfono',v:'d',de:['healthy'],a:null,x:'Ningún estado cambia: las pruebas no cubrían ese caso. Hay que decidir si se restaura.',g:{m:['succeeded']}},
+      {t:'Se lanza M-0005: restaurar r-0003',v:'d',de:['healthy'],a:'rolled_back',x:'El despliegue de r-0004 pasa a rolled_back y el puntero vuelve a r-0003. M-0004 sigue en succeeded: restaurar no cambia que generó lo pedido.'}]}
+  };
+  let mq,st,log;
+  function iniciar(){
+    mq=M[$('#f2b-maq').value];st={};Object.keys(mq.vars).forEach(k=>st[k]=mq.vars[k].i);
+    if($('#f2b-maq').value==='prod')st.p=$('#f2b-ini').value;
+    $('#f2b-ini-l').hidden=$('#f2b-maq').value!=='prod';
+    log=[];
+    $('#f2b-ev').innerHTML=mq.ev.map((e,i)=>`<button type="button" data-i="${i}">${e.t}</button>`).join('');
+    pintar('Elige un evento. Los que no corresponden al estado actual se rechazan con su razón.');
+  }
+  const cls=(v,s)=>FIN[s]||'';
+  function pintar(msg,ok){
+    $('#f2b-vars').innerHTML=Object.keys(mq.vars).map(k=>{const V=mq.vars[k];return `<div class="f2b-var"><div class="nom">${V.n}</div><div class="f2b-est">${V.s.map(s=>`<span class="${st[k]===s?'on '+cls(k,s):''}">${s}</span>`).join('')}</div></div>`;}).join('');
+    $('#f2b-out').innerHTML=`<span class="${ok===true?'ok':ok===false?'warn':''}">${msg}</span>`;
+    $('#f2b-log').innerHTML=log.map(l=>`<li class="${l.ok?'ok':'no'}">${l.ok?'✔':'✖'} ${l.t}${l.ok?'':' — rechazado'}</li>`).join('');
+    const lg=$('#f2b-log');lg.scrollTop=lg.scrollHeight;
+  }
+  function disparar(i){
+    const e=mq.ev[i],cur=st[e.v];
+    const guardOk=!e.g||Object.keys(e.g).every(k=>e.g[k].includes(st[k]));
+    if(!e.de.includes(cur)){
+      const fin=['succeeded','failed','cancelled','archived'].includes(cur)||(e.v==='d'&&cur==='rolled_back');
+      const razon=fin?`«${cur}» es un estado final: no admite más transiciones.`:`Desde «${cur}» este evento no está permitido; solo vale desde ${e.de.map(x=>'«'+x+'»').join(' o ')}.`;
+      log.push({t:e.t,ok:false});pintar(`Rechazado: ${razon}`,false);return;
+    }
+    if(!guardOk){log.push({t:e.t,ok:false});pintar('Rechazado: antes tiene que haber ocurrido otro evento (la misión debe haber terminado).',false);return;}
+    if(e.a)st[e.v]=e.a;
+    log.push({t:e.t,ok:true});pintar(e.x,true);
+  }
+  $('#f2b-ev').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)disparar(+b.dataset.i);});
+  $('#f2b-maq').addEventListener('change',iniciar);$('#f2b-ini').addEventListener('change',iniciar);$('#f2b-reini').addEventListener('click',iniciar);
+  iniciar();
+})();
+</script>
+</body>
+</html>

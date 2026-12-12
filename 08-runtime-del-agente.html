@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El runtime del agente · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="runtime-del-agente">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 26</span><h1>El runtime del agente y su adaptador</h1><p class="lede">La fábrica no depende de un agente de código en particular: le pone delante un contrato propio y un adaptador que traduce. Así el agente que escribe el sitio es una pieza reemplazable, con plazo, intentos y salida que la fábrica puede verificar en lugar de creer.</p><p class="descargas"><a href="08-runtime-del-agente.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>El contrato AgentRuntime: misión, tarea, espacio de trabajo, skills, objetivo y plazo</h2><div class="prose"><p>Hasta aquí la fábrica tiene un plano de control que acepta misiones, un registro que define agentes, y una puerta que les da modelos. Falta la pieza que <b>corre al agente</b>: toma una definición del registro, la pone a trabajar sobre un espacio de trabajo y devuelve un resultado. Esa pieza se llama <b>runtime del agente</b> (<i>agent runtime</i>).</p><p>Hay una decisión de diseño que condiciona todo lo demás. Existen muchos agentes de código ya hechos (OpenCode, Claude Code, Codex CLI y otros), con su propio bucle, sus propias herramientas y su propia forma de pedir permisos. La fábrica podría aprender a usar uno directamente. Pero entonces, cada vez que ese agente cambie su salida, o que aparezca uno mejor, habría que tocar la fábrica entera. En lugar de eso, la fábrica define <b>su propio contrato</b>, y cada agente de código se conecta a ese contrato con un <b>adaptador</b> (<i>adapter</i>, una pieza que traduce entre dos formas distintas de hablar).</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una enchufe de pared y sus adaptadores de viaje. La pared tiene una forma fija y no te importa de qué país es el cargador: el adaptador se ocupa. El contrato del runtime es la pared; cada agente de código del mercado, un cargador con su forma; el adaptador, la pieza que los une. Si mañana cambias de cargador, la pared sigue igual.</p></div><div class="prose"><p>El contrato, en <b>TypeScript</b> (un lenguaje que le agrega tipos a JavaScript para detectar errores antes de ejecutar), es corto. Es el del diseño de la fábrica:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">interface AgentRuntime {</span>
+<span class="ln">  run(input: {</span>
+<span class="ln">    missionId: string;</span>
+<span class="ln">    agentVersion: string;</span>
+<span class="ln">    taskId: string;</span>
+<span class="ln">    workspaceId: string;</span>
+<span class="ln">    skillDigests: string[];</span>
+<span class="ln">    objective: string;</span>
+<span class="ln">    deadlineMs: number;</span>
+<span class="ln">  }): Promise&lt;{ artifactIds: string[]; status: 'ok' | 'failed' }&gt;;</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada campo de entrada es una decisión:</p><ul><li><b><code>missionId</code> y <code>taskId</code></b> identifican a quién pertenece este trabajo. Sirven para el registro, para el costo (la puerta cobra a la clave de la misión) y para la auditoría.</li><li><b><code>agentVersion</code></b> es la versión de la definición que se fijó al iniciar la misión (capítulo 7). El runtime no busca «el agente actual»: recibe una versión concreta.</li><li><b><code>workspaceId</code></b> es el espacio de trabajo, pero <b>un identificador, no una ruta ni un acceso</b>. El runtime no sabe dónde está en disco ni cómo se creó: el capítulo 10 explica cómo un <b>sandbox</b> (<i>sandbox</i>, un espacio aislado donde el agente corre sin poder tocar el resto) lo crea, lo aísla y lo destruye. El agente trabaja dentro de él y no puede salirse.</li><li><b><code>skillDigests</code></b> son las huellas de los skills, no sus nombres. El runtime pide al registro exactamente ese contenido.</li><li><b><code>objective</code></b> es lo que la tarea debe lograr, en lenguaje claro: lo que el flujo le pasa a cada agente.</li><li><b><code>deadlineMs</code></b> es el plazo en milisegundos. Es obligatorio: ningún agente corre sin un límite de tiempo.</li></ul><p>Y lo que sale es deliberadamente poco: <b>una lista de artefactos y un estado</b>. No hay un campo «lo que el agente dijo»; hay <code>artifactIds</code>, los identificadores de lo que produjo (un parche, un informe), y <code>ok</code> o <code>failed</code>. Lo demás, cómo llegó, qué herramientas usó, cuánto gastó, se <b>registra</b> pero no es parte del resultado.</p><p>Fíjate también en lo que <b>no</b> está en la entrada: no hay credenciales, ni claves de modelos, ni acceso a Git, ni acceso a producción. El runtime las obtiene de la manera que el diseño prescribe: la puerta a los modelos le da una clave virtual de la misión (capítulo 5), y la puerta de herramientas le presta credenciales de corta duración solo para lo que su definición permite (capítulo 9). Un agente al que el contrato no le da secretos no puede filtrarlos.</p></div><figure class="fig fig-esquema" id="08-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:688px" role="img" aria-label="El contrato AgentRuntime: a la izquierda lo que entra (misión, versión del agente, tarea, espacio de trabajo, huellas de los skills, objetivo y plazo), en el centro el runtime con su adaptador, a la derecha lo que sale (artefactos y un estado de éxito o fallo); debajo, lo que no cruza el contrato: claves, credenciales de Git y acceso a producción">
+  <defs><marker id="d81-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d81-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+  <text x="20" y="24" class="t t-xs t-b t-m">ENTRA</text>
+  <rect x="20" y="34" width="220" height="30" rx="6" class="c-fis"/>
+  <text x="130.0" y="53.0" class="t t-s t-b t-mono" text-anchor="middle">missionId</text>
+  <line x1="240" y1="49" x2="318" y2="123" class="ln" style="stroke-width:1.3" marker-end="url(#d81-muted)"/>
+  <rect x="20" y="72" width="220" height="30" rx="6" class="c-apl"/>
+  <text x="130.0" y="91.0" class="t t-s t-b t-mono" text-anchor="middle">agentVersion</text>
+  <line x1="240" y1="87" x2="318" y2="132" class="ln" style="stroke-width:1.3" marker-end="url(#d81-muted)"/>
+  <rect x="20" y="110" width="220" height="30" rx="6" class="c-fis"/>
+  <text x="130.0" y="129.0" class="t t-s t-b t-mono" text-anchor="middle">taskId</text>
+  <line x1="240" y1="125" x2="318" y2="141" class="ln" style="stroke-width:1.3" marker-end="url(#d81-muted)"/>
+  <rect x="20" y="148" width="220" height="30" rx="6" class="caja"/>
+  <text x="130.0" y="167.0" class="t t-s t-b t-mono" text-anchor="middle">workspaceId</text>
+  <line x1="240" y1="163" x2="318" y2="150" class="ln" style="stroke-width:1.3" marker-end="url(#d81-muted)"/>
+  <rect x="20" y="186" width="220" height="30" rx="6" class="caja"/>
+  <text x="130.0" y="205.0" class="t t-s t-b t-mono" text-anchor="middle">skillDigests</text>
+  <line x1="240" y1="201" x2="318" y2="159" class="ln" style="stroke-width:1.3" marker-end="url(#d81-muted)"/>
+  <rect x="20" y="224" width="220" height="30" rx="6" class="caja"/>
+  <text x="130.0" y="243.0" class="t t-s t-b t-mono" text-anchor="middle">objective</text>
+  <line x1="240" y1="239" x2="318" y2="168" class="ln" style="stroke-width:1.3" marker-end="url(#d81-muted)"/>
+  <rect x="20" y="262" width="220" height="30" rx="6" class="caja"/>
+  <text x="130.0" y="281.0" class="t t-s t-b t-mono" text-anchor="middle">deadlineMs</text>
+  <line x1="240" y1="277" x2="318" y2="177" class="ln" style="stroke-width:1.3" marker-end="url(#d81-muted)"/>
+  <rect x="320" y="100" width="220" height="120" rx="10" class="c-red"/>
+  <text x="430.0" y="143.0" class="t t-b" text-anchor="middle">AgentRuntime</text>
+  <text x="430.0" y="157.0" class="t t-s t-mono" text-anchor="middle">run(input)</text>
+  <text x="430.0" y="171.0" class="t t-s" text-anchor="middle">adaptador de un</text>
+  <text x="430.0" y="185.0" class="t t-s" text-anchor="middle">agente de código</text>
+  <text x="620" y="24" class="t t-xs t-b t-m">SALE</text>
+  <rect x="620" y="90" width="220" height="56" rx="8" class="c-enl"/>
+  <text x="730.0" y="115.0" class="t t-s t-b t-mono" text-anchor="middle">artifactIds</text>
+  <text x="730.0" y="129.0" class="t t-s" text-anchor="middle">lo que produjo</text>
+  <rect x="620" y="160" width="220" height="56" rx="8" class="c-enl"/>
+  <text x="730.0" y="185.0" class="t t-s t-b t-mono" text-anchor="middle">status: 'ok' | 'failed'</text>
+  <text x="730.0" y="199.0" class="t t-s" text-anchor="middle">decidido por el adaptador</text>
+  <line x1="540" y1="140" x2="618" y2="118" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#d81-enl)"/>
+  <line x1="540" y1="180" x2="618" y2="188" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#d81-enl)"/>
+  <rect x="320" y="300" width="520" height="120" rx="12" class="d-sis ln-d"/>
+  <text x="580" y="324" class="t t-b k-sis" text-anchor="middle">Lo que NO cruza el contrato</text>
+  <text x="340" y="350" class="t t-s">· claves de proveedores de modelos: viven en la puerta</text>
+  <text x="340" y="370" class="t t-s">· credenciales de Git y de herramientas: las presta la puerta de herramientas</text>
+  <text x="340" y="390" class="t t-s">· acceso a producción: solo el servicio de releases con una política</text>
+  <text x="20" y="330" class="t t-s t-b">Entrega solo lo necesario:</text>
+  <text x="20" y="348" class="t t-s">un agente sin secretos</text>
+  <text x="20" y="364" class="t t-s">no puede filtrarlos.</text>
+</svg></div><figcaption><b>El contrato AgentRuntime.</b> A la izquierda, lo que entra: misión, versión del agente, tarea, espacio de trabajo, huellas de los skills, objetivo y plazo. En el centro, el runtime con su adaptador. A la derecha, lo que sale: artefactos y un estado de éxito o fallo. Debajo, lo que <b>no</b> cruza el contrato: claves, credenciales de Git, acceso a producción. Esas las gestionan la puerta a los modelos y la puerta de herramientas.</figcaption></figure><div class="prose"><p>El mecanismo general de un agente (el bucle, las herramientas, el contexto) está en <a href="https://aaramirez.github.io/arneses/02-el-bucle.html" target="_blank" rel="noopener">Cómo construir un arnés</a>. El runtime de este capítulo es lo que queda <b>entre la fábrica y un arnés ya hecho</b>: no lo reconstruye, lo envuelve.</p></div></section>
+<section><h2>Un adaptador para OpenCode u otro agente de código</h2><div class="prose"><p><b>OpenCode</b> es un agente de código de código abierto que corre en la terminal. Su versión al escribir este curso es la 1.19.6 y se instala con <code>npm install opencode-ai</code>. Tiene una interfaz interactiva, pero lo que interesa a la fábrica es su modo no interactivo: <code>opencode run "…"</code> ejecuta una tarea y termina. Las opciones que usa un adaptador son pocas:</p><div class="tbl"><table><thead><tr><th>Opción</th><th>Para qué</th></tr></thead><tbody><tr><td><code>--format json</code></td><td>Emite eventos en JSON, uno por línea, en lugar de texto formateado</td></tr><tr><td><code>--model proveedor/modelo</code></td><td>Qué modelo usar; aquí es un alias de la puerta</td></tr><tr><td><code>--dir &lt;carpeta&gt;</code></td><td>La carpeta de trabajo</td></tr><tr><td><code>--agent &lt;nombre&gt;</code></td><td>Qué agente definido en su configuración</td></tr></tbody></table></div><p>Otros agentes de código del mercado, como Claude Code o Codex CLI, ofrecen un modo no interactivo parecido, con otras opciones y otro formato de salida. Esa es la razón de ser del adaptador: <b>cada uno habla distinto, y la fábrica habla un solo idioma</b>.</p><p>Un adaptador de OpenCode hace seis cosas, y las seis son suyas, no del agente:</p><ol class="steps"><li><span><b>Prepara el espacio de trabajo.</b> Coloca los skills del registro (por huella) en el lugar donde el agente los lee, y escribe su configuración para que el modelo sea el alias de la puerta, con la dirección de la puerta y la clave virtual de la misión. OpenCode acepta proveedores compatibles con OpenAI en su archivo <code>opencode.json</code>; el de la fábrica apunta a <code>127.0.0.1:4000</code>.</span></li><li><span><b>Arma la orden.</b> <code>opencode run</code> con el objetivo de la tarea y las opciones anteriores, dentro del espacio de trabajo.</span></li><li><span><b>Cierra la entrada estándar</b> (<i>standard input</i>, el canal por el que un programa recibe lo que alguien escribe). Un agente de código que ve una entrada abierta puede quedarse esperando a que alguien escriba. El adaptador la cierra, y el agente no tiene a quién preguntar.</span></li><li><span><b>Lo ejecuta con un plazo</b> y lo detiene si se pasa (dos secciones más abajo).</span></li><li><span><b>Lee los eventos</b> que el agente emite y los traduce: texto, uso de <b>tokens</b> (las piezas de texto que cobra el modelo, del capítulo 5), motivo de término.</span></li><li><span><b>Mide el resultado en lugar de creerle al agente.</b> Después de que termina, el adaptador <b>mira</b> qué cambió en el espacio de trabajo: qué archivos se agregaron, modificaron o borraron, y calcula la huella de cada uno. Ese es el artefacto. Lo que el agente <i>dice</i> que hizo es un dato más, pero no es la evidencia.</span></li></ol></div><div class="ml"><b>En la práctica</b><p>El diseño de la fábrica incluye una advertencia: <b>no asumir que todas las herramientas de OpenCode respetan automáticamente la puerta de herramientas</b>. Un agente de código del mercado trae sus propias herramientas (leer, escribir, ejecutar comandos) y las usa directamente. Por eso la fábrica no confía en que el agente se autolimite: lo <b>encierra</b> en un sandbox (capítulo 10) y le quita herramientas con su configuración. El adaptador y el sandbox son los que ponen el límite, no el agente.</p></div><figure class="fig fig-arquitectura" id="08-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 430" style="min-width:688px" role="img" aria-label="El adaptador entre la fábrica y el agente de código: el orquestador llama a AgentRuntime.run; el adaptador prepara el espacio de trabajo y la configuración, arma la orden, cierra la entrada, controla el plazo, lee los eventos y mide los cambios; el agente de código corre dentro del sandbox y habla con la puerta a los modelos; el adaptador devuelve artefactos y estado">
+  <defs><marker id="d82-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d82-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+  <rect x="20" y="150" width="150" height="70" rx="10" class="c-tra"/>
+  <text x="95.0" y="182.0" class="t t-b" text-anchor="middle">Orquestador</text>
+  <text x="95.0" y="196.0" class="t t-s t-mono" text-anchor="middle">run(input)</text>
+  <line x1="170" y1="185" x2="218" y2="185" class="ln" style="stroke-width:1.8" marker-end="url(#d82-muted)"/>
+  <rect x="220" y="30" width="290" height="360" rx="14" class="c-red"/>
+  <text x="365" y="54" class="t t-b k-red" text-anchor="middle">Adaptador</text>
+  <rect x="236" y="68" width="258" height="40" rx="8" class="caja"/>
+  <text x="365.0" y="92.0" class="t t-s" text-anchor="middle">1 · prepara espacio y configuración</text>
+  <rect x="236" y="120" width="258" height="40" rx="8" class="caja"/>
+  <text x="365.0" y="144.0" class="t t-s" text-anchor="middle">2 · arma la orden: opencode run …</text>
+  <rect x="236" y="172" width="258" height="40" rx="8" class="caja"/>
+  <text x="365.0" y="196.0" class="t t-s" text-anchor="middle">3 · cierra la entrada estándar</text>
+  <rect x="236" y="224" width="258" height="40" rx="8" class="caja"/>
+  <text x="365.0" y="248.0" class="t t-s" text-anchor="middle">4 · ejecuta con plazo</text>
+  <rect x="236" y="276" width="258" height="40" rx="8" class="caja"/>
+  <text x="365.0" y="300.0" class="t t-s" text-anchor="middle">5 · lee los eventos JSON</text>
+  <rect x="236" y="328" width="258" height="40" rx="8" class="caja"/>
+  <text x="365.0" y="352.0" class="t t-s" text-anchor="middle">6 · mide qué cambió (huellas)</text>
+  <rect x="560" y="30" width="280" height="250" rx="14" class="caja ln-d"/>
+  <text x="700" y="54" class="t t-s t-b" text-anchor="middle">Sandbox (capítulo 10)</text>
+  <rect x="580" y="70" width="240" height="70" rx="10" class="c-apl"/>
+  <text x="700.0" y="102.0" class="t t-b" text-anchor="middle">Agente de código</text>
+  <text x="700.0" y="116.0" class="t t-s" text-anchor="middle">OpenCode u otro</text>
+  <rect x="580" y="190" width="240" height="62" rx="8" class="caja"/>
+  <text x="700.0" y="218.0" class="t t-s" text-anchor="middle">espacio de trabajo</text>
+  <text x="700.0" y="232.0" class="t t-s" text-anchor="middle">de la misión</text>
+  <line x1="700" y1="140" x2="700" y2="188" class="ln" style="stroke-width:1.8" marker-end="url(#d82-muted)"/>
+  <line x1="510" y1="105" x2="578" y2="105" class="ln" style="stroke-width:1.8" marker-end="url(#d82-muted)"/>
+  <line x1="578" y1="128" x2="512" y2="128" class="ln ln-d s-enl" style="stroke-width:1.8" marker-end="url(#d82-enl)"/>
+  <rect x="580" y="320" width="240" height="58" rx="10" class="c-red"/>
+  <text x="700.0" y="346.0" class="t t-b" text-anchor="middle">Puerta a los modelos</text>
+  <text x="700.0" y="360.0" class="t t-s" text-anchor="middle">alias + clave virtual</text>
+  <path d="M830 105 L846 105 L846 349 L822 349" class="ln" style="stroke-width:1.8" marker-end="url(#d82-muted)"/>
+  <line x1="220" y1="205" x2="172" y2="205" class="ln ln-d s-enl" style="stroke-width:1.8" marker-end="url(#d82-enl)"/>
+  <text x="20" y="250" class="t t-s t-b k-enl">artefactos y estado</text>
+  <text x="20" y="290" class="t t-s t-m">El agente nunca habla con</text>
+  <text x="20" y="306" class="t t-s t-m">la fábrica: solo con su</text>
+  <text x="20" y="322" class="t t-s t-m">carpeta y con la puerta.</text>
+</svg></div><figcaption><b>El adaptador entre la fábrica y el agente de código.</b> A la izquierda, el orquestador llama a <code>AgentRuntime.run</code> con los siete campos del contrato. En el centro, el adaptador: prepara el espacio de trabajo y la configuración, arma la orden, cierra la entrada, controla el plazo, lee los eventos y mide los cambios. A la derecha, el agente de código (OpenCode u otro) corriendo dentro del sandbox, que habla con la puerta a los modelos. De regreso, el adaptador devuelve artefactos y estado.</figcaption></figure><div class="prose"><p>Cómo se enfoca un adaptador no cambia por agente: lo que varía es la orden y la forma de leer los eventos. Un adaptador para otro agente de código tiene la misma estructura, con otra orden y otro traductor de eventos.</p></div></section>
+<section><h2>Salida estructurada: artefactos y estado, no texto suelto</h2><div class="prose"><p>Un agente de código escribe texto: dice qué hizo, qué encontró, qué falta. Un humano lo lee y entiende. Pero una fábrica no puede depender de leer texto: la siguiente pieza (el revisor de calidad, el workflow, la puerta de lanzamiento) necesita <b>datos con forma fija</b>. «Creo que terminé» no es un estado, y «agregué la sección» no es un artefacto.</p><p>Por eso el adaptador convierte todo lo que el agente hizo en una <b>salida estructurada</b> (<i>structured output</i>). Así se ve la de una tarea que termina bien en el primer intento (la de la práctica es una versión reducida, con otros campos de detalle, y lo dice más abajo):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "status": "ok",</span>
+<span class="ln">  "attempts": 1,</span>
+<span class="ln">  "artifacts": [</span>
+<span class="ln">    {"path": "index.html", "change": "modified", "digest": "sha256:cd93df82cb5b"}</span>
+<span class="ln">  ],</span>
+<span class="ln">  "usage": {"input": 5200, "output": 310},</span>
+<span class="ln">  "costUsd": 0.021,</span>
+<span class="ln">  "summary": "Corregí el enlace de Control: ahora apunta a /servicios/control-de-salud."</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Mira de dónde sale cada dato, porque es lo que hace confiable la salida:</p><ul><li><b><code>status</code></b> lo decide el adaptador, con reglas: terminó con código de salida 0, dentro del plazo, y emitió un evento final válido. Si falta cualquiera de las tres, es <code>failed</code>, con el motivo: <code>timeout</code>, <code>exit-code-1</code>, <code>invalid-output</code>.</li><li><b><code>artifacts</code></b> los calcula el adaptador comparando el espacio de trabajo antes y después. Es una medición. No depende de que el agente haya sido honesto ni de que haya recordado todo lo que tocó.</li><li><b><code>usage</code> y <code>costUsd</code></b> salen de los eventos de uso del agente, y se cruzan con lo que cobró la puerta a los modelos para esa clave: si no coinciden, algo anda mal.</li><li><b><code>summary</code></b> es el texto del agente, <b>redactado</b> (más abajo) y recortado. Es una ayuda para el humano, no una prueba.</li></ul><p>Una variante útil es pedirle al agente que, además, escriba un archivo de resultado en una ruta convenida (por ejemplo <code>.factory/result.json</code>) y validarlo con un esquema. Si el archivo no está o no cumple el esquema, el resultado es <code>invalid-output</code>. Los dos métodos se complementan: la medición del adaptador no puede ser engañada, y el archivo del agente aporta lo que el adaptador no ve, como una lista de decisiones que requieren una persona.</p></div><figure class="fig fig-comparacion" id="08-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:688px" role="img" aria-label="Texto suelto contra salida estructurada: a la izquierda un párrafo en el que el agente dice que terminó y arregló un enlace; a la derecha lo que devuelve el adaptador, con estado, intentos, artefactos medidos con su huella, uso y costo, y de dónde sale cada campo">
+  <defs></defs>
+  <rect x="20" y="20" width="330" height="360" rx="12" class="caja"/>
+  <text x="185" y="46" class="t t-b" text-anchor="middle">Lo que escribe el agente</text>
+  <text x="40" y="84" class="t t-s t-m">«Listo. Revisé la página de inicio</text>
+  <text x="40" y="106" class="t t-s t-m">y corregí el enlace de Control.</text>
+  <text x="40" y="128" class="t t-s t-m">Creo que ahora todo funciona.</text>
+  <text x="40" y="150" class="t t-s t-m">Quizá falte revisar otra página».</text>
+  <text x="40" y="200" class="t t-s t-b">Un programa no puede saber:</text>
+  <text x="40" y="222" class="t t-s">· si terminó o se cortó</text>
+  <text x="40" y="242" class="t t-s">· qué archivos cambió de verdad</text>
+  <text x="40" y="262" class="t t-s">· cuánto gastó</text>
+  <text x="40" y="282" class="t t-s">· si lo que dice es cierto</text>
+  <rect x="380" y="20" width="460" height="360" rx="12" class="caja"/>
+  <text x="610" y="46" class="t t-b" text-anchor="middle">Lo que devuelve el adaptador</text>
+  <rect x="396" y="62" width="428" height="44" rx="8" class="c-red"/>
+  <text x="610.0" y="81.0" class="t t-s t-b t-mono" text-anchor="middle">status: ok</text>
+  <text x="610.0" y="95.0" class="t t-s" text-anchor="middle">de dónde sale: código de salida, plazo y evento final</text>
+  <rect x="396" y="114" width="428" height="44" rx="8" class="c-red"/>
+  <text x="610.0" y="133.0" class="t t-s t-b t-mono" text-anchor="middle">attempts: 1 de 3</text>
+  <text x="610.0" y="147.0" class="t t-s" text-anchor="middle">de dónde sale: cuenta del adaptador</text>
+  <rect x="396" y="166" width="428" height="44" rx="8" class="c-enl"/>
+  <text x="610.0" y="185.0" class="t t-s t-b t-mono" text-anchor="middle">artifacts: index.html</text>
+  <text x="610.0" y="199.0" class="t t-s" text-anchor="middle">de dónde sale: comparación antes y después</text>
+  <rect x="396" y="218" width="428" height="44" rx="8" class="c-enl"/>
+  <text x="610.0" y="237.0" class="t t-s t-b t-mono" text-anchor="middle">digest: sha256:cd93df82cb5b</text>
+  <text x="610.0" y="251.0" class="t t-s" text-anchor="middle">de dónde sale: huella del archivo medido</text>
+  <rect x="396" y="270" width="428" height="44" rx="8" class="c-fis"/>
+  <text x="610.0" y="289.0" class="t t-s t-b t-mono" text-anchor="middle">usage y costUsd</text>
+  <text x="610.0" y="303.0" class="t t-s" text-anchor="middle">de dónde sale: eventos de uso y la puerta</text>
+  <rect x="396" y="322" width="428" height="44" rx="8" class="caja"/>
+  <text x="610.0" y="341.0" class="t t-s t-b t-mono" text-anchor="middle">summary (redactado)</text>
+  <text x="610.0" y="355.0" class="t t-s" text-anchor="middle">de dónde sale: texto del agente: ayuda, no prueba</text>
+</svg></div><figcaption><b>Texto suelto contra salida estructurada.</b> A la izquierda, lo que escribe el agente: un párrafo que dice que terminó y que arregló el enlace, difícil de usar por un programa. A la derecha, lo que devuelve el adaptador: <code>status</code>, intentos, la lista de artefactos medidos con su huella, el uso y el costo. Una flecha marca de dónde sale cada campo: del código de salida y los eventos, de la comparación del espacio de trabajo antes y después, o de los eventos de uso.</figcaption></figure><div class="prose"><p>Haz la prueba tú mismo. La práctica de este capítulo ejecuta un agente sobre una carpeta de prueba, mide los cambios y guarda la salida en JSON. Está pensada para que funcione <b>sin ninguna clave</b>: usa un agente simulado que emite los mismos eventos que OpenCode. Al final, una variante usa OpenCode de verdad, apuntado a la puerta del capítulo 5.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Ejecuta un agente de código en modo no interactivo sobre una carpeta de prueba y guarda su salida en JSON</h3></div><p>Vas a escribir un adaptador mínimo en <b>Node.js</b> (<i>Node.js</i>, el entorno que ejecuta JavaScript fuera del navegador) y a probarlo con un agente simulado: primero con tres fallas (se cuelga, se rompe, responde basura) y después con un éxito. Necesitas Node.js 20 o más nuevo. No usa red ni claves. Crea la carpeta de trabajo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fabrica-practicas\cap08\carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas\cap08</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap08/carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap08</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea <code>carpeta-de-prueba/index.html</code> con una página que tiene un enlace roto (apunta a <code>/servicios/control</code>, y la página se llama <code>control-de-salud</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;!doctype html&gt;</span>
+<span class="ln">&lt;html lang="es"&gt;</span>
+<span class="ln">&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Clínica Ejemplo&lt;/title&gt;&lt;/head&gt;</span>
+<span class="ln">&lt;body&gt;</span>
+<span class="ln">  &lt;h1&gt;Clínica Ejemplo&lt;/h1&gt;</span>
+<span class="ln">  &lt;p&gt;Nuestros servicios: &lt;a href="/servicios/consulta-general"&gt;Consulta general&lt;/a&gt;, &lt;a href="/servicios/control"&gt;Control&lt;/a&gt;.&lt;/p&gt;</span>
+<span class="ln">&lt;/body&gt;</span>
+<span class="ln">&lt;/html&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea <code>agente-simulado.mjs</code>, un agente de juguete que arregla el enlace y emite eventos como los de OpenCode. Con la variable <code>AGENTE_MODO</code> puedes hacer que se cuelgue, se rompa o responda texto suelto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// agente-simulado.mjs: un "agente de código" de juguete que imita los eventos JSON de un agente real</span>
+<span class="ln">import { readFileSync, writeFileSync } from 'node:fs';</span>
+<span class="ln">import { join } from 'node:path';</span>
+<span class="ln"></span>
+<span class="ln">const dir = process.argv[process.argv.indexOf('--dir') + 1] ?? '.';</span>
+<span class="ln">const modo = process.env.AGENTE_MODO ?? 'ok';          // ok | lento | roto | basura</span>
+<span class="ln">const evento = (tipo, extra) =&gt; console.log(JSON.stringify({ type: tipo, timestamp: Date.now(), ...extra }));</span>
+<span class="ln"></span>
+<span class="ln">if (modo === 'basura') { console.log('Hola, ya terminé. Todo salió bien.'); process.exit(0); }</span>
+<span class="ln">if (modo === 'roto') { console.error('error: no pude leer la configuración'); process.exit(1); }</span>
+<span class="ln">if (modo === 'lento') await new Promise((r) =&gt; setTimeout(r, 60_000));</span>
+<span class="ln"></span>
+<span class="ln">evento('step_start', {});</span>
+<span class="ln">console.log('Authorization: Bearer sk-ejemplo-1234567890abcdef');   // un descuido a propósito</span>
+<span class="ln">const ruta = join(dir, 'index.html');</span>
+<span class="ln">const html = readFileSync(ruta, 'utf8');</span>
+<span class="ln">writeFileSync(ruta, html.replace('/servicios/control"', '/servicios/control-de-salud"'));</span>
+<span class="ln">evento('text', { part: { text: 'Corregí el enlace de Control: ahora apunta a /servicios/control-de-salud.' } });</span>
+<span class="ln">evento('step_finish', { part: { reason: 'stop', tokens: { input: 5200, output: 310 }, cost: 0.021 } });</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea <code>adaptador.mjs</code>, el adaptador. Ejecuta el comando que le pases después de <code>--</code>, con plazo e intentos, y escribe <code>salida.json</code>. Es una <b>versión reducida</b> del adaptador que describe el capítulo, para que quepa en una página: detiene al agente solo con la muerte forzada (sin la señal amable ni el tiempo de gracia), reintenta cualquier fallo hasta el máximo de intentos (no distingue «una sola vez» para <code>exit-code-N</code>, como en la tabla de intentos de abajo) y guarda todos los intentos en una lista <code>attempts</code>, cada uno con su <code>reason</code>, y <code>attemptsUsed</code> aparte. Por eso su <code>salida.json</code> no es idéntico al JSON de arriba, que muestra la forma de un resultado final de un solo intento:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// adaptador.mjs: ejecuta un agente de código con plazo, intentos y salida estructurada</span>
+<span class="ln">import { spawn, execSync } from 'node:child_process';</span>
+<span class="ln">import { createHash } from 'node:crypto';</span>
+<span class="ln">import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';</span>
+<span class="ln">import { join, relative } from 'node:path';</span>
+<span class="ln"></span>
+<span class="ln">const sep = process.argv.indexOf('--');</span>
+<span class="ln">const op = (n, d) =&gt; { const i = process.argv.indexOf(n); return i &gt; 0 &amp;&amp; i &lt; sep ? process.argv[i + 1] : d; };</span>
+<span class="ln">const dir = op('--dir', '.');</span>
+<span class="ln">const plazoMs = Number(op('--plazo', '20')) * 1000;</span>
+<span class="ln">const maxIntentos = Number(op('--intentos', '2'));</span>
+<span class="ln">const comando = process.argv.slice(sep + 1);</span>
+<span class="ln"></span>
+<span class="ln">const redactar = (t) =&gt; t</span>
+<span class="ln">  .replace(/Bearer\s+[A-Za-z0-9._-]+/g, 'Bearer [REDACTADO]')</span>
+<span class="ln">  .replace(/sk-[A-Za-z0-9_-]{8,}/g, '[REDACTADO]');</span>
+<span class="ln"></span>
+<span class="ln">function huellas(base) {                       // ruta relativa -&gt; sha256 de cada archivo del espacio de trabajo</span>
+<span class="ln">  const r = {};</span>
+<span class="ln">  const ver = (d) =&gt; { for (const n of readdirSync(d)) {</span>
+<span class="ln">    const p = join(d, n);</span>
+<span class="ln">    if (statSync(p).isDirectory()) { if (n !== '.git' &amp;&amp; n !== 'node_modules') ver(p); }</span>
+<span class="ln">    else r[relative(base, p).split('\\').join('/')] = createHash('sha256').update(readFileSync(p)).digest('hex');</span>
+<span class="ln">  } };</span>
+<span class="ln">  ver(base);</span>
+<span class="ln">  return r;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">function matar(hijo) {                         // detiene al agente y a sus procesos hijos</span>
+<span class="ln">  if (process.platform === 'win32') { try { execSync(`taskkill /pid ${hijo.pid} /T /F`, { stdio: 'ignore' }); } catch {} }</span>
+<span class="ln">  else hijo.kill('SIGKILL');</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">function intento() {</span>
+<span class="ln">  return new Promise((resolver) =&gt; {</span>
+<span class="ln">    const inicio = Date.now();</span>
+<span class="ln">    const win = process.platform === 'win32';</span>
+<span class="ln">    const hijo = win</span>
+<span class="ln">      ? spawn(comando.map((a) =&gt; (/\s/.test(a) ? JSON.stringify(a) : a)).join(' '), { shell: true, stdio: ['ignore', 'pipe', 'pipe'] })</span>
+<span class="ln">      : spawn(comando[0], comando.slice(1), { stdio: ['ignore', 'pipe', 'pipe'] });</span>
+<span class="ln">    let salida = '', errores = '', venció = false;</span>
+<span class="ln">    const reloj = setTimeout(() =&gt; { venció = true; matar(hijo); }, plazoMs);</span>
+<span class="ln">    hijo.stdout.on('data', (d) =&gt; (salida += d));</span>
+<span class="ln">    hijo.stderr.on('data', (d) =&gt; (errores += d));</span>
+<span class="ln">    hijo.on('close', (codigo) =&gt; { clearTimeout(reloj); resolver({ codigo, salida, errores, venció, ms: Date.now() - inicio }); });</span>
+<span class="ln">  });</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">const antes = huellas(dir);</span>
+<span class="ln">const intentos = [];</span>
+<span class="ln">for (let n = 1; n &lt;= maxIntentos; n++) {</span>
+<span class="ln">  const r = await intento();</span>
+<span class="ln">  const eventos = r.salida.split('\n').map((l) =&gt; { try { return JSON.parse(l); } catch { return null; } }).filter((e) =&gt; e &amp;&amp; e.type);</span>
+<span class="ln">  const fin = eventos.find((e) =&gt; e.type === 'step_finish');</span>
+<span class="ln">  const texto = eventos.filter((e) =&gt; e.type === 'text').map((e) =&gt; e.part.text).join(' ');</span>
+<span class="ln">  let status = 'ok', reason = null;</span>
+<span class="ln">  if (r.venció) { status = 'failed'; reason = 'timeout'; }</span>
+<span class="ln">  else if (r.codigo !== 0) { status = 'failed'; reason = `exit-code-${r.codigo}`; }</span>
+<span class="ln">  else if (!fin) { status = 'failed'; reason = 'invalid-output'; }</span>
+<span class="ln">  intentos.push({ n, status, reason, ms: r.ms, usage: fin?.part?.tokens ?? null, costUsd: fin?.part?.cost ?? 0,</span>
+<span class="ln">    summary: redactar(texto).slice(0, 300), outputRedacted: redactar(r.salida + r.errores).slice(-600) });</span>
+<span class="ln">  if (status === 'ok') break;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">const despues = huellas(dir);</span>
+<span class="ln">const artefactos = Object.keys({ ...antes, ...despues }).filter((p) =&gt; antes[p] !== despues[p]).map((p) =&gt; ({</span>
+<span class="ln">  path: p, change: !antes[p] ? 'added' : !despues[p] ? 'deleted' : 'modified',</span>
+<span class="ln">  digest: despues[p] ? 'sha256:' + despues[p].slice(0, 12) : null }));</span>
+<span class="ln">const ultimo = intentos.at(-1);</span>
+<span class="ln">const resultado = { status: ultimo.status, reason: ultimo.reason, attempts: intentos,</span>
+<span class="ln">  attemptsUsed: intentos.length, maxAttempts: maxIntentos, deadlineMs: plazoMs, artifacts: artefactos,</span>
+<span class="ln">  costUsd: intentos.reduce((s, i) =&gt; s + i.costUsd, 0) };</span>
+<span class="ln">writeFileSync('salida.json', JSON.stringify(resultado, null, 2));</span>
+<span class="ln">console.log(JSON.stringify(resultado, null, 2));</span>
+<span class="ln">process.exit(resultado.status === 'ok' ? 0 : 1);</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 75 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Primero las tres fallas, con un plazo de 3 segundos y dos intentos. Ninguna modifica la carpeta:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>$env:AGENTE_MODO = "lento"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>node adaptador.mjs --dir carpeta-de-prueba --plazo 3 --intentos 2 -- node agente-simulado.mjs --dir carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:AGENTE_MODO = "roto"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>node adaptador.mjs --dir carpeta-de-prueba --plazo 3 --intentos 2 -- node agente-simulado.mjs --dir carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:AGENTE_MODO = "basura"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>node adaptador.mjs --dir carpeta-de-prueba --plazo 3 --intentos 2 -- node agente-simulado.mjs --dir carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>AGENTE_MODO=lento node adaptador.mjs --dir carpeta-de-prueba --plazo 3 --intentos 2 -- node agente-simulado.mjs --dir carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>AGENTE_MODO=roto node adaptador.mjs --dir carpeta-de-prueba --plazo 3 --intentos 2 -- node agente-simulado.mjs --dir carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>AGENTE_MODO=basura node adaptador.mjs --dir carpeta-de-prueba --plazo 3 --intentos 2 -- node agente-simulado.mjs --dir carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Después el caso feliz, con el modo normal:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Remove-Item Env:AGENTE_MODO</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>node adaptador.mjs --dir carpeta-de-prueba --plazo 20 --intentos 2 -- node agente-simulado.mjs --dir carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>node adaptador.mjs --dir carpeta-de-prueba --plazo 20 --intentos 2 -- node agente-simulado.mjs --dir carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En las tres fallas, mira <code>status</code>, <code>reason</code> y <code>attemptsUsed</code>. ¿Qué motivo salió con cada una? ¿Cuánto tardó cada intento del modo <code>lento</code>, comparado con el plazo?</span></li><li><span>En el caso feliz, abre <code>salida.json</code> y busca <code>artifacts</code>: el adaptador <b>midió</b> que <code>index.html</code> cambió, con su huella. Abre <code>carpeta-de-prueba/index.html</code> y comprueba el enlace.</span></li><li><span>Busca la línea <code>Authorization: Bearer …</code> en <code>outputRedacted</code>. ¿Qué quedó en su lugar?</span></li><li><span>Cambia <code>--intentos 2</code> por <code>--intentos 1</code> en el modo <code>roto</code> y compara <code>attemptsUsed</code>.</span></li></ol><p><b>Variante con OpenCode</b> (opcional, sin clave real). En otra terminal, levanta la puerta del capítulo 5 con su <code>config.yaml</code>. En esta carpeta, instala el agente:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npm install opencode-ai</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea <code>carpeta-de-prueba/opencode.json</code>, que apunta a la puerta. El proveedor <code>puerta</code> usa el paquete compatible con OpenAI, la dirección de la puerta, la clave maestra de ejemplo del capítulo 5 y declara en <code>models</code> el modelo <code>general-default</code>; sin esa declaración OpenCode no sabe qué modelos ofrece el proveedor:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "$schema": "https://opencode.ai/config.json",</span>
+<span class="ln">  "provider": {</span>
+<span class="ln">    "puerta": {</span>
+<span class="ln">      "npm": "@ai-sdk/openai-compatible",</span>
+<span class="ln">      "name": "Puerta de la fábrica",</span>
+<span class="ln">      "options": {</span>
+<span class="ln">        "baseURL": "http://127.0.0.1:4000/v1",</span>
+<span class="ln">        "apiKey": "sk-fabrica-local-ejemplo"</span>
+<span class="ln">      },</span>
+<span class="ln">      "models": {</span>
+<span class="ln">        "general-default": { "name": "general-default" }</span>
+<span class="ln">      }</span>
+<span class="ln">    }</span>
+<span class="ln">  }</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Comprueba que OpenCode ve el modelo (debe imprimir <code>puerta/general-default</code>) y ejecuta el mismo adaptador, que no cambia: solo la orden que va después de los dos guiones. El plazo es más largo porque el primer arranque de OpenCode tarda:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npx opencode models puerta</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>node adaptador.mjs --dir carpeta-de-prueba --plazo 120 --intentos 1 -- npx opencode run "Di hola" --format json --model puerta/general-default --dir carpeta-de-prueba</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el adaptador, no el agente, decidió el estado y midió el resultado. Un agente que se cuelga, se rompe o responde sin los eventos esperados termina en <code>failed</code> con un motivo legible por un programa, y el adaptador se detuvo solo a los 3 segundos. Una clave que el agente imprimió por descuido no llegó al registro. Y la misma estructura sirvió para un agente simulado y, con otra orden, para OpenCode.</p></div></section>
+<section><h2>Cancelación, plazos y máximo de intentos</h2><div class="prose"><p>Un agente de código puede equivocarse de formas lentas: entrar en un bucle de pruebas que no pasan, quedarse esperando una entrada que nunca llega, leer un archivo enorme una y otra vez. Ninguna de esas fallas devuelve un error: simplemente <b>no terminan</b>. Las tres protecciones son plazo, cancelación e intentos.</p><p><b>El plazo</b> (<i>deadline</i>) es el <code>deadlineMs</code> del contrato. El adaptador arranca un reloj; si se vence, detiene al agente. Y «detiene» tiene sus matices: primero se pide que termine con una señal amable (<code>SIGTERM</code>, <i>signal terminate</i>, «señal de terminar», que en Linux y macOS permite un cierre ordenado), se espera unos segundos de gracia y, si sigue vivo, se lo mata (<code>SIGKILL</code>, <i>signal kill</i>, que lo corta sin darle oportunidad de despedirse). Hay que matar a todo el <b>árbol de procesos</b>, no solo al principal: un agente de código lanza pruebas, un servidor de desarrollo y herramientas, y matar al padre deja huérfanos a los hijos, que siguen gastando. En Windows se hace con <code>taskkill /T</code>, como en la práctica (que, para ser corta, usa solo la muerte forzada y no la señal amable). El plazo de 900 segundos del desarrollador es de la definición del agente (capítulo 7), y el workflow puede pasarle uno menor.</p><p>Con OpenCode hay una trampa que conviene conocer. Según su documentación oficial, por defecto descubre o inicia <b>un servidor en segundo plano compartido</b> por cuenta de usuario, y es ese servidor el que es dueño de las sesiones, los permisos y la ejecución de las herramientas; <code>opencode run</code> es solo un cliente suyo. Si el adaptador mata el proceso de <code>opencode run</code> y su árbol, detiene al cliente, pero no necesariamente lo que el servidor ya lanzó, y dos misiones en la misma máquina compartirían servidor. La recomendación es que el adaptador levante un servidor <b>privado</b> por tarea (<code>opencode serve --port &lt;puerto&gt;</code>, dentro del sandbox), ejecute <code>opencode run --attach http://127.0.0.1:&lt;puerto&gt;</code> y, al vencer el plazo, mate ese servidor, que se lleva consigo lo que lanzó. Las opciones <code>--attach</code> y <code>--dir</code> de <code>run</code> y el comando <code>serve</code> están en la versión 1.19.6; la documentación describe además <code>--standalone</code> para el servidor privado, y conviene confirmar con <code>opencode run --help</code> lo que ofrece tu versión.</p><p><b>La cancelación</b> (<i>cancellation</i>) es lo mismo pero pedido desde afuera: alguien dijo <code>factory cancel M-0001</code>, o el presupuesto se agotó. El orquestador, que es quien conoce el estado de la misión (capítulo 11), avisa a la actividad que corre el runtime, y el runtime ejecuta la misma secuencia de detención. Una cancelación no es un fallo: la tarea queda en un estado propio, y lo que el agente alcanzó a escribir se conserva en su rama aislada, sin publicarse.</p><p><b>Los intentos</b> (<i>attempts</i>) son cuántas veces se vuelve a intentar una tarea que falló. El desarrollador tiene un máximo de 3. No todo fallo merece reintento, y distinguir cuáles sí es parte del adaptador:</p><div class="tbl"><table><thead><tr><th>Motivo</th><th>¿Se reintenta?</th><th>Por qué</th></tr></thead><tbody><tr><td><code>timeout</code></td><td>Sí</td><td>Puede ser lentitud pasajera del proveedor</td></tr><tr><td><code>invalid-output</code></td><td>Sí</td><td>El modelo a veces no sigue el formato; otro intento suele acertar</td></tr><tr><td><code>exit-code-N</code> (el agente se rompió)</td><td>Sí, una vez</td><td>Puede ser una falla transitoria; si repite, es de fondo</td></tr><tr><td>Presupuesto agotado</td><td><b>No</b></td><td>Reintentar solo gasta más; decide una persona</td></tr><tr><td>Permiso denegado por política</td><td><b>No</b></td><td>La política dirá lo mismo la próxima vez</td></tr><tr><td>Cancelada</td><td><b>No</b></td><td>Alguien pidió detenerse</td></tr></tbody></table></div><p>Cada intento es una oportunidad <b>que cuesta</b>: los intentos comparten el presupuesto de la misión (los 5 USD), no tienen uno cada uno. Y cada intento empieza desde un estado limpio: el espacio de trabajo se restaura al commit base antes de volver a intentar, para que el segundo intento no herede basura del primero.</p></div><figure class="fig fig-flujo" id="08-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:688px" role="img" aria-label="Plazo, cancelación e intentos: dos intentos de hasta 900 segundos; el primero se pasa del plazo, se detiene y cuesta 1,10 dólares; el segundo termina bien y cuesta 0,70; una cancelación en cualquier momento corta el intento en curso y no abre otro; el presupuesto de 5 dólares se comparte entre los intentos">
+  <defs></defs>
+  <line x1="40" y1="120" x2="820" y2="120" class="ln" style="stroke-width:1.4"/>
+  <line x1="40.0" y1="116" x2="40.0" y2="124" class="ln" style="stroke-width:1.4"/>
+  <text x="40.0" y="142" class="t t-s t-m" text-anchor="middle">0 s</text>
+  <line x1="300.0" y1="116" x2="300.0" y2="124" class="ln" style="stroke-width:1.4"/>
+  <text x="300.0" y="142" class="t t-s t-m" text-anchor="middle">900 s</text>
+  <line x1="560.0" y1="116" x2="560.0" y2="124" class="ln" style="stroke-width:1.4"/>
+  <text x="560.0" y="142" class="t t-s t-m" text-anchor="middle">1800 s</text>
+  <line x1="820.0" y1="116" x2="820.0" y2="124" class="ln" style="stroke-width:1.4"/>
+  <text x="820.0" y="142" class="t t-s t-m" text-anchor="middle">2700 s</text>
+  <rect x="40.0" y="60" width="260.0" height="40" rx="6" class="c-fis"/>
+  <text x="170.0" y="84" class="t t-s t-b" text-anchor="middle">Intento 1 · se pasa del plazo</text>
+  <rect x="308.67" y="60" width="164.67" height="40" rx="6" class="c-enl"/>
+  <text x="391.0" y="84" class="t t-s t-b" text-anchor="middle">Intento 2 · ok</text>
+  <text x="170.0" y="50" class="t t-s t-m" text-anchor="middle">señal amable → gracia → fuerza</text>
+  <line x1="661.1111111111111" y1="36" x2="661.1111111111111" y2="160" class="ln" style="stroke-width:1.6"/>
+  <text x="655.1111111111111" y="34" class="t t-s t-b k-fis" text-anchor="end">una cancelación, en cualquier momento, corta el intento en curso y no abre otro</text>
+  <text x="20" y="190" class="t t-xs t-b t-m">GASTO ACUMULADO DE LA MISIÓN (tope 5 USD)</text>
+  <rect x="40" y="204" width="780" height="26" rx="6" class="caja"/>
+  <rect x="40.0" y="204" width="260.0" height="26" rx="4" class="c-fis"/>
+  <text x="170.0" y="222" class="t t-s t-b" text-anchor="middle">1,10 USD</text>
+  <rect x="308.67" y="204" width="164.67" height="26" rx="4" class="c-enl"/>
+  <text x="391.0" y="222" class="t t-s t-b" text-anchor="middle">0,70 USD</text>
+  <text x="486" y="222" class="t t-s">1,10 + 0,70 = 1,80 USD (caso ilustrativo)</text>
+  <text x="820.0" y="222" class="t t-s t-b k-fis" text-anchor="end">tope</text>
+  <rect x="20" y="262" width="820" height="150" rx="10" class="caja"/>
+  <text x="36" y="286" class="t t-s t-b">Qué se reintenta</text>
+  <text x="36" y="308" class="t t-s">· Sí: plazo vencido, salida inválida, una rotura (una vez, según la política).</text>
+  <text x="36" y="330" class="t t-s">· No: presupuesto agotado, permiso denegado por política, cancelación.</text>
+  <text x="36" y="352" class="t t-s">· Los intentos comparten los 5 USD de la misión; cada uno parte del commit base limpio.</text>
+  <text x="36" y="374" class="t t-s">· Se mata el árbol de procesos, no solo el principal.</text>
+</svg></div><figcaption><b>Plazo, cancelación e intentos.</b> Un eje de tiempo con dos intentos de 900 segundos como máximo, en un caso ilustrativo con los mismos importes que el desarrollador de M-0001 (en M-0001 el primer intento sí terminó, y fue QA quien lo devolvió). El primero se pasa del plazo y se detiene (señal amable, gracia, fuerza) tras gastar 1,10 USD. El segundo termina bien y gasta 0,70 USD. Arriba, una cancelación pedida en cualquier momento corta el intento en curso y no abre otro. Abajo, el presupuesto de 5 USD se comparte entre los intentos: 1,10 y 0,70 suman 1,80 USD.</figcaption></figure><div class="prose"><p>Cambia el plazo y los intentos en el laboratorio y mira cómo termina la tarea. Fíjate en la diferencia entre un plazo demasiado corto, que mata a un agente que iba bien, y uno demasiado largo, que deja que un agente colgado gaste.</p></div><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un agente corre una tarea: cambia el plazo y el máximo de intentos y mira cómo termina</h3></div><p class="hint">Elige cómo se comporta el agente (rápido, lento, con fallas intermitentes, colgado o con salida inválida), y mueve el plazo y el máximo de intentos. La línea de tiempo muestra cada intento, su resultado y el costo acumulado frente al tope de 5 USD. Prueba la cancelación en un momento a tu elección.</p><style>
+[id="08-lab-1"] .c8l1-lienzo{overflow-x:auto;border-radius:8px}
+[id="08-lab-1"] .c8l1-svg{min-width:540px;width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="08-lab-1"] .c8l1-svg text{font:500 11px var(--f-display);fill:var(--muted)}
+[id="08-lab-1"] .c8l1-svg text.b{font-weight:700;fill:var(--ink)}
+[id="08-lab-1"] .c8l1-fila{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 .86rem var(--f-display);align-items:center}
+[id="08-lab-1"] .c8l1-fila select{font:inherit;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+<div class="c8l1-fila">
+  <label>El agente
+    <select id="c8l1-ag">
+      <option value="rapido">rápido: termina en 2 min</option>
+      <option value="lento">lento: necesita 700 s</option>
+      <option value="inter">intermitente: falla una vez con salida inválida</option>
+      <option value="colgado" selected>colgado: nunca termina</option>
+      <option value="invalida">siempre responde texto suelto</option>
+    </select></label>
+</div>
+<div class="ctls">
+  <label class="ctl">Plazo por intento <output id="c8l1-vp"></output><input type="range" id="c8l1-p" min="60" max="1200" step="30" value="900"></label>
+  <label class="ctl">Máximo de intentos <output id="c8l1-vi"></output><input type="range" id="c8l1-i" min="1" max="5" step="1" value="3"></label>
+  <label class="ctl">Cancelar la misión en el segundo <output id="c8l1-vc"></output><input type="range" id="c8l1-c" min="0" max="2700" step="30" value="0"></label>
+</div>
+<div class="c8l1-lienzo"><svg class="c8l1-svg" id="c8l1-svg" viewBox="0 0 620 230" role="img" aria-label="Línea de tiempo de los intentos del agente, cada uno con su resultado, y debajo el gasto acumulado frente al tope de 5 dólares"></svg></div>
+<div class="legend"><span><i style="background:var(--c-enl)"></i>terminó bien</span><span><i style="background:var(--warm)"></i>plazo vencido</span><span><i style="background:var(--c-apl)"></i>salida inválida</span><span><i style="background:var(--c-fis)"></i>cancelado o sin presupuesto</span></div>
+<div class="readout texto" id="c8l1-out" aria-live="polite"></div></div></section>
+<section><h2>Qué se registra: salida redactada, tiempos y consumo, nunca el razonamiento privado</h2><div class="prose"><p>Todo lo que corre en la fábrica deja registro: lo necesitan la auditoría, el costo y la depuración. El runtime guarda, por cada tarea:</p><ul><li><b>Salida redactada</b> (<i>redacted output</i>): lo que el agente imprimió, con los secretos sustituidos. Un agente de código lee archivos de configuración, imprime variables de entorno y copia fragmentos de código con claves. El adaptador aplica filtros antes de guardar: patrones de claves conocidos (<code>sk-…</code>, <code>Bearer …</code>), el valor de cada secreto que la fábrica sabe que existe, y cabeceras de autorización. La práctica lo muestra con una línea <code>Authorization: Bearer …</code> que salió del agente y no llegó al registro.</li><li><b>Tiempos</b>: cuándo empezó, cuánto duró cada intento, cuánto esperó.</li><li><b>Consumo</b>: tokens de entrada y salida, y costo (que la puerta también registra, de forma independiente).</li><li><b>Identidad y versiones</b>: qué misión, qué tarea, qué versión del agente y qué huellas de skills.</li><li><b>Resultado</b>: estado, motivo de fallo, artefactos con su huella.</li><li><b>Las llamadas a herramientas</b> (cuáles, con qué argumentos resumidos, qué resultado), que registra la puerta de herramientas (capítulo 9), no el runtime.</li></ul><p>Y hay algo que <b>no se guarda</b>: el <b>razonamiento privado</b> (<i>private reasoning</i>) del modelo. Muchos modelos actuales producen, antes de responder, un texto interno de razonamiento («pensando…»). El adaptador lo descarta antes de guardar. Las razones son tres. Primero, puede contener datos del repositorio o del cliente que el agente leyó y que no tienen por qué terminar en una base de datos de auditoría. Segundo, no es una explicación fiable: describe cómo el modelo llegó a algo, y no siempre coincide con lo que de verdad hizo; la evidencia de lo que hizo son las acciones (herramientas, cambios, resultados), que sí se registran. Tercero, es mucho texto, que cuesta almacenarlo y nadie lee. Lo que se audita son <b>hechos</b>: qué se pidió, qué se hizo, qué cambió, cuánto costó.</p></div><figure class="fig fig-comparacion" id="08-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:688px" role="img" aria-label="Qué se registra y qué no: a la izquierda lo que se guarda (salida redactada, tiempos, consumo en tokens y dólares, identidad y huellas, resultado con artefactos); a la derecha lo que no se guarda (razonamiento privado del modelo, claves y secretos sin redactar, el contenido completo de los archivos leídos); en medio el filtro de redacción">
+  <defs><marker id="d85-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+  <rect x="20" y="30" width="290" height="330" rx="10" class="c-enl"/>
+  <text x="165" y="54" class="t t-xs t-b k-enl" text-anchor="middle">SE GUARDA</text>
+  <text x="40" y="88" class="t t-s t-b">✔ salida redactada</text>
+  <text x="40" y="124" class="t t-s t-b">✔ tiempos de cada intento</text>
+  <text x="40" y="160" class="t t-s t-b">✔ tokens y costo en USD</text>
+  <text x="40" y="196" class="t t-s t-b">✔ misión, tarea, versiones</text>
+  <text x="40" y="232" class="t t-s t-b">✔ huellas de los skills</text>
+  <text x="40" y="268" class="t t-s t-b">✔ resultado y artefactos</text>
+  <text x="40" y="304" class="t t-s t-b">✔ llamadas a herramientas*</text>
+  <text x="40" y="344" class="t t-s t-m">* las registra la puerta de herramientas</text>
+  <rect x="340" y="150" width="180" height="110" rx="10" class="c-red"/>
+  <text x="430.0" y="195.0" class="t t-b" text-anchor="middle">Filtro de redacción</text>
+  <text x="430.0" y="209.0" class="t t-s" text-anchor="middle">claves, Bearer,</text>
+  <text x="430.0" y="223.0" class="t t-s" text-anchor="middle">secretos conocidos</text>
+  <line x1="310" y1="205" x2="338" y2="205" class="ln" style="stroke-width:1.8" marker-end="url(#d85-muted)"/>
+  <text x="430" y="290" class="t t-s t-m" text-anchor="middle">cada línea de salida</text>
+  <text x="430" y="306" class="t t-s t-m" text-anchor="middle">pasa por aquí antes</text>
+  <text x="430" y="322" class="t t-s t-m" text-anchor="middle">de guardarse</text>
+  <rect x="550" y="30" width="290" height="330" rx="10" class="d-sis"/>
+  <text x="695" y="54" class="t t-xs t-b k-sis" text-anchor="middle">NO SE GUARDA</text>
+  <text x="570" y="88" class="t t-s t-b">✖ razonamiento privado del modelo</text>
+  <text x="570" y="124" class="t t-s t-b">✖ claves y secretos sin redactar</text>
+  <text x="570" y="160" class="t t-s t-b">✖ archivos leídos, completos</text>
+  <text x="570" y="196" class="t t-s t-b">✖ entrada del usuario sin filtrar</text>
+  <text x="570" y="252" class="t t-s t-b">Por qué no el razonamiento:</text>
+  <text x="570" y="272" class="t t-s">puede llevar datos ajenos al registro,</text>
+  <text x="570" y="290" class="t t-s">no es evidencia de lo que se hizo</text>
+  <text x="570" y="308" class="t t-s">y es voluminoso. Se auditan hechos.</text>
+</svg></div><figcaption><b>Qué se registra y qué no.</b> Dos columnas. A la izquierda, lo que se guarda: salida redactada, tiempos, consumo en tokens y dólares, identidad y huellas, resultado con artefactos y llamadas a herramientas. A la derecha, lo que no se guarda: razonamiento privado del modelo, claves y secretos sin redactar, el contenido completo de archivos leídos. En medio, el filtro de redacción que cada línea de salida atraviesa antes de guardarse.</figcaption></figure><div class="prose"><p>La redacción tiene un límite que conviene conocer: <b>filtra lo que reconoce</b>. Un patrón de claves funciona con los formatos conocidos y falla con un secreto de un formato nuevo. Por eso es una segunda línea de defensa, no la primera: la primera es que el agente <b>no tenga</b> los secretos (capítulos 9 y 19). La redacción cubre lo que se coló.</p></div><div class="caso"><b>Un caso real</b><p>Un tropiezo típico al auditar agentes: se guarda «todo» por si acaso, incluida la conversación completa con el modelo. Meses después, una revisión de seguridad encuentra tokens y datos personales en una tabla que nadie protegía, porque se pensó como registro técnico. Lo sano es decidir antes qué se guarda y por qué, redactar al entrar y dar al registro el mismo control de acceso que a cualquier dato sensible.</p></div></section>
+<section><h2>Agentes reemplazables: cambiar de runtime sin cambiar la fábrica</h2><div class="prose"><p>La prueba de que el contrato está bien hecho es poder <b>cambiar el agente de código sin tocar el resto de la fábrica</b>. En la definición del agente (capítulo 7), eso es una línea:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">runtime: opencode      # mañana: runtime: otro-agente</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El orquestador llama a <code>AgentRuntime.run</code> sin saber qué hay detrás. El registro de runtimes (otro dato versionado) asocia cada nombre a un adaptador. Si un agente mejor aparece, se escribe su adaptador, se registra y una definición lo usa: los workflows, las puertas de calidad, el plano de control y los otros agentes no cambian.</p><p>Para que dos adaptadores sean realmente intercambiables, se prueban con <b>las mismas pruebas de contrato</b> (<i>contract tests</i>): una batería de casos que cualquier adaptador debe pasar. Los de la fábrica son cinco:</p><ol class="steps"><li><span><b>Éxito:</b> el agente cambia un archivo y termina; el adaptador devuelve <code>ok</code> con ese artefacto.</span></li><li><span><b>Salida inválida:</b> el agente responde texto suelto; el adaptador devuelve <code>failed</code> con <code>invalid-output</code>.</span></li><li><span><b>Plazo:</b> el agente se cuelga; el adaptador lo detiene a tiempo y devuelve <code>timeout</code>, sin procesos huérfanos.</span></li><li><span><b>Cancelación:</b> se pide detener en medio de la tarea; el adaptador la detiene y devuelve el estado de cancelada.</span></li><li><span><b>Rotura:</b> el agente termina con error; el adaptador devuelve <code>failed</code> con el código.</span></li></ol><p>La práctica de este capítulo es, en pequeño, esa batería: tres de los cinco casos son los modos del agente simulado. Y el <b>agente simulado</b> tiene otra función: es la pieza que permite probar la fábrica entera (workflows, aprobaciones, releases) sin gastar un dólar en modelos ni depender de un proveedor. Un runtime <code>simulado</code> en el registro, con respuestas fijas, se usa en la integración continua de la plataforma.</p></div><figure class="fig fig-arquitectura" id="08-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:688px" role="img" aria-label="Cambiar de agente sin cambiar la fábrica: arriba la fábrica con su orquestador, sus workflows y sus puertas de calidad, que hablan solo con AgentRuntime; en medio el registro de runtimes; abajo tres adaptadores intercambiables, OpenCode, otro agente de código y un agente simulado para pruebas, todos con la misma batería de pruebas de contrato">
+  <defs><marker id="d86-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d86-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+  <rect x="120" y="20" width="620" height="70" rx="10" class="c-tra"/>
+  <text x="430.0" y="52.0" class="t t-b" text-anchor="middle">La fábrica</text>
+  <text x="430.0" y="66.0" class="t t-s" text-anchor="middle">orquestador · workflows · puertas de calidad · plano de control</text>
+  <line x1="430" y1="90" x2="430" y2="124" class="ln" style="stroke-width:1.8" marker-end="url(#d86-muted)"/>
+  <rect x="250" y="126" width="360" height="52" rx="10" class="c-red"/>
+  <text x="430.0" y="149.0" class="t t-b" text-anchor="middle">AgentRuntime + registro de runtimes</text>
+  <text x="430.0" y="163.0" class="t t-s t-mono" text-anchor="middle">runtime: opencode  ·  otro-agente  ·  simulado</text>
+  <rect x="40" y="232" width="240" height="66" rx="10" class="c-apl"/>
+  <text x="160.0" y="262.0" class="t t-b" text-anchor="middle">Adaptador OpenCode</text>
+  <text x="160.0" y="276.0" class="t t-s" text-anchor="middle">agente de código real</text>
+  <line x1="430" y1="178" x2="160" y2="230" class="ln" style="stroke-width:1.8" marker-end="url(#d86-muted)"/>
+  <rect x="320" y="232" width="240" height="66" rx="10" class="c-apl"/>
+  <text x="440.0" y="262.0" class="t t-b" text-anchor="middle">Adaptador de otro agente</text>
+  <text x="440.0" y="276.0" class="t t-s" text-anchor="middle">otra orden, otros eventos</text>
+  <line x1="430" y1="178" x2="440" y2="230" class="ln" style="stroke-width:1.8" marker-end="url(#d86-muted)"/>
+  <rect x="600" y="232" width="240" height="66" rx="10" class="d-inet"/>
+  <text x="720.0" y="262.0" class="t t-b" text-anchor="middle">Agente simulado</text>
+  <text x="720.0" y="276.0" class="t t-s" text-anchor="middle">sin modelos, para pruebas</text>
+  <line x1="430" y1="178" x2="720" y2="230" class="ln" style="stroke-width:1.8" marker-end="url(#d86-muted)"/>
+  <rect x="40" y="326" width="800" height="70" rx="10" class="caja"/>
+  <text x="56" y="350" class="t t-s t-b">Batería de pruebas de contrato (la misma para todos)</text>
+  <text x="56" y="372" class="t t-s">1 éxito · 2 salida inválida · 3 plazo · 4 cancelación · 5 rotura del agente</text>
+  <line x1="160" y1="298" x2="160" y2="324" class="ln ln-d s-enl" style="stroke-width:1.8" marker-end="url(#d86-enl)"/>
+  <line x1="440" y1="298" x2="440" y2="324" class="ln ln-d s-enl" style="stroke-width:1.8" marker-end="url(#d86-enl)"/>
+  <line x1="720" y1="298" x2="720" y2="324" class="ln ln-d s-enl" style="stroke-width:1.8" marker-end="url(#d86-enl)"/>
+</svg></div><figcaption><b>Cambiar de agente sin cambiar la fábrica.</b> Arriba, la fábrica (orquestador, workflows, puertas de calidad), que habla solo con <code>AgentRuntime</code>. En medio, el registro de runtimes. Abajo, tres adaptadores intercambiables: OpenCode, otro agente de código y un agente simulado para pruebas. Todos pasan la misma batería de pruebas de contrato. Un cambio de runtime es un cambio de una línea en la definición del agente.</figcaption></figure><div class="prose"><p>Hay un riesgo en la intercambiabilidad que vale la pena nombrar. Dos agentes que pasan las mismas pruebas de contrato <b>no rinden igual</b>: uno resuelve más tareas, otro gasta más, otro es más obediente con las restricciones. El contrato garantiza que se pueden <b>conectar</b>, no que valgan lo mismo. Por eso cambiar de runtime pasa por el conjunto fijo de tareas del capítulo 21, igual que cambiar de modelo en el capítulo 5.</p><p><b>Un contrato de runtime que hace reemplazables a los agentes.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el contrato <code>AgentRuntime</code> recibe un <code>workspaceId</code> y no una ruta de carpeta?</summary><p>Porque el runtime no debe saber dónde está el espacio de trabajo ni cómo se creó: lo gestiona el sandbox, que lo aísla y lo destruye. El agente trabaja dentro de él sin poder salirse.</p></details><details><summary>¿Qué sale del contrato y qué deliberadamente no?</summary><p>Sale una lista de artefactos y un estado (<code>ok</code> o <code>failed</code>). No sale «lo que el agente dijo» como resultado: el texto se registra, pero no es la evidencia.</p></details><details><summary>¿Por qué el adaptador mide los cambios del espacio de trabajo en lugar de creerle al agente?</summary><p>Porque la medición no depende de la honestidad ni de la memoria del agente. Un agente puede olvidar un archivo que tocó o afirmar algo que no hizo.</p></details><details><summary>¿Qué motivos de fallo se reintentan y cuáles no?</summary><p>Se reintentan los transitorios (plazo vencido, salida inválida, una rotura). No se reintentan presupuesto agotado, permiso denegado por política ni cancelación.</p></details><details><summary>¿Por qué hay que matar el árbol de procesos y no solo el proceso principal?</summary><p>Porque un agente de código lanza hijos (pruebas, servidores) y matar solo al padre los deja huérfanos, gastando.</p></details><details><summary>¿Por qué no se guarda el razonamiento privado del modelo?</summary><p>Puede contener datos que no deben llegar al registro de auditoría, no es una explicación fiable de lo que se hizo y es voluminoso. Se auditan los hechos: acciones, cambios, costo.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué significa el código de salida (<i>exit code</i>) de un programa y por qué 0 es éxito y cualquier otro número es un error?<small>Pista: busca «exit status» y «echo $?» o «$LASTEXITCODE».</small></li><li>¿Qué es un <i>pipe</i> (tubería) entre procesos y qué pasa si el programa que lee no consume lo que el otro escribe?<small>Pista: busca «pipe buffer full deadlock».</small></li><li>¿Cómo funciona la cancelación cooperativa con <code>AbortController</code> en JavaScript?<small>Pista: busca «AbortSignal timeout».</small></li><li>¿Qué es un contenedor de procesos de Windows (<i>job object</i>) y cómo ayuda a matar a todo un árbol de procesos?<small>Pista: busca «Windows job object kill on close».</small></li><li>¿Qué es NDJSON (o JSON Lines) y en qué se diferencia de un único documento JSON?<small>Pista: busca «JSON Lines format».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://opencode.ai/docs" target="_blank" rel="noopener">OpenCode: documentación <small>documentación, en inglés</small></a><a class="vid" href="https://opencode.ai/docs/providers/" target="_blank" rel="noopener">OpenCode: proveedores <small>documentación, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/arneses/02-el-bucle.html" target="_blank" rel="noopener">Cómo construir un arnés: el bucle del agente <small>curso hermano</small></a><a class="vid" href="https://nodejs.org/api/child_process.html" target="_blank" rel="noopener">Node.js: child_process <small>documentación, en inglés</small></a><a class="vid" href="https://jsonlines.org/" target="_blank" rel="noopener">JSON Lines <small>especificación, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const RATE=0.0013,TOPE=5,PAUSA=30;
+  const usd=v=>'US$ '+v.toFixed(2).replace('.',',');
+  const hm=s=>s>=60?Math.floor(s/60)+' min '+(s%60?Math.round(s%60)+' s':''):Math.round(s)+' s';
+  function simular(ag,plazo,maxI,canc){
+    const E=[];let t=0,gasto=0,estado=null;
+    for(let n=1;n<=maxI&&!estado;n++){
+      let dur,res;
+      if(ag==='rapido'){dur=120;res='ok';}
+      else if(ag==='lento'){dur=700;res='ok';}
+      else if(ag==='inter'){dur=n===1?200:300;res=n===1?'invalida':'ok';}
+      else if(ag==='colgado'){dur=Infinity;res='ok';}
+      else{dur=150;res='invalida';}
+      if(dur>plazo){dur=plazo;res='plazo';}
+      const fin=t+dur;
+      let corte=null;
+      if(canc>0&&canc<fin){corte='cancel';dur=Math.max(canc-t,0);}
+      const g=dur*RATE;
+      if(!corte&&gasto+g>=TOPE){corte='presupuesto';dur=(TOPE-gasto)/RATE;}
+      gasto+=dur*RATE;
+      E.push({n,a:t,b:t+dur,res:corte||res});
+      t+=dur;
+      if(corte){estado=corte;break;}
+      if(res==='ok'){estado='ok';break;}
+      if(n<maxI){ if(canc>0&&t+PAUSA>=canc){estado='cancel';break;} t+=PAUSA; }
+    }
+    if(!estado)estado='agotado';
+    return {E,t,gasto,estado};
+  }
+  function pintar(){
+    const ag=$('#c8l1-ag').value,plazo=+$('#c8l1-p').value,maxI=+$('#c8l1-i').value,canc=+$('#c8l1-c').value;
+    $('#c8l1-vp').textContent=hm(plazo);$('#c8l1-vi').textContent=maxI;$('#c8l1-vc').textContent=canc?hm(canc):'nunca';
+    const S=simular(ag,plazo,maxI,canc);
+    const X0=60,W=540,T=Math.max(S.t*1.05,300),X=t=>X0+t/T*W;
+    const COL={ok:'--c-enl',plazo:'--warm',invalida:'--c-apl',cancel:'--c-fis',presupuesto:'--c-fis'};
+    const ETQ={ok:'ok',plazo:'plazo vencido',invalida:'salida inválida',cancel:'cancelado',presupuesto:'sin presupuesto'};
+    let s='<text x="10" y="16" class="b">Intentos del agente</text>';
+    S.E.forEach(e=>{const w=Math.max(X(e.b)-X(e.a),3);
+      s+=`<rect x="${X(e.a)}" y="34" width="${w}" height="22" rx="4" style="fill:var(${COL[e.res]});opacity:.8"/>`;
+      if(w>70)s+=`<text x="${X(e.a)+5}" y="49" style="fill:var(--card);font-weight:700">#${e.n} ${ETQ[e.res]}</text>`;
+      else s+=`<text x="${X(e.b)+4}" y="49">#${e.n} ${ETQ[e.res]}</text>`;
+    });
+    s+=`<line x1="${X0}" y1="70" x2="${X0+W}" y2="70" style="stroke:var(--line)"/>`;
+    for(let k=0;k<=T;k+=Math.ceil(T/6/300)*300)s+=`<text x="${X(k)}" y="84" text-anchor="middle">${k} s</text>`;
+    if(canc>0&&canc<=T)s+=`<line x1="${X(canc)}" y1="26" x2="${X(canc)}" y2="70" style="stroke:var(--c-fis);stroke-width:2"/><text x="${X(canc)+4}" y="26" style="fill:var(--c-fis);font-weight:700">cancelar</text>`;
+    // gasto
+    const Y0=205,H=90,my=TOPE*1.05,Y=v=>Y0-v/my*H;
+    s+=`<text x="10" y="112" class="b">Gasto acumulado (USD)</text><line x1="${X0}" y1="${Y(TOPE)}" x2="${X0+W}" y2="${Y(TOPE)}" style="stroke:var(--warm);stroke-dasharray:5 4;stroke-width:1.6"/><text x="${X0+W}" y="${Y(TOPE)-4}" text-anchor="end" style="fill:var(--warm);font-weight:700">tope 5,00</text>`;
+    let pts=`${X(0)},${Y(0)}`,g=0;
+    S.E.forEach((e,i)=>{pts+=` ${X(e.a)},${Y(g)}`;g+=(e.b-e.a)*RATE;pts+=` ${X(e.b)},${Y(g)}`;});
+    s+=`<polyline points="${pts}" style="fill:none;stroke:var(--accent);stroke-width:2.5"/><text x="${X0-6}" y="${Y0+4}" text-anchor="end">0</text>`;
+    $('#c8l1-svg').innerHTML=s;
+    const m={ok:['ok big','La tarea terminó bien'],agotado:['warn big','La tarea falló: se acabaron los intentos'],cancel:['warn big','La tarea se canceló'],presupuesto:['warn big','La tarea se cortó: presupuesto agotado']}[S.estado];
+    let h=`<span class="${m[0]}">${m[1]} · ${S.E.length} intento${S.E.length===1?'':'s'} · ${hm(S.t)} · ${usd(S.gasto)}</span>`;
+    if(ag==='lento'&&plazo<700&&S.estado!=='cancel')h+=`<span class="warn">Un plazo de ${hm(plazo)} mata a un agente que iba bien: necesita 700 s. Cada reintento repite el mismo error y gasta lo mismo. Sube el plazo.</span>`;
+    if(ag==='colgado')h+=`<span class="warn">Un agente colgado consume todo el plazo en cada intento: ${S.E.length} × ${hm(plazo)} y ${usd(S.gasto)} sin resultado. Un plazo largo y muchos intentos multiplican la pérdida.</span>`;
+    if(ag==='inter'&&maxI===1)h+='<span>Con un solo intento, una falla pasajera mata la tarea. Con dos o más, el segundo intento acierta.</span>';
+    if(ag==='invalida'&&S.estado==='agotado')h+='<span>La salida inválida se repite igual en cada intento: reintentar sin cambiar nada rara vez ayuda. Por eso el máximo es bajo y, después, decide una persona.</span>';
+    if(S.estado==='cancel')h+='<span>La cancelación corta el intento en curso y no abre otro. Lo escrito queda en la rama aislada, sin publicarse.</span>';
+    h+='<span>Cifras simuladas: el agente gasta unos 0,0013 USD por segundo; cada reintento empieza con una pausa de 30 s y una carpeta limpia.</span>';
+    $('#c8l1-out').innerHTML=h;
+  }
+  ['p','i','c'].forEach(k=>$('#c8l1-'+k).addEventListener('input',pintar));
+  $('#c8l1-ag').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cambiar sin romper · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="cambiar-sin-romper">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 17 DE 26</span><h1>Update y Fix: cambiar sin romper</h1><p class="lede">Crear un producto es un día de fiesta; mantenerlo es el trabajo de todos los demás días. Este capítulo sigue el workflow de actualización y de corrección: cómo se pide un cambio de forma que se pueda comprobar, cómo se hace sin tocar lo que ya funciona y qué pasa cuando dos misiones quieren cambiar el mismo producto a la vez.</p><p class="descargas"><a href="17-cambiar-sin-romper.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Reproducir el problema o especificar el cambio</h2><div class="prose"><p>El sitio de la clínica ya está publicado: <code>sitio-clinica</code> está <code>active</code>, con su release <code>r-0001</code> (la versión publicada y guardada) en producción. Una semana después, Joaquín Ferrer, el administrador de Clínica Ejemplo, escribe lo que casi todos los clientes escriben: «ahora agrega la sección de Vacunación, con su horario». Es el momento de la misión <b>M-0002</b>, de tipo <code>update</code>.</p><p>Con un producto vivo cambia la manera de empezar. En el workflow Create (capítulo 13), el punto de partida es una página en blanco y lo que se pide es lo que se construye. Ahora existe algo que <b>ya funciona y ya se publicó</b>, y el riesgo principal ya no es que falte algo, sino que algo se rompa. Por eso el workflow de actualización y corrección (el diseño lo llama <b>Update/Fix</b>) tiene un orden estricto:</p><ol class="steps"><li><span><b>Recuperar contexto y commit actual.</b> La misión lee la memoria del producto y verifica que siga vigente (capítulo 16).</span></li><li><span><b>Reproducir el problema</b> (si es una corrección) o <b>especificar el cambio</b> (si es una actualización).</span></li><li><span><b>Crear una rama exclusiva</b> para la misión.</span></li><li><span><b>Modificar.</b></span></li><li><span><b>Probar regresiones y revisar el diff</b> (la lista de diferencias entre dos versiones del código).</span></li><li><span><b>Pull request</b> (la petición de integrar la rama), <b>merge</b> (integrar una rama en otra) autorizado y release. Y, si <code>main</code> cambió mientras tanto, revalidar sobre la nueva base.</span></li></ol></div><figure class="fig fig-flujo" id="17-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 330" style="min-width:700px" role="img" aria-label="El workflow Update y Fix en ocho pasos. Fila de arriba: recuperar contexto y commit actual; especificar el cambio con criterios e invariantes (actualización, M-0002) o reproducir el problema con una prueba que falla (corrección); crear la rama exclusiva de la misión; modificar. Fila de abajo: pruebas de regresión y revisión del diff; pregunta si main cambió, con una flecha que vuelve a probar sobre la base nueva si la respuesta es sí; pull request y merge autorizado; release.">
+  <defs>
+    <marker id="c17a-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="c17a-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+  </defs>
+  <g class="t t-s">
+    <rect x="17" y="30" width="150" height="90" rx="10" class="c-enl"/><text x="92" y="68" text-anchor="middle" class="t-b">① Recuperar</text><text x="92" y="85" text-anchor="middle">contexto y commit</text><text x="92" y="102" text-anchor="middle" class="t-mono" style="font-size:10.5px">a41c9e7</text>
+    <rect x="197" y="14" width="250" height="122" rx="10" class="caja"/>
+    <text x="322" y="34" text-anchor="middle" class="t-b">② Especificar o reproducir</text>
+    <rect x="209" y="44" width="226" height="40" rx="8" class="c-fis"/><text x="322" y="61" text-anchor="middle" class="t-b">Update (M-0002)</text><text x="322" y="76" text-anchor="middle">criterios + invariantes</text>
+    <rect x="209" y="92" width="226" height="36" rx="8" class="c-fis"/><text x="322" y="108" text-anchor="middle" class="t-b">Fix (M-0003)</text><text x="322" y="122" text-anchor="middle">una prueba que falla</text>
+    <rect x="477" y="30" width="170" height="90" rx="10" class="c-tra"/><text x="562" y="68" text-anchor="middle" class="t-b">③ Rama exclusiva</text><text x="562" y="85" text-anchor="middle">una misión, una rama</text><text x="562" y="102" text-anchor="middle" class="t-mono" style="font-size:10.5px">mission/M-0002</text>
+    <rect x="677" y="30" width="166" height="90" rx="10" class="c-tra"/><text x="760" y="68" text-anchor="middle" class="t-b">④ Modificar</text><text x="760" y="85" text-anchor="middle">en el sandbox</text><text x="760" y="102" text-anchor="middle">dentro del alcance</text>
+  </g>
+  <g class="ln" style="stroke-width:2">
+    <line x1="167" y1="75" x2="195" y2="75" marker-end="url(#c17a-m)"/>
+    <line x1="447" y1="75" x2="475" y2="75" marker-end="url(#c17a-m)"/>
+    <line x1="647" y1="75" x2="675" y2="75" marker-end="url(#c17a-m)"/>
+    <path d="M760 120 V 170 H 92 V 198" marker-end="url(#c17a-m)"/>
+  </g>
+  <g class="t t-s">
+    <rect x="17" y="200" width="200" height="90" rx="10" class="d-sis" style="stroke-width:3"/><text x="117" y="232" text-anchor="middle" class="t-b">⑤ Pruebas y diff</text><text x="117" y="249" text-anchor="middle">suite completa + invariantes</text><text x="117" y="266" text-anchor="middle">revisión del diff (QA)</text>
+    <rect x="247" y="200" width="170" height="90" rx="10" class="c-red" style="stroke-width:3"/><text x="332" y="232" text-anchor="middle" class="t-b">⑥ ¿main cambió?</text><text x="332" y="249" text-anchor="middle">base ≠ punta de main</text><text x="332" y="266" text-anchor="middle" class="k-warm t-b">sí: bloquea el merge</text>
+    <rect x="447" y="200" width="200" height="90" rx="10" class="d-sis" style="stroke-width:3"/><text x="547" y="232" text-anchor="middle" class="t-b">⑦ Pull request</text><text x="547" y="249" text-anchor="middle">merge autorizado</text><text x="547" y="266" text-anchor="middle">por el servicio</text>
+    <rect x="677" y="200" width="166" height="90" rx="10" class="c-enl"/><text x="760" y="232" text-anchor="middle" class="t-b">⑧ Release</text><text x="760" y="249" text-anchor="middle">r-0002</text><text x="760" y="266" text-anchor="middle">aprobación de Lucía</text>
+  </g>
+  <g class="ln" style="stroke-width:2">
+    <line x1="217" y1="245" x2="245" y2="245" marker-end="url(#c17a-m)"/>
+    <line x1="417" y1="245" x2="445" y2="245" marker-end="url(#c17a-m)"/>
+    <line x1="647" y1="245" x2="675" y2="245" marker-end="url(#c17a-m)"/>
+  </g>
+  <text x="432" y="238" text-anchor="middle" class="t t-s t-m" style="font-size:10px">no</text>
+  <path d="M332 290 V 312 H 117 V 292" fill="none" style="stroke:var(--warm);stroke-width:2" marker-end="url(#c17a-w)"/>
+  <text x="225" y="326" text-anchor="middle" class="t t-s k-warm t-b">sí: actualizar con main y volver a probar</text>
+</svg></div><figcaption><b>El workflow Update/Fix.</b> Ocho cajas en dos filas. Arriba: recuperar el contexto, especificar o reproducir (una actualización como M-0002 entra por «especificar el cambio»; una corrección como M-0003, por «reproducir el problema»), crear la rama exclusiva y modificar. Abajo: pruebas y revisión del diff, la pregunta «¿<code>main</code> cambió?», el pull request con merge autorizado y el release. Si la respuesta es sí, la flecha naranja vuelve a probar sobre la base nueva. Las cajas de borde grueso son comprobaciones que no decide un agente de desarrollo.</figcaption></figure><div class="prose"><p>Para una <b>actualización</b>, lo que cambia respecto de Create es que la especificación incluye algo que antes no hacía falta: lo que <b>no</b> debe cambiar. El analista de producto escribe los criterios de aceptación del cambio y, además, una lista de invariantes. Esta es la especificación de M-0002, resumida:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "missionId": "M-0002",</span>
+<span class="ln">  "type": "update",</span>
+<span class="ln">  "objective": "Agregar la sección de Vacunación con su horario",</span>
+<span class="ln">  "baseCommit": "a41c9e7",</span>
+<span class="ln">  "acceptance": [</span>
+<span class="ln">    "AC-1: /servicios/vacunacion/ existe y muestra 15 min y 10 USD",</span>
+<span class="ln">    "AC-2: el horario (martes y jueves, 14:00 a 16:00) aparece en esa página y en /horarios/",</span>
+<span class="ln">    "AC-3: /servicios/ y el menú enlazan a la sección nueva",</span>
+<span class="ln">    "AC-4: sin enlaces internos rotos",</span>
+<span class="ln">    "AC-5: la página de Control pasa a /servicios/control-de-salud/ con el mismo contenido"</span>
+<span class="ln">  ],</span>
+<span class="ln">  "invariants": [</span>
+<span class="ln">    "Inicio, Contacto y la página de Consulta general no cambian",</span>
+<span class="ln">    "Los precios y duraciones existentes no cambian"</span>
+<span class="ln">  ],</span>
+<span class="ln">  "budgetUsd": 5,</span>
+<span class="ln">  "idempotencyKey": "sitio-clinica-servicios-001"</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dos campos son nuevos para ti: <code>baseCommit</code> (<code>a41c9e7</code>) fija la foto del código sobre la que se trabaja (es el commit del release <code>r-0001</code>) y <code>invariants</code> es la lista de lo que debe seguir igual. Lucía Paredes, la dueña de producto, aprueba el alcance atado a la huella de este documento, igual que en M-0001. El horario de vacunación es un dato que Joaquín trae en su pedido; la fábrica no lo inventa.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la obra en una casa donde la familia sigue viviendo. Un buen albañil no empieza a picar: marca con cinta qué pared se toca, tapa los muebles y avisa qué cosas no se pueden mover (el medidor, la llave del agua). Una actualización con <code>invariants</code> es esa cinta. Sin ella, el cambio «arreglar la cocina» termina incluyendo el baño.</p></div><div class="prose"><p>Para una <b>corrección</b> (<i>fix</i>), el primer paso es distinto: <b>reproducir el problema</b>. Antes de tocar nada, la fábrica escribe una prueba que falle por la razón correcta. Un ejemplo que verás completo en el capítulo 18, porque allí nace de una alerta del monitor, es la misión M-0003. M-0002 movió la página de Control a <code>/servicios/control-de-salud</code>, pero una tarjeta del sitio siguió enlazando <code>/servicios/control</code>, y esa dirección da 404 (el volante impreso de la clínica, con su código QR, apunta ahí). La prueba que reproduce el problema, escrita con Playwright (una herramienta que maneja un navegador para probar páginas), es esta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import { test, expect } from '@playwright/test';</span>
+<span class="ln"></span>
+<span class="ln">test('el enlace a Control responde 200', async ({ request }) =&gt; {</span>
+<span class="ln">  const respuesta = await request.get('http://127.0.0.1:8081/servicios/control');</span>
+<span class="ln">  expect(respuesta.status()).toBe(200);</span>
+<span class="ln">});</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La prueba <b>falla</b> hoy, con un 404. Eso es lo que se quiere: una prueba que ya pasa no reproduce nada. Y debe fallar <b>por la razón correcta</b>: si falla porque el servidor de staging (la copia de ensayo, antes de producción) está apagado, no demuestra el defecto, solo un mal arranque. Por eso el agente guarda la salida de la falla como evidencia («esperaba 200, recibió 404 en /servicios/control») y el revisor la compara con el reporte original. Cuando el cambio llega, la misma prueba pasa a verde y <b>se queda en el repositorio para siempre</b>: si alguien rompe ese enlace otra vez, saltará sola. Esa es la idea de una <b>prueba de regresión</b> (<i>regression test</i>), que vuelve en la sección 3.</p><p>Si el agente no logra reproducir el problema en un número razonable de intentos, la misión no sigue «a ciegas»: pasa a <code>awaiting_approval</code> con la pregunta «no logro reproducirlo, ¿puedes darme más datos?». Arreglar algo que no se pudo reproducir es la receta para una corrección que parece funcionar y no hace nada.</p></div></section>
+<section><h2>Una rama exclusiva por misión</h2><div class="prose"><p>Con la especificación aprobada (la misión corre con la definición <code>update@0.1.0</code>; el workflow se llama <code>mission-M-0002</code>), el <i>worker</i> de confianza (el programa que ejecuta las tareas) prepara el espacio de trabajo (capítulo 10): un sandbox (espacio aislado) con el repositorio en el commit <code>a41c9e7</code> y una <b>rama exclusiva</b> de la misión, <code>mission/M-0002</code>. Una rama (<i>branch</i>) es una línea de historia propia dentro del mismo repositorio, que sale de un commit y avanza sin tocar a las demás.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">git switch -c mission/M-0002 a41c9e7</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La regla es de una línea: <b>una misión, una rama, un pull request.</b> Y su corolario: <b>nadie escribe en <code>main</code> salvo el servicio de releases</b>, que la protege. En Gitea (el servidor de Git de la fábrica), el repositorio configura <code>main</code> como rama protegida: solo el servicio puede integrar, y solo con un pull request que pasó sus comprobaciones.</p><p>¿Por qué tanto cuidado? Por tres razones que se ven en cuanto algo sale mal:</p><ul><li><b>Descartar es gratis.</b> Si el desarrollador se equivoca o el presupuesto se acaba, se borra la rama y <code>main</code> no se entera. En un trabajo directo sobre <code>main</code>, un intento fallido deja basura publicada.</li><li><b>El diff queda limpio.</b> Todo lo que difiere entre la rama y <code>main</code> es, exactamente, lo que la misión cambió. Esa es la evidencia que lee el revisor y la que verá Lucía en el pull request.</li><li><b>Se puede trabajar en paralelo.</b> Dos misiones tienen dos ramas y no se pisan mientras trabajan. Cada una vive en su sandbox, con su presupuesto y sus intentos.</li></ul></div><figure class="fig fig-esquema" id="17-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 360" style="min-width:700px" role="img" aria-label="Una rama por misión: la línea main tiene el commit a41c9e7 del release r-0001 y dos commits posteriores. Del commit a41c9e7 salen dos ramas, mission/M-0002 y mission/M-0007, cada una con su commit y su sandbox propio, sin verse entre sí. A la derecha, la regla de integración: solo el servicio de releases, con su identidad de servicio, mueve main, con un pull request por misión.">
+  <defs>
+    <marker id="c17b-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="17" y="170" class="t t-s t-b">main</text>
+  <line x1="60" y1="180" x2="580" y2="180" class="ln" style="stroke-width:3"/>
+  <g>
+    <circle cx="100" cy="180" r="10" class="c-enl"/>
+    <circle cx="450" cy="180" r="10" class="c-enl"/>
+    <circle cx="560" cy="180" r="10" class="c-enl" style="stroke-dasharray:3 3;fill:none"/>
+  </g>
+  <g class="t t-s">
+    <text x="100" y="208" text-anchor="middle" class="t-mono" style="font-size:10.5px">a41c9e7</text>
+    <text x="100" y="224" text-anchor="middle" class="t-b">r-0001</text>
+    <text x="450" y="208" text-anchor="middle" class="t-mono" style="font-size:10.5px">siguiente</text>
+    <text x="450" y="224" text-anchor="middle" class="t-b">r-0002</text>
+    <text x="560" y="208" text-anchor="middle" class="t-m">…</text>
+  </g>
+  
+  <path d="M100 170 C 100 110, 130 80, 190 80 H 400" fill="none" style="stroke:var(--c-fis);stroke-width:2.4"/>
+  <circle cx="230" cy="80" r="8" class="c-fis"/><circle cx="330" cy="80" r="8" class="c-fis"/>
+  <path d="M400 80 C 440 80, 450 120, 450 170" fill="none" style="stroke:var(--c-fis);stroke-width:2.4;stroke-dasharray:5 4" marker-end="url(#c17b-m)"/>
+  <text x="190" y="56" class="t t-s t-b k-fis">mission/M-0002</text>
+  <text x="190" y="104" class="t t-s">① vacunacion.astro  ② horarios.astro</text>
+  <rect x="150" y="14" width="190" height="24" rx="6" class="c-fis" style="stroke-dasharray:3 3"/>
+  <text x="245" y="30" text-anchor="middle" class="t t-s">sandbox propio de M-0002</text>
+  
+  <path d="M100 190 C 100 250, 130 280, 190 280 H 400" fill="none" style="stroke:var(--c-fis);stroke-width:2.4;stroke-dasharray:9 4"/>
+  <circle cx="230" cy="280" r="8" class="c-fis"/><circle cx="330" cy="280" r="8" class="c-fis"/>
+  <text x="190" y="256" class="t t-s t-b k-fis">mission/M-0007</text>
+  <text x="190" y="304" class="t t-s">① horarios.astro  ② Pie.astro</text>
+  <rect x="150" y="322" width="190" height="24" rx="6" class="c-fis" style="stroke-dasharray:3 3"/>
+  <text x="245" y="338" text-anchor="middle" class="t t-s">sandbox propio de M-0007</text>
+  <text x="410" y="272" class="t t-s k-warm t-b">espera su turno</text>
+  
+  <rect x="620" y="60" width="223" height="240" rx="12" class="d-sis"/>
+  <g class="t t-s">
+    <text x="634" y="84" class="t-b k-sis">Quién escribe en main</text>
+    <text x="634" y="108">Solo el servicio de releases,</text>
+    <text x="634" y="124">con su identidad de servicio.</text>
+    <text x="634" y="152" class="t-b">Con qué condición</text>
+    <text x="634" y="170">un pull request por misión,</text>
+    <text x="634" y="186">QA en pass, puertas en verde,</text>
+    <text x="634" y="202">alcance aprobado y base al día.</text>
+    <text x="634" y="230" class="t-b">Qué no puede nadie</text>
+    <text x="634" y="248">empujar directo a main, ni un</text>
+    <text x="634" y="264">agente de desarrollo ni una</text>
+    <text x="634" y="280">persona con prisa.</text>
+  </g>
+</svg></div><figcaption><b>Una rama por misión.</b> Una línea horizontal es <code>main</code>, con tres commits: el de <code>r-0001</code> (<code>a41c9e7</code>) y dos posteriores. De <code>a41c9e7</code> salen dos ramas, <code>mission/M-0002</code> y <code>mission/M-0007</code> (las dos ámbar, la segunda con trazo discontinuo), cada una con su commit y su sandbox. Las ramas no se ven entre sí. A la derecha, la puerta de integración: solo el servicio de releases, con su identidad de servicio, puede mover <code>main</code>, y lo hace con un pull request por misión.</figcaption></figure><div class="prose"><p>La rama exclusiva es del <b>agente</b>, no de varias personas. Esto importa para una decisión técnica: como solo la misión escribe en esa rama, la fábrica puede <b>reescribir</b> su historia (con <code>git rebase</code>, que repite los commits de la misión encima de la punta actual de <code>main</code>, como verás en la sección 4) sin sorprender a nadie. La regla de Git, en cambio, es no reescribir ramas que otros ya bajaron a su computador. Aquí nadie más la usa, y por eso es seguro.</p><p>El desarrollador (<code>static-web-developer</code>) trabaja dentro de su rama con los permisos del capítulo 7: puede escribir en el espacio de trabajo y correr pruebas, no puede promover ni aprobar. Para M-0002 hace cinco cosas: mueve <code>controles.astro</code> a <code>control-de-salud.astro</code>, crea <code>src/pages/servicios/vacunacion.astro</code>, agrega la tarjeta en <code>src/pages/servicios/index.astro</code>, agrega el horario en <code>src/pages/horarios.astro</code> y deja una prueba nueva, <code>tests/vacunacion.spec.ts</code>.</p></div></section>
+<section><h2>Pruebas de regresión y revisión del diff</h2><div class="prose"><p>Una <b>regresión</b> (<i>regression</i>) es un defecto en algo que antes funcionaba, causado por un cambio en otra parte. Es el error típico de mantener software: arreglas la cocina y se descompone el baño. Las <b>pruebas de regresión</b> son la red contra eso, y el principio es acumulativo: <b>cada defecto corregido y cada función agregada deja una prueba</b>. Con el tiempo, la suite (el conjunto de todas las pruebas del producto) crece hasta ser la memoria ejecutable de todo lo que el producto debe seguir haciendo.</p><p>Para el revisor de QA, una misión de actualización tiene tres capas de comprobación:</p><ol class="steps"><li><span><b>La suite completa del producto</b>, no solo las pruebas de lo que cambió. El enlace roto de M-0001 (capítulo 13) es un ejemplo: nadie lo tocó, y la prueba de enlaces lo habría detectado.</span></li><li><span><b>Los criterios de aceptación del cambio</b> (AC-1 a AC-5) y las <b>invariantes</b>. Para las invariantes, una técnica muy útil es la <b>comparación visual</b> (<i>visual regression</i>): se toma una captura de cada página que no debía cambiar, antes y después, y la prueba falla si difieren. Playwright lo hace con <code>toHaveScreenshot</code>.</span></li><li><span><b>La revisión del diff contra el alcance.</b> Aquí el revisor, que no es quien escribió el código, compara lo que cambió con lo que la especificación anunció.</span></li></ol><p>La tercera capa atrapa lo que ninguna prueba automática ve: <b>los cambios que nadie pidió</b>. Un desarrollador (humano o agente) bien intencionado ve un archivo mal formateado y lo «arregla de paso». Esa mejora no pedida cambia el diff, amplía lo que Lucía tiene que revisar y, si algo sale mal, nadie sabe si fue el cambio pedido o el extra. La política de la fábrica es simple: la lista de archivos permitidos sale de la especificación, y un archivo fuera de la lista es un hallazgo.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Diff de mission/M-0002 contra main</span>
+<span class="ln"> src/pages/horarios.astro              |  4 ++++</span>
+<span class="ln"> src/pages/servicios/index.astro       |  9 +++++++++</span>
+<span class="ln"> src/pages/servicios/vacunacion.astro  | 38 ++++++++++++++++++++++++++++++++++++++</span>
+<span class="ln"> src/pages/servicios/{controles =&gt; control-de-salud}.astro | 0</span>
+<span class="ln"> tests/vacunacion.spec.ts              | 21 +++++++++++++++++++++</span>
+<span class="ln"> 5 files changed, 72 insertions(+)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cuatro archivos con inserciones y uno movido, todos esperados: el informe de QA es <code>pass</code>. Si apareciera <code>src/components/Menu.astro</code> con veinte líneas reformateadas, sería un hallazgo («cambio fuera de alcance») aunque todas las pruebas pasaran.</p><p>Una nota sobre los números. En la simulación del curso, M-0002 cuesta 0,61 USD: analista 0,05, desarrollador 0,45 y revisión de QA 0,11. Son cifras <b>simuladas</b>, para que los laboratorios tengan con qué comparar.</p><p>Tras la aprobación de Lucía, la misión sale como el release <b><code>r-0002</code></b>: commit <code>5d8a162</code>, huella <code>sha256:8c15d9e4a720</code>. Es el release que, sin que nadie lo note todavía, trae un enlace roto a <code>/servicios/control</code> (la tarjeta de Servicios sigue apuntando a la dirección vieja de Control): lo corregirá M-0003, en el capítulo 18.</p></div><div class="ml"><b>En la práctica</b><p>Esta idea, «la suite crece con cada cambio», tiene un nombre cuando se aplica a código que nadie entiende bien: <b>pruebas de caracterización</b> (<i>characterization tests</i>). No dicen cómo <i>debería</i> comportarse el código, sino cómo <i>se comporta hoy</i>, y se escriben antes de tocarlo. Las verás otra vez en la última sección del capítulo. El libro clásico del tema es <i>Working Effectively with Legacy Code</i>, de Michael Feathers.</p></div></section>
+<section><h2>Si main cambió: revalidar sobre la nueva base</h2><div class="prose"><p>Mientras M-0002 trabaja en su rama, el mundo no se detiene. Puede que otra misión termine y entre a <code>main</code>, o que un cambio de emergencia se integre. Cuando M-0002 llega a su pull request, su base (<code>a41c9e7</code>) ya no es la punta de <code>main</code>. Y aquí está el error más peligroso de los sistemas de este tipo:</p><blockquote><p>«Mis pruebas pasaron, así que puedo integrar.»</p></blockquote><p>Sí pasaron, <b>sobre la base vieja</b>. Ese verde demuestra que <i>tu cambio funciona con el código de la semana pasada</i>. No dice nada sobre cómo se comporta mezclado con el código de hoy. Dos cambios pueden ser correctos por separado y romperse juntos, aunque Git no se queje.</p></div><div class="analogia"><b>Imagínalo así</b><p>Dos cocineros preparan, cada uno en su cocina, una versión de la misma receta de familia: uno le cambia la sal y el otro la cocción. Cada uno prueba su plato y le gusta. Si alguien junta las dos hojas de la receta sin cocinar el resultado, puede salir un plato incomible, y ninguno de los dos probó <i>esa</i> mezcla.</p></div><div class="prose"><p>Por eso la regla del merge autorizado, que viste en el capítulo 13 como una condición más, es <b>revalidar sobre la base nueva</b> (<i>revalidation</i>):</p><ol class="steps"><li><span>El servicio compara la base de la rama con la punta actual de <code>main</code>. Si son iguales, sigue. Si no, <b>bloquea el merge</b>. (Gitea ofrece esto como una opción de las ramas protegidas, «bloquear el merge si el pull request está desactualizado».)</span></li><li><span>Un espacio de trabajo nuevo trae la rama <b>actualizada</b> con <code>main</code>: con <code>git rebase main</code> o con <code>git merge main</code>.</span></li><li><span>Si hay un <b>conflicto de texto</b> (<i>merge conflict</i>), Git se detiene. Se resuelve (sección 5).</span></li><li><span>Se corre <b>otra vez todo</b>: build (construir el sitio), suite completa, puertas y revisión de QA sobre el resultado combinado.</span></li><li><span>Solo entonces vuelve a evaluarse el merge. La aprobación del alcance sigue vigente (la huella de la especificación no cambió); la de producción hay que pedirla de nuevo sobre el release nuevo, porque el artefacto es otro.</span></li></ol><p>El costo es real: más tokens (el texto que el modelo cobra), más minutos. Pero compra la única garantía que importa: <b>lo que se publica es lo que se probó</b>. Y su variante más sutil es el <b>conflicto semántico</b> (<i>semantic conflict</i>): los dos cambios no tocan las mismas líneas, Git los une sin protestar, y aun así el resultado está roto. Por ejemplo, una misión renombra una clase de estilos y otra, sin saberlo, acaba de crear una página nueva que usa la clase con el nombre viejo. No hay conflicto de texto; la página nueva queda sin estilo. Solo la revalidación lo atrapa, porque corre las pruebas sobre el resultado final.</p></div><figure class="fig fig-flujo" id="17-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:700px" role="img" aria-label="Revalidar sobre la base nueva, en tres carriles: la rama mission/M-0007, la rama main y el servicio de releases. Primero la suite de M-0007 pasa sobre la base vieja a41c9e7. Después M-0002 entra a main, que avanza al commit 5d8a162 con el release r-A. El servicio bloquea el merge de M-0007 por rama desactualizada. M-0007 se actualiza con main, aparece un conflicto en horarios.astro y se resuelve. La suite corre sobre la mezcla y pasa, y entonces se integra como r-B. Debajo, el conflicto semántico: sin conflicto de texto, la suite falla en la prueba de la página de Vacunación.">
+  <defs>
+    <marker id="c17c-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="c17c-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+  </defs>
+  <g class="t t-xs t-b t-m">
+    <text x="17" y="46">MISSION/M-0007</text><text x="17" y="126">MAIN</text><text x="17" y="206">SERVICIO DE RELEASES</text>
+  </g>
+  <g class="vida"><line x1="17" y1="62" x2="843" y2="62"/><line x1="17" y1="142" x2="843" y2="142"/><line x1="17" y1="222" x2="843" y2="222"/></g>
+  <g class="t t-s">
+    <rect x="30" y="72" width="140" height="44" rx="8" class="c-fis"/><text x="100" y="90" text-anchor="middle" class="t-b">① Suite en verde</text><text x="100" y="106" text-anchor="middle">sobre a41c9e7</text>
+    <rect x="200" y="152" width="140" height="44" rx="8" class="c-fis"/><text x="270" y="170" text-anchor="middle" class="t-b">② M-0002 entra</text><text x="270" y="186" text-anchor="middle">main → 5d8a162 · r-A</text>
+    <rect x="370" y="232" width="150" height="44" rx="8" class="c-red"/><text x="445" y="250" text-anchor="middle" class="t-b">③ Bloquea el merge</text><text x="445" y="266" text-anchor="middle">rama desactualizada</text>
+    <rect x="550" y="72" width="150" height="44" rx="8" class="c-fis"/><text x="625" y="90" text-anchor="middle" class="t-b">④ rebase sobre main</text><text x="625" y="106" text-anchor="middle" class="k-warm t-b">conflicto en horarios.astro</text>
+    <rect x="720" y="72" width="123" height="44" rx="8" class="c-fis"/><text x="781" y="90" text-anchor="middle" class="t-b">resuelto</text><text x="781" y="106" text-anchor="middle">las dos filas</text>
+    <rect x="550" y="232" width="150" height="44" rx="8" class="d-sis"/><text x="625" y="250" text-anchor="middle" class="t-b">⑤ Suite sobre la mezcla</text><text x="625" y="266" text-anchor="middle">build + suite + QA</text>
+    <rect x="720" y="152" width="123" height="44" rx="8" class="c-enl"/><text x="781" y="170" text-anchor="middle" class="t-b">⑥ Integra</text><text x="781" y="186" text-anchor="middle">main · r-B</text>
+  </g>
+  <g class="ln" style="stroke-width:1.8">
+    <path d="M170 94 H 185 V 174 H 198" marker-end="url(#c17c-m)" class="ln-d"/>
+    <path d="M340 174 H 355 V 254 H 368" marker-end="url(#c17c-m)"/>
+    <path d="M520 254 H 535 V 94 H 548" marker-end="url(#c17c-m)"/>
+    <line x1="700" y1="94" x2="718" y2="94" marker-end="url(#c17c-m)"/>
+    <path d="M781 116 V 134 H 740 V 232 H 702" marker-end="url(#c17c-m)" fill="none"/>
+    <path d="M625 276 V 292" class="ln-d"/>
+  </g>
+  <text x="625" y="306" text-anchor="middle" class="t t-s t-b" style="fill:var(--good)">pass → ⑥ integra</text>
+
+  <rect x="17" y="326" width="826" height="102" rx="12" class="caja ln-d" style="stroke:var(--warm)"/>
+  <text x="33" y="348" class="t t-s t-b k-warm">Conflicto semántico: sin conflicto de texto, y la revalidación lo atrapa</text>
+  <g class="t t-s">
+    <text x="33" y="370">M-0007 renombra la clase <tspan class="t-mono" style="font-size:10.5px">fila-horario</tspan>; la página nueva de Vacunación (M-0002) la sigue usando con el nombre viejo.</text>
+    <text x="33" y="388">Git no avisa: los dos cambios tocan líneas distintas.</text>
+    <rect x="33" y="396" width="240" height="24" rx="6" class="c-red"/><text x="153" y="412" text-anchor="middle" class="t-b">⑤ suite sobre la mezcla: falla</text>
+    <text x="287" y="412" class="t-m">la prueba de /servicios/vacunacion/ ve la fila sin estilo → vuelve al desarrollador</text>
+  </g>
+</svg></div><figcaption><b>Revalidar sobre la base nueva.</b> Columna izquierda: la rama de M-0007 sale de <code>a41c9e7</code> y su suite pasa (verde sobre la base vieja). Columna del medio: mientras tanto M-0002 entra a <code>main</code>, que avanza a un commit nuevo. Columna derecha: el servicio bloquea el merge de M-0007 («rama desactualizada»), la actualiza con <code>main</code>, aparece un conflicto en <code>horarios.astro</code> que se resuelve, y la suite corre de nuevo sobre la mezcla. Solo con ese segundo verde se integra. Abajo, el caso de un conflicto semántico: sin conflicto de texto, la revalidación falla en la prueba de la página nueva.</figcaption></figure></section>
+<section><h2>Dos misiones sobre el mismo producto sin perder cambios</h2><div class="prose"><p>Para estudiar el problema completo, supón que mientras M-0002 espera la aprobación de Lucía, Joaquín pide otra cosa: <b>M-0007</b>, de tipo <code>update</code>: «Muestra la hora de almuerzo en Horarios y en el pie de página». Es un pedido sencillo y lo resuelve otro agente en otra rama, <code>mission/M-0007</code>. Ambas misiones tocan <b>el mismo archivo</b>: <code>src/pages/horarios.astro</code> (una agrega la fila de vacunación, la otra la de almuerzo), justo en el mismo lugar de la tabla.</p><p>(Una aclaración sobre el curso: M-0007 no pertenece a las cinco misiones del primer hito. La usamos como variante de estudio. En el hito real, el release que sigue a <code>r-0002</code> es <code>r-0003</code>, el de la misión M-0003. Por eso, en esta simulación, los releases de la variante se llaman <code>r-A</code> y <code>r-B</code>, para no chocar con los reales.)</p><p>La fábrica no se desentiende de que haya dos misiones: tiene tres defensas, y cada una cubre un hueco.</p><ul><li><b>Ramas exclusivas.</b> Mientras trabajan, no se ven. Ninguna puede pisar a la otra.</li><li><b>Integración serializada.</b> El servicio de releases procesa <b>de a una</b> las integraciones y promociones por producto y entorno (capítulo 15). La primera que llega con todo en verde entra; la segunda espera su turno. Es una cola con un solo puesto de atención.</li><li><b>Revalidación de la segunda.</b> Cuando entra la segunda, <code>main</code> ya no es la base que usó. Se actualiza, se resuelven los conflictos y se vuelven a correr las pruebas.</li></ul><p>¿Qué pasa si falta alguna? Sin ramas ni cola, cada misión descarga una copia de <code>main</code>, hace su cambio, construye el sitio completo y lo publica. La segunda en publicar <b>sobrescribe</b> a la primera: la sección de Vacunación desaparece de Horarios sin que nadie lo note, ningún conflicto avisó y las dos misiones quedaron «exitosas». Es el problema clásico de la <b>actualización perdida</b> (<i>lost update</i>): dos escrituras sobre la misma versión y gana la última.</p></div><figure class="fig fig-esquema" id="17-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 460" style="min-width:700px" role="img" aria-label="Dos misiones, tres defensas. Panel de arriba, sin defensas: M-0002 y M-0007 copian main, cada una construye y publica el sitio completo; la segunda en publicar sobrescribe a la primera y la fila de vacunación de Horarios se pierde sin aviso. Panel de abajo, con las tres defensas: ramas exclusivas, cola de integración de a una y revalidación; M-0002 entra primero como r-A, M-0007 espera, se actualiza, resuelve el conflicto y se revalida, y entra como el release siguiente con las dos filas; la espera cuesta 0,40 dólares simulados y unos tres minutos más la resolución.">
+  <defs>
+    <marker id="c17d-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="10" y="10" width="840" height="200" rx="12" class="caja ln-d" style="stroke:var(--warm)"/>
+  <text x="26" y="34" class="t t-s t-b k-warm">SIN DEFENSAS: la segunda en publicar sobrescribe a la primera</text>
+  <g class="t t-s">
+    <rect x="26" y="90" width="110" height="46" rx="8" class="c-enl"/><text x="81" y="109" text-anchor="middle" class="t-b">main</text><text x="81" y="125" text-anchor="middle" class="t-mono" style="font-size:10.5px">a41c9e7</text>
+    <rect x="186" y="52" width="170" height="46" rx="8" class="c-fis"/><text x="271" y="71" text-anchor="middle" class="t-b">M-0002: copia y cambia</text><text x="271" y="87" text-anchor="middle">+ Vacunación</text>
+    <rect x="186" y="128" width="170" height="46" rx="8" class="c-fis" style="stroke-dasharray:6 3"/><text x="271" y="147" text-anchor="middle" class="t-b">M-0007: copia y cambia</text><text x="271" y="163" text-anchor="middle">+ Almuerzo</text>
+    <rect x="406" y="52" width="170" height="46" rx="8" class="caja"/><text x="491" y="71" text-anchor="middle" class="t-b">publica r-A</text><text x="491" y="87" text-anchor="middle">Vacunación ✓ · Almuerzo ✗</text>
+    <rect x="406" y="128" width="170" height="46" rx="8" class="caja"/><text x="491" y="147" text-anchor="middle" class="t-b">publica r-B</text><text x="491" y="163" text-anchor="middle">Vacunación ✗ · Almuerzo ✓</text>
+    <rect x="626" y="90" width="206" height="62" rx="10" class="c-red"/><text x="729" y="112" text-anchor="middle" class="t-b k-warm">El público ve r-B</text><text x="729" y="130" text-anchor="middle">sin Vacunación en Horarios</text><text x="729" y="144" text-anchor="middle" class="t-b">y nadie recibió un aviso</text>
+  </g>
+  <g class="ln" style="stroke-width:1.8">
+    <path d="M136 113 H 160 V 75 H 184" marker-end="url(#c17d-m)"/>
+    <path d="M136 113 H 160 V 151 H 184" marker-end="url(#c17d-m)"/>
+    <line x1="356" y1="75" x2="404" y2="75" marker-end="url(#c17d-m)"/>
+    <line x1="356" y1="151" x2="404" y2="151" marker-end="url(#c17d-m)"/>
+    <path d="M576 151 H 600 V 121 H 624" marker-end="url(#c17d-m)"/>
+    <path d="M576 75 H 600 V 121" class="ln-d"/>
+  </g>
+  <text x="716" y="188" text-anchor="middle" class="t t-s t-m" style="font-size:10px">(el r-A quedó tapado)</text>
+
+  <rect x="10" y="226" width="840" height="224" rx="12" class="caja" style="stroke:var(--good)"/>
+  <text x="26" y="250" class="t t-s t-b" style="fill:var(--good)">CON LAS TRES DEFENSAS: ramas exclusivas, cola de a una y revalidación</text>
+  <g class="t t-s">
+    <rect x="26" y="300" width="110" height="46" rx="8" class="c-enl"/><text x="81" y="319" text-anchor="middle" class="t-b">main</text><text x="81" y="335" text-anchor="middle" class="t-mono" style="font-size:10.5px">a41c9e7</text>
+    <rect x="186" y="266" width="170" height="40" rx="8" class="c-fis"/><text x="271" y="283" text-anchor="middle" class="t-b">mission/M-0002</text><text x="271" y="297" text-anchor="middle">QA pass · Lucía aprueba</text>
+    <rect x="186" y="342" width="170" height="40" rx="8" class="c-fis" style="stroke-dasharray:6 3"/><text x="271" y="359" text-anchor="middle" class="t-b">mission/M-0007</text><text x="271" y="373" text-anchor="middle">QA pass · espera su turno</text>
+    <rect x="406" y="266" width="170" height="40" rx="8" class="d-sis"/><text x="491" y="283" text-anchor="middle" class="t-b">Cola: entra primero</text><text x="491" y="297" text-anchor="middle">main → r-A (Vacunación)</text>
+    <rect x="406" y="342" width="170" height="64" rx="8" class="c-red"/><text x="491" y="359" text-anchor="middle" class="t-b">rebase + conflicto</text><text x="491" y="375" text-anchor="middle">se resuelve y se revalida</text><text x="491" y="391" text-anchor="middle" class="t-b">+0,40 USD · +3 min</text>
+    <rect x="626" y="310" width="206" height="76" rx="10" class="c-enl"/><text x="729" y="332" text-anchor="middle" class="t-b">r-B: las dos filas</text><text x="729" y="350" text-anchor="middle">Vacunación ✓ · Almuerzo ✓</text><text x="729" y="366" text-anchor="middle">lo que se publica es lo que se probó</text>
+  </g>
+  <g class="ln" style="stroke-width:1.8">
+    <path d="M136 323 H 160 V 286 H 184" marker-end="url(#c17d-m)"/>
+    <path d="M136 323 H 160 V 362 H 184" marker-end="url(#c17d-m)"/>
+    <line x1="356" y1="286" x2="404" y2="286" marker-end="url(#c17d-m)"/>
+    <line x1="356" y1="362" x2="404" y2="362" marker-end="url(#c17d-m)"/>
+    <path d="M576 374 H 600 V 348 H 624" marker-end="url(#c17d-m)"/>
+    <path d="M576 286 H 600 V 348" class="ln-d"/>
+  </g>
+</svg></div><figcaption><b>Dos misiones, tres defensas.</b> Arriba, sin defensas: las dos misiones copian <code>main</code>, la segunda publica encima y la fila de vacunación de Horarios se pierde sin aviso (marcado en rojo). Abajo, con defensas: cada misión en su rama (las dos ámbar, la de M-0007 con trazo discontinuo); la cola serializada deja entrar primero a M-0002 (<code>r-A</code>); M-0007 espera, se actualiza, resuelve el conflicto de <code>horarios.astro</code> y se revalida; entra como el release siguiente con las dos filas. Los costos de la espera (tokens y minutos) están anotados bajo la segunda misión.</figcaption></figure><div class="prose"><p>Queda la pregunta incómoda: ¿<b>quién resuelve el conflicto de texto</b> en <code>horarios.astro</code>? Si los dos cambios son aditivos e independientes (una fila nueva y otra fila nueva), el agente desarrollador puede resolverlo y el revisor de QA mira <b>la resolución</b> como parte del diff. Pero si los dos cambios son contradictorios (una misión sube el precio de Control a 18 USD y la otra a 20), no hay resolución técnica correcta: son dos decisiones del negocio en choque. En ese caso la misión pasa a <code>awaiting_approval</code> y se le pregunta a la persona que decide, Lucía. Elegir cuál precio vale no es un trabajo para un agente.</p><p>El orden de entrada es una política, y esta es la del curso: <b>entra primero la que llega antes con todas sus aprobaciones</b>. Cambiarlo no es neutral: la segunda paga la revalidación (en esta simulación, 0,40 USD y unos 3 minutos) más lo que cueste el conflicto. Pruébalo.</p></div><div class="lab" id="17-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Dos misiones concurrentes: elige el orden de merge y mira conflictos, revalidaciones y resultado</h3></div><p class="hint">Elige quién entra primero, si cada misión trabaja en su rama y si la segunda se revalida sobre la base nueva. Mira el historial de <code>main</code>, los pasos que ocurren, el estado final del sitio y qué se perdió, si algo. Prueba el conflicto semántico y la variante sin ramas.</p><style>
+[id="17-lab-1"] .c17l1-svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="17-lab-1"] .c17l1-svg text{font:500 11px var(--f-display);fill:var(--muted)}
+[id="17-lab-1"] .c17l1-svg text.b{font-weight:700;fill:var(--ink)}
+[id="17-lab-1"] .c17l1-lienzo{overflow-x:auto;border-radius:8px}
+[id="17-lab-1"] .c17l1-lienzo svg{min-width:560px}
+[id="17-lab-1"] .c17l1-chk{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 .86rem var(--f-display)}
+[id="17-lab-1"] .c17l1-chk label{display:flex;align-items:center;gap:6px}
+[id="17-lab-1"] .c17l1-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+[id="17-lab-1"] .c17l1-card{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:grid;gap:4px;align-content:start;border-top:4px solid var(--c-fis)}
+[id="17-lab-1"] .c17l1-card.sitio{border-top-color:var(--c-enl)}
+[id="17-lab-1"] .c17l1-card h4{margin:0 0 4px;font:800 .78rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="17-lab-1"] .c17l1-pa{font:500 .84rem var(--f-body);display:flex;gap:8px;align-items:baseline}
+[id="17-lab-1"] .c17l1-pa i{font:700 .72rem var(--f-mono);font-style:normal;flex:none;padding:1px 6px;border-radius:5px;background:var(--paper);color:var(--muted)}
+[id="17-lab-1"] .c17l1-pa.ok i{background:var(--good-soft);color:var(--good)}
+[id="17-lab-1"] .c17l1-pa.no i{background:var(--warm-soft);color:var(--warm)}
+[id="17-lab-1"] .c17l1-pa.no{color:var(--warm);font-weight:600}
+</style>
+<div class="opciones">
+  <label>Quién entra primero
+    <select id="c17l1-ord"><option value="a">M-0002 (Vacunación)</option><option value="b">M-0007 (Almuerzo)</option></select></label>
+  <label>Cómo trabajan
+    <select id="c17l1-modo"><option value="rama">Una rama por misión, integración de a una</option><option value="sin">Sin ramas: cada una publica su copia de main</option></select></label>
+  <label>Quién resuelve el conflicto de texto
+    <select id="c17l1-res"><option value="ag">El agente desarrollador (QA revisa la resolución)</option><option value="per">Una persona (Lucía)</option></select></label>
+</div>
+<div class="c17l1-chk">
+  <label><input type="checkbox" id="c17l1-rev" checked> Revalidar a la segunda sobre la base nueva</label>
+  <label><input type="checkbox" id="c17l1-sem"> Conflicto semántico: M-0007 renombra la clase <code>fila-horario</code> que usa la página nueva</label>
+</div>
+<div class="c17l1-lienzo"><svg class="c17l1-svg" id="c17l1-svg" viewBox="0 0 620 210" role="img" aria-label="Historial de main con las dos ramas de misión y el momento en que cada una se integra"></svg></div>
+<div class="c17l1-cols">
+  <div class="c17l1-card"><h4>Qué ocurre, en orden</h4><div id="c17l1-pasos"></div></div>
+  <div class="c17l1-card sitio"><h4>El sitio publicado al final</h4><div id="c17l1-sitio"></div></div>
+</div>
+<div class="readout texto" id="c17l1-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Provoca un conflicto entre dos ramas con Git, resuélvelo y vuelve a correr las pruebas</h3></div><p>Vas a recrear en pequeño el caso de M-0002 y M-0007: dos ramas que cambian el mismo archivo. Necesitas Git y Python 3.8 o más nuevo. No hace falta instalar nada. Crea tu carpeta de trabajo (<code>fabrica-practicas/cap17</code>) y entra en ella:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fabrica-practicas/cap17</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap17</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap17</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap17</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Guarda dentro este script como <code>preparar.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># preparar.py: crea el repositorio de práctica «clinica-mini» con dos misiones en ramas distintas</span>
+<span class="ln">import subprocess</span>
+<span class="ln">import sys</span>
+<span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")</span>
+<span class="ln">repo = Path("clinica-mini")</span>
+<span class="ln">repo.mkdir()</span>
+<span class="ln"></span>
+<span class="ln">def git(*args):</span>
+<span class="ln">    subprocess.run(["git", "-c", "user.name=Fabrica", "-c", "user.email=fabrica@codigo.ejemplo.com",</span>
+<span class="ln">                    "-C", str(repo), *args], check=True, capture_output=True)</span>
+<span class="ln"></span>
+<span class="ln">def escribir(nombre, texto):</span>
+<span class="ln">    ruta = repo / nombre</span>
+<span class="ln">    ruta.parent.mkdir(exist_ok=True)</span>
+<span class="ln">    ruta.write_text(texto, encoding="utf-8", newline="\n")</span>
+<span class="ln"></span>
+<span class="ln">VERIFICAR = '''# verificar.py: cada misión deja en requisitos/ una línea que horarios.txt debe conservar</span>
+<span class="ln">import sys</span>
+<span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")</span>
+<span class="ln">horarios = Path("horarios.txt").read_text(encoding="utf-8")</span>
+<span class="ln">fallas = 0</span>
+<span class="ln">for archivo in sorted(Path("requisitos").glob("*.txt")):</span>
+<span class="ln">    for linea in archivo.read_text(encoding="utf-8").splitlines():</span>
+<span class="ln">        ok = linea in horarios</span>
+<span class="ln">        fallas += not ok</span>
+<span class="ln">        print(("ok     " if ok else "FALTA  ") + archivo.stem + ": " + linea)</span>
+<span class="ln">sys.exit(1 if fallas else 0)</span>
+<span class="ln">'''</span>
+<span class="ln"></span>
+<span class="ln">git("init", "-b", "main")</span>
+<span class="ln">escribir("horarios.txt", "Horarios de atención\nLunes a viernes, 08:00 a 17:00\n")</span>
+<span class="ln">escribir("requisitos/base.txt", "Lunes a viernes, 08:00 a 17:00\n")</span>
+<span class="ln">escribir("verificar.py", VERIFICAR)</span>
+<span class="ln">git("add", "."); git("commit", "-m", "Sitio base: horarios de atención (release r-0001)")</span>
+<span class="ln"></span>
+<span class="ln">for mision, linea in [("M-0002", "Vacunación: martes y jueves, 14:00 a 16:00"),</span>
+<span class="ln">                      ("M-0007", "Almuerzo: 12:00 a 13:00, sin atención")]:</span>
+<span class="ln">    git("switch", "-c", f"mission/{mision}", "main")</span>
+<span class="ln">    with open(repo / "horarios.txt", "a", encoding="utf-8", newline="\n") as f:</span>
+<span class="ln">        f.write(linea + "\n")</span>
+<span class="ln">    escribir(f"requisitos/{mision}.txt", linea + "\n")</span>
+<span class="ln">    git("add", "."); git("commit", "-m", f"{mision}: agrega «{linea.split(':')[0]}» a los horarios")</span>
+<span class="ln">git("switch", "main")</span>
+<span class="ln">print("Listo: carpeta clinica-mini con main y las ramas mission/M-0002 y mission/M-0007.")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 48 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Primero crea el repositorio y entra en él:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python preparar.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 preparar.py</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>cd clinica-mini</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git log --oneline --all --graph</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Integra la primera misión. Como <code>main</code> no cambió desde que se creó su rama, Git solo avanza el puntero (<i>fast-forward</i>):</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git merge mission/M-0002</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python verificar.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 verificar.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Ahora intenta integrar la segunda. Aquí <code>main</code> ya avanzó, y las dos ramas agregaron una línea en el mismo lugar:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git merge mission/M-0007</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git status</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Git dice <code>CONFLICT (content)</code> y deja el merge a medias. Abre <code>horarios.txt</code> y mira las marcas <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> y <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>: arriba está lo de <code>main</code> (Vacunación) y abajo lo de la rama (Almuerzo).</span></li><li><span>Resuelve a mano: borra las tres líneas de marcas y deja <b>las dos</b> líneas nuevas, una debajo de la otra.</span></li><li><span>Guarda el resultado y termina el merge. Si Git abre un editor para el mensaje, guarda y cierra:</span></li></ol><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git add horarios.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git commit --no-edit</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="4" style="counter-reset:st 3"><li><span>Corre <code>verificar.py</code> otra vez: ahora hay tres líneas <code>ok</code>.</span></li><li><span>Repite todo desde cero, pero esta vez resuelve el conflicto <b>dejando solo la línea de Almuerzo</b> y vuelve a correr <code>verificar.py</code>. Para empezar de nuevo, sal de la carpeta, bórrala y vuelve a crearla:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd ..</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item -Recurse -Force clinica-mini</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python preparar.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd clinica-mini</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ..</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rm -rf clinica-mini</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 preparar.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd clinica-mini</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="6" style="counter-reset:st 5"><li><span>Variante para el servicio de releases: borra y recrea <code>clinica-mini</code> con los mismos comandos del paso 5, integra M-0002 y, en vez de <code>git merge mission/M-0007</code>, cambia de rama y rebasa:</span></li></ol><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git merge mission/M-0002</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git switch mission/M-0007</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git rebase main</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Resuelve el conflicto igual (las dos líneas), guarda <code>horarios.txt</code> y continúa. Si Git abre un editor, guarda y cierra:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git add horarios.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git rebase --continue</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git switch main</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git merge mission/M-0007</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>git log --oneline --graph --all</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Compara el historial con el que dejó el merge.</p><p><b>Qué observar:</b> Git detecta el choque de texto y se detiene: no hay actualización perdida silenciosa. Pero la <b>resolución es una decisión</b>, y la prueba es lo único que dice si fue buena: en el paso 5, Git queda contento y <code>verificar.py</code> marca <code>FALTA</code> en Vacunación. Con <code>merge</code> el historial conserva las dos ramas y un commit de unión; con <code>rebase</code> queda en línea recta, lo que la fábrica prefiere para ramas que solo usa una misión.</p></div></section>
+<section><h2>Refactorizar con la conducta fijada por pruebas</h2><div class="prose"><p>Hay un tercer tipo de cambio, que no agrega nada ni corrige nada: <b>reordena por dentro</b> para que el producto sea más fácil de mantener. Se llama <b>refactorización</b> (<i>refactoring</i>): cambiar la estructura del código sin cambiar lo que hace. Y viene a cuento porque, después de M-0002 y M-0007, <code>horarios.astro</code> tiene tres filas casi iguales copiadas a mano. Un día alguien pedirá extraer un componente, <code>FilaHorario</code>.</p><p>La definición contiene su propio criterio de éxito: <b>si el comportamiento cambia, no fue una refactorización</b>. Por eso es el cambio que más depende de las pruebas. Sin ellas, «no cambié nada» es una promesa, y los agentes, como las personas, prometen más de lo que comprueban.</p><p>La técnica tiene un orden fijo:</p><ol class="steps"><li><span><b>Fijar la conducta actual</b> antes de tocar el código. Si el producto ya tiene pruebas que cubren esa zona, se usan. Si no, se escriben <b>pruebas de caracterización</b>: registran lo que el código hace hoy, sea o no lo ideal. Para un sitio estático, lo más barato es guardar el HTML que produce cada página (o su huella) con el código actual.</span></li><li><span><b>Cambiar la estructura</b> en pasos pequeños, corriendo las pruebas después de cada uno.</span></li><li><span><b>Comprobar</b> que la salida es idéntica. Si cambia algo, o se explica y se aprueba como parte del alcance, o se revierte.</span></li></ol><p>En una fábrica, esto se convierte en un tipo de misión con criterios de aceptación propios: «la salida construida de las siete páginas es idéntica, byte por byte, salvo los nombres de archivo con huella» y «la suite completa pasa sin cambios en las pruebas». Y una regla de seguridad: <b>una misión no mezcla refactorización con cambio de conducta</b>. Si el desarrollador descubre un defecto mientras reordena, lo anota para una misión aparte. Mezclarlos hace imposible saber, si algo se rompe, cuál de los dos lo causó.</p></div><div class="caso"><b>Un caso real</b><p>Un equipo pidió «ordenar un poco» el código de un sitio de reservas antes de agregarle una función nueva. El agente reorganizó los archivos y, de paso, corrigió lo que le pareció un error: una conversión de fechas que redondeaba hacia abajo. Todas las pruebas pasaron, porque ninguna cubría esa conversión. Dos semanas después, las reservas del último día del mes empezaron a caer en el mes siguiente. Revertir fue fácil; encontrar el cambio escondido en medio de 900 líneas movidas, no. Ahora cada refactorización lleva su prueba de «salida idéntica» y una regla: lo que se descubre, se anota; no se arregla de paso.</p></div><div class="prose"><p>Con esto, el producto cambia sin quedarse inmóvil y sin que cada cambio sea una apuesta. Cada misión parte de un commit conocido, trabaja aislada, se prueba contra todo lo que ya se sabe del producto y entra una a la vez. El capítulo siguiente cuenta cómo la fábrica detecta por sí misma que algo debe cambiar.</p><p><b>Cambios aislados, revalidados sobre la base actual.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué una corrección empieza con una prueba que falla?</summary><p>Porque una prueba que ya pasa no reproduce el defecto. Debe fallar por la razón correcta, con evidencia, y después de la corrección pasa y se queda como prueba de regresión para siempre.</p></details><details><summary>¿Qué agrega una actualización a su especificación que Create no necesitaba?</summary><p>La lista de invariantes: lo que no debe cambiar. Con ella, el revisor puede detectar cambios fuera de alcance y regresiones en lo que ya funcionaba.</p></details><details><summary>¿Qué ganan las ramas exclusivas por misión y quién puede escribir en <code>main</code>?</summary><p>El diff queda limpio, descartar un intento es gratis y dos misiones pueden trabajar en paralelo sin pisarse. En <code>main</code> solo escribe el servicio de releases, con un pull request que pasó sus comprobaciones.</p></details><details><summary>Las pruebas de M-0007 pasaron sobre <code>a41c9e7</code>, pero <code>main</code> avanzó. ¿Se puede integrar?</summary><p>No. El verde vale sobre la base vieja. El servicio bloquea el merge, actualiza la rama, resuelve conflictos y vuelve a correr todo sobre el resultado combinado.</p></details><details><summary>¿Qué es un conflicto semántico y por qué Git no lo detecta?</summary><p>Dos cambios que no tocan las mismas líneas, pero que juntos rompen algo (una clase renombrada y una página nueva que la usa con el nombre viejo). Git solo compara texto; lo atrapan las pruebas de la revalidación.</p></details><details><summary>Dos misiones suben el precio de Control a valores distintos. ¿Quién resuelve el conflicto?</summary><p>Una persona, la dueña de producto. Son dos decisiones del negocio en choque, sin resolución técnica correcta.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué hace <code>git cherry-pick</code> y cuándo conviene traer un solo commit de otra rama en lugar de integrarla entera?<small>Pista: busca «git cherry-pick».</small></li><li>¿Cómo prueba GitHub Merge Queue cada pull request contra el resultado de los que van delante, y en qué se parece y en qué se diferencia de la cola serializada de la fábrica?<small>Pista: busca «GitHub merge queue merge_group».</small></li><li>¿Qué hace <code>git rerere</code> y por qué puede ahorrar trabajo en conflictos repetidos?<small>Pista: busca «git rerere».</small></li><li>¿Qué provoca los falsos positivos en la comparación visual de capturas (fuentes, animaciones, bordes suavizados) y cómo se reducen?<small>Pista: busca «playwright toHaveScreenshot flaky maxDiffPixels».</small></li><li>¿Qué es el desarrollo basado en el tronco (<i>trunk-based development</i>) y cómo se compara con trabajar con ramas largas por función?<small>Pista: busca «trunk based development short lived branches».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://git-scm.com/docs/git-merge" target="_blank" rel="noopener">Git: <code>git merge</code> y los conflictos <small>documentación, en inglés</small></a><a class="vid" href="https://git-scm.com/docs/git-rebase" target="_blank" rel="noopener">Git: <code>git rebase</code> <small>documentación, en inglés</small></a><a class="vid" href="https://docs.gitea.com/usage/access-control/protected-branches" target="_blank" rel="noopener">Gitea: ramas protegidas <small>documentación, en inglés</small></a><a class="vid" href="https://playwright.dev/docs/test-snapshots" target="_blank" rel="noopener">Playwright: comparaciones de capturas <small>documentación, en inglés</small></a><a class="vid" href="https://martinfowler.com/books/refactoring.html" target="_blank" rel="noopener">Refactoring, de Martin Fowler <small>libro, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const f=v=>v.toFixed(2).replace('.',',');
+  const M={a:{id:'M-0002',n:'Vacunación',col:'--c-fis',costo:0.61,min:17},b:{id:'M-0007',n:'Almuerzo',col:'--c-fis',costo:1.30,min:10}};
+  function pintar(){
+    const ord=$('#c17l1-ord').value,modo=$('#c17l1-modo').value,res=$('#c17l1-res').value,rev=$('#c17l1-rev').checked,sem=$('#c17l1-sem').checked;
+    const P=M[ord],S=M[ord==='a'?'b':'a'];
+    ['res','rev','sem'].forEach(k=>{$('#c17l1-'+k).disabled=modo==='sin'});
+    const pasos=[],paso=(t,c)=>pasos.push(`<div class="c17l1-pa ${c||''}"><i>${c==='no'?'✕':c==='ok'?'✓':'·'}</i><span>${t}</span></div>`);
+    // estado del sitio: items
+    const items={vServ:true,vPag:true,vHor:true,aHor:true,aPie:true,estilo:true};
+    let extraCosto=0,extraMin=0,rel='',nota=[],lib=[],perdido=[];
+    if(modo==='sin'){
+      paso(`${P.id} y ${S.id} copian <b>main</b> (a41c9e7), cada una en su carpeta.`);
+      paso(`${P.id} construye el sitio completo y lo publica como <b>r-A</b>.`,'ok');
+      paso(`${S.id} construye <b>su</b> sitio completo, que no tiene lo de ${P.id}, y lo publica como <b>r-B</b>.`,'no');
+      paso('Nadie recibió un aviso de conflicto: las dos misiones terminan en <b>succeeded</b>.','no');
+      if(S.id==='M-0007'){items.vServ=items.vPag=items.vHor=false;perdido=['la tarjeta de Vacunación en Servicios','la página de Vacunación','la fila de Vacunación en Horarios'];}
+      else{items.aHor=items.aPie=false;perdido=['la fila de Almuerzo en Horarios','el almuerzo en el pie'];}
+      nota.push(`<span class="warn">Actualización perdida: la segunda en publicar sobrescribió a la primera. Perdió ${perdido.join(', ')}. Y ninguna prueba falló, porque cada misión probó solo su propio sitio.</span>`);
+      rel='r-A, r-B';extraCosto=0;extraMin=0;
+      lib=['sin ramas','sin cola','sin revalidación'];
+      nota.push('<span>Sin ramas no hay base que revalidar ni conflicto de texto que resolver: los controles de revalidación, conflicto y semántico quedan sin efecto.</span>');
+    }else{
+      paso(`${P.id} y ${S.id} trabajan en <b>mission/${P.id}</b> y <b>mission/${S.id}</b>, sin verse.`);
+      paso(`${P.id} llega primero con QA en <code>pass</code> y la aprobación de Lucía: el servicio la integra. <b>main</b> avanza y sale <b>r-A</b>.`,'ok');
+      paso(`${S.id} también tenía su suite en verde, pero sobre la base vieja. El servicio bloquea el merge: <b>rama desactualizada</b>.`,'no');
+      paso(`Se actualiza <b>mission/${S.id}</b> con main (rebase). Git avisa: <b>conflicto en horarios.astro</b>, las dos agregaron una fila en el mismo lugar.`,'no');
+      extraCosto+=0.40;extraMin+=3;
+      if(res==='ag'){paso('El agente desarrollador conserva las dos filas; QA revisa la resolución como parte del diff.','ok');extraCosto+=0.35;extraMin+=4;}
+      else{paso('La misión pasa a <b>awaiting_approval</b>: una persona (Lucía) mira el conflicto y confirma las dos filas.','ok');extraMin+=45;}
+      if(rev){
+        if(sem){
+          paso('Se corre toda la suite sobre la mezcla: <b>falla</b> la prueba de la página de Vacunación (usa <code>fila-horario</code>, que ya no existe). No había conflicto de texto: solo la revalidación lo vio.','no');
+          paso('La misión vuelve al desarrollador, que corrige el nombre de la clase. Segundo intento: <b>pass</b>.','ok');
+          extraCosto+=0.70;extraMin+=6;
+        }else paso('Se corre toda la suite sobre la mezcla: <b>pass</b>.','ok');
+        paso(`${S.id} se integra y sale como <b>r-B</b> (en esta variante, el release siguiente).`,'ok');
+        lib=['ramas','cola','revalidación'];
+      }else{
+        paso('No se vuelve a correr la suite: el servicio integra con las pruebas de la base vieja.','no');
+        if(sem){items.estilo=false;nota.push('<span class="warn">Sin revalidar, el conflicto semántico llegó a producción: la página de Vacunación se publicó sin los estilos de su horario. Git no avisó porque no había conflicto de texto, y ninguna prueba se corrió sobre la mezcla.</span>');}
+        else nota.push('<span class="warn">Esta vez salió bien, pero por suerte: nadie comprobó la mezcla. Con un conflicto semántico habría llegado roto a producción.</span>');
+        paso(`${S.id} se integra y sale como <b>r-B</b>.`,sem?'no':'');
+        lib=['ramas','cola','sin revalidación'];
+      }
+      rel='r-A, r-B';
+    }
+    $('#c17l1-pasos').innerHTML=pasos.join('');
+    const it=[['vServ','Vacunación en la lista de Servicios'],['vPag','Página de Vacunación'],['vHor','Fila de Vacunación en Horarios'],['aHor','Fila de Almuerzo en Horarios'],['aPie','Almuerzo en el pie de página'],['estilo','Página de Vacunación con sus estilos']];
+    $('#c17l1-sitio').innerHTML=it.map(([k,t])=>`<div class="c17l1-pa ${items[k]?'ok':'no'}"><i>${items[k]?'✓':'✕'}</i><span>${t}</span></div>`).join('');
+    const bien=Object.values(items).every(Boolean);
+    const costoTot=P.costo+S.costo+extraCosto,minS=S.min+extraMin;
+    $('#c17l1-out').innerHTML=`<span class="big">${bien?'Las dos misiones llegaron completas':'Se perdió trabajo: '+Object.values(items).filter(v=>!v).length+' de 6 comprobaciones fallan'}</span>`+
+      `<span>Releases: ${rel} · costo simulado de las dos misiones: ${f(costoTot)} USD (la segunda gasta ${f(extraCosto)} USD de más) · la segunda tarda ${minS} min (${extraMin} de espera y revalidación).</span>`+nota.join('')+`<span>Defensas activas: ${lib.join(', ')}.</span><span>En esta simulación los releases se llaman <b>r-A</b> y <b>r-B</b> para no chocar con los reales (<b>r-0002</b> y <b>r-0003</b>).</span>`;
+    // gráfico
+    const X=[40,150,260,370,480,590],Y={m:100,a:40,b:160};
+    let s='';
+    const nodo=(x,y,t,c,txt)=>`<circle cx="${x}" cy="${y}" r="9" style="fill:var(${c}-s,var(--card));stroke:var(${c});stroke-width:2"/>${(txt||t).split(' · ').map((l,i)=>`<text x="${x<80?6:x>540?x+16:x}" y="${y+24+i*13}" text-anchor="${x<80?'start':x>540?'end':'middle'}">${l}</text>`).join('')}`;
+    s+=`<text x="10" y="${Y.m-16}" class="b">main</text>`;
+    s+=`<line x1="${X[0]}" y1="${Y.m}" x2="${modo==='sin'?X[4]:X[5]}" y2="${Y.m}" style="stroke:var(--muted);stroke-width:2"/>`;
+    s+=nodo(X[0],Y.m,'','--c-enl','a41c9e7 · r-0001');
+    // ramas
+    const ramaA=(c,y,id,x1,x2)=>`<path d="M${X[0]} ${Y.m} C ${X[0]+40} ${Y.m}, ${X[0]+20} ${y}, ${x1} ${y}" style="fill:none;stroke:var(${c});stroke-width:2${id==='M-0007'?';stroke-dasharray:8 3':''}"/><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" style="stroke:var(${c});stroke-width:2${id==='M-0007'?';stroke-dasharray:8 3':''}"/><circle cx="${x2}" cy="${y}" r="6" style="fill:var(${c})"/><text x="${x1+6}" y="${y-10}" class="b" style="fill:var(${c})">mission/${id}</text>`;
+    s+=ramaA(M.a.col,Y.a,'M-0002',X[0]+80,X[2]);
+    s+=ramaA(M.b.col,Y.b,'M-0007',X[0]+80,X[2]);
+    if(modo==='sin'){
+      s+=`<path d="M${X[2]} ${P.id==='M-0002'?Y.a:Y.b} L ${X[3]} ${Y.m}" style="fill:none;stroke:var(${P.col});stroke-width:2"/>`;
+      s+=nodo(X[3],Y.m,'','--c-enl',`r-A · ${P.id}`);
+      s+=`<path d="M${X[2]} ${S.id==='M-0002'?Y.a:Y.b} L ${X[4]} ${Y.m}" style="fill:none;stroke:var(--warm);stroke-width:2;stroke-dasharray:5 4"/>`;
+      s+=nodo(X[4],Y.m,'','--warm',`r-B · ${S.id}`);
+      s+=`<text x="${X[4]+14}" y="${Y.m-14}" style="fill:var(--warm);font-weight:700">sobrescribe</text>`;
+    }else{
+      s+=`<path d="M${X[2]} ${P.id==='M-0002'?Y.a:Y.b} L ${X[3]} ${Y.m}" style="fill:none;stroke:var(${P.col});stroke-width:2"/>`;
+      s+=nodo(X[3],Y.m,'','--c-enl',`r-A · ${P.id}`);
+      s+=`<path d="M${X[2]} ${S.id==='M-0002'?Y.a:Y.b} L ${X[4]-60} ${S.id==='M-0002'?Y.a:Y.b}" style="fill:none;stroke:var(${S.col});stroke-width:2;stroke-dasharray:5 4"/>`;
+      s+=`<text x="${X[2]+8}" y="${(S.id==='M-0002'?Y.a:Y.b)+(S.id==='M-0002'?18:-6)}" style="fill:var(--warm);font-weight:700">rebase + conflicto + revalidación</text>`;
+      s+=`<path d="M${X[4]-60} ${S.id==='M-0002'?Y.a:Y.b} L ${X[5]} ${Y.m}" style="fill:none;stroke:var(${S.col});stroke-width:2"/>`;
+      s+=nodo(X[5],Y.m,'',bien?'--good':'--warm',`r-B · ${S.id}`);
+    }
+    $('#c17l1-svg').innerHTML=s;
+  }
+  ['ord','modo','res','rev','sem'].forEach(k=>$('#c17l1-'+k).addEventListener('change',pintar));
+  pintar();
+})();
+</script>
+</body>
+</html>

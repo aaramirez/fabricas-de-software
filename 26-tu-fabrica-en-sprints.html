@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu fábrica en ocho sprints · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="tu-fabrica-en-sprints">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 26 DE 26</span><h1>Proyecto final: tu fábrica en ocho sprints</h1><p class="lede">Un curso entero de piezas no es una fábrica hasta que alguien las junta en el orden correcto. Este capítulo final convierte lo aprendido en un plan: ocho sprints con un criterio de salida que se verifica con una prueba, las decisiones que hay que tomar antes de empezar, cinco misiones que demuestran que funciona y cuatro pruebas que demuestran que dice que no cuando debe.</p><p class="descargas"><a href="26-tu-fabrica-en-sprints.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Gaspar Rebolledo ya sabe qué quiere construir, y Código Ejemplo ya sabe para qué. Lo que falta es la parte menos vistosa y más decisiva: <b>el orden</b>. Una fábrica de software tiene tantas piezas (puerta a los modelos, registros, sandboxes, orquestación, puertas de calidad, releases, mantenimiento, identidad, evaluación) que el error más común es empezar por la más vistosa y descubrir tres meses después que la base no soporta nada. Este capítulo te da un plan que evita ese error y una forma de saber, en cada paso, si de verdad terminaste.</p><p>El plan viene del diseño de la plataforma, y como todo plan de este curso, es una <b>estimación</b>, no un compromiso: los sprints son de una a dos semanas para <b>una persona técnica</b>, y las dependencias, la disponibilidad y la experiencia cambian los tiempos.</p></div></section>
+<section><h2>Los ocho sprints y su criterio de salida</h2><div class="prose"><p>Un <b>sprint</b> (<i>sprint</i>, un periodo corto de trabajo con una meta) del plan tiene dos cosas: lo que se entrega y un <b>criterio de salida</b> (<i>exit criterion</i>): una frase que se puede comprobar, de preferencia con una prueba automática. «Está casi listo» no es un criterio de salida; «el comando X devuelve Y» sí.</p><div class="tbl"><table><thead><tr><th>Sprint</th><th>Se entrega</th><th>Criterio de salida</th><th>Capítulos del curso</th></tr></thead><tbody><tr><td>1</td><td>Decisiones de arquitectura escritas (ADR), contratos, un script de arranque de los servicios locales, puerta de modelos, PostgreSQL, Git</td><td>Una llamada de modelo funciona y los servicios están saludables</td><td>4, 5</td></tr><tr><td>2</td><td>Registro de productos, API y CLI, misiones, <i>outbox</i> (buzón de salida: una tabla donde se anotan los eventos por enviar, para no perderlos)</td><td>Se registra un producto nuevo o existente y se consulta una misión</td><td>2, 3, 6, 7</td></tr><tr><td>3</td><td>Runtime de agentes, sandbox, skills, herramientas</td><td>Un agente modifica una rama aislada sin acceso a secretos</td><td>8, 9, 10</td></tr><tr><td>4</td><td>Temporal, workflows create, onboard y update, artefactos</td><td>Un workflow se reanuda tras reiniciar el worker</td><td>11, 13, 16, 17</td></tr><tr><td>5</td><td>QA independiente, pull requests, releases, staging, rollback</td><td>Crear y actualizar un sitio y restaurar un release</td><td>12, 14, 15</td></tr><tr><td>6</td><td>Renovate (herramienta que abre pull requests para actualizar dependencias), comprobación de enlaces, eventos, monitoreo</td><td>Detectar y corregir un fallo sin duplicar la misión</td><td>18</td></tr><tr><td>7</td><td>Auditoría, evaluación, seguridad, identidad</td><td>Pruebas de permisos, de costos y de recuperación</td><td>19, 20, 21</td></tr><tr><td>8</td><td>Portal administrativo desarrollado con la fábrica</td><td>Gestionar productos y misiones con aprobación</td><td>25</td></tr></tbody></table></div><p>En el sprint 4 el workflow Create corre todavía con un QA provisional (el mismo agente de pruebas, sin la separación completa); el QA independiente llega en el sprint 5, y recién ahí se repiten con él los criterios del 4.</p><p>Los ocho siguen una lógica que conviene ver: <b>horizontal primero</b> (sprints 1 a 3: la plataforma que cualquier línea usará), <b>la primera línea vertical después</b> (4 y 5: sitios estáticos de punta a punta) y <b>la confianza al final</b> (6 y 7: mantenimiento, gobierno y evaluación). El sprint 8 es la prueba de fuego: la fábrica construye una pieza de sí misma. Las líneas <code>web-app</code> y <code>mobile</code> de los capítulos 23 y 24 vienen <b>después</b> de los <i>gates</i> (puertas de calidad) de la versión 0.1, como dice la regla del capítulo 22.</p></div><figure class="fig fig-flujo" id="26-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:820px" role="img" aria-label="Los ocho sprints en filas: plataforma en los sprints 1 a 3, primera línea en los 4 y 5, confianza en los 6 y 7 y el portal construido con la fábrica en el 8; en cada fila lo que se entrega, el criterio de salida y los capítulos del curso que lo explican; una nota indica que las líneas web y móvil empiezan después del sprint 7">
+<defs></defs>
+<text x="108" y="18" text-anchor="start" class="t t-xs t-b t-m">SE ENTREGA</text>
+<text x="470" y="18" text-anchor="start" class="t t-xs t-b t-m">CRITERIO DE SALIDA</text>
+<text x="892" y="18" text-anchor="end" class="t t-xs t-b t-m">CAPÍTULOS</text>
+<rect x="6" y="30" width="90" height="34" rx="8" class="c-red"/>
+<text x="51.0" y="51.0" text-anchor="middle" class="t t-b k-red">Sprint 1</text>
+<text x="108" y="51" text-anchor="start" class="t t-s">Contratos, puerta de modelos, PostgreSQL, Git</text>
+<text x="470" y="51" text-anchor="start" class="t t-s t-b">Llamada de modelo y servicios saludables</text>
+<text x="892" y="51" text-anchor="end" class="t t-s t-mono">4, 5</text>
+<line x1="104" y1="69" x2="892" y2="69" class="ln"/>
+<rect x="6" y="74" width="90" height="34" rx="8" class="c-red"/>
+<text x="51.0" y="95.0" text-anchor="middle" class="t t-b k-red">Sprint 2</text>
+<text x="108" y="95" text-anchor="start" class="t t-s">Registro de productos, API y CLI, misiones, outbox</text>
+<text x="470" y="95" text-anchor="start" class="t t-s t-b">Registrar un producto y consultar su misión</text>
+<text x="892" y="95" text-anchor="end" class="t t-s t-mono">2, 3, 6, 7</text>
+<line x1="104" y1="113" x2="892" y2="113" class="ln"/>
+<rect x="6" y="118" width="90" height="34" rx="8" class="c-red"/>
+<text x="51.0" y="139.0" text-anchor="middle" class="t t-b k-red">Sprint 3</text>
+<text x="108" y="139" text-anchor="start" class="t t-s">Runtime de agentes, sandbox, skills, herramientas</text>
+<text x="470" y="139" text-anchor="start" class="t t-s t-b">Un agente edita una rama sin ver secretos</text>
+<text x="892" y="139" text-anchor="end" class="t t-s t-mono">8, 9, 10</text>
+<line x1="104" y1="157" x2="892" y2="157" class="ln"/>
+<rect x="6" y="162" width="90" height="34" rx="8" class="c-enl"/>
+<text x="51.0" y="183.0" text-anchor="middle" class="t t-b k-enl">Sprint 4</text>
+<text x="108" y="183" text-anchor="start" class="t t-s">Temporal, create, onboard y update, artefactos</text>
+<text x="470" y="183" text-anchor="start" class="t t-s t-b">El workflow se reanuda tras reiniciar el worker</text>
+<text x="892" y="183" text-anchor="end" class="t t-s t-mono">11, 13, 16, 17</text>
+<line x1="104" y1="201" x2="892" y2="201" class="ln"/>
+<rect x="6" y="206" width="90" height="34" rx="8" class="c-enl"/>
+<text x="51.0" y="227.0" text-anchor="middle" class="t t-b k-enl">Sprint 5</text>
+<text x="108" y="227" text-anchor="start" class="t t-s">QA, pull requests, releases, staging, rollback</text>
+<text x="470" y="227" text-anchor="start" class="t t-s t-b">Crear, actualizar y restaurar un sitio</text>
+<text x="892" y="227" text-anchor="end" class="t t-s t-mono">12, 14, 15</text>
+<line x1="104" y1="245" x2="892" y2="245" class="ln"/>
+<rect x="6" y="250" width="90" height="34" rx="8" class="c-tra"/>
+<text x="51.0" y="271.0" text-anchor="middle" class="t t-b k-tra">Sprint 6</text>
+<text x="108" y="271" text-anchor="start" class="t t-s">Renovate, enlaces, eventos, monitoreo</text>
+<text x="470" y="271" text-anchor="start" class="t t-s t-b">Corregir un fallo sin duplicar la misión</text>
+<text x="892" y="271" text-anchor="end" class="t t-s t-mono">18</text>
+<line x1="104" y1="289" x2="892" y2="289" class="ln"/>
+<rect x="6" y="294" width="90" height="34" rx="8" class="c-tra"/>
+<text x="51.0" y="315.0" text-anchor="middle" class="t t-b k-tra">Sprint 7</text>
+<text x="108" y="315" text-anchor="start" class="t t-s">Auditoría, evaluación, seguridad, identidad</text>
+<text x="470" y="315" text-anchor="start" class="t t-s t-b">Pruebas de permisos, costos y recuperación</text>
+<text x="892" y="315" text-anchor="end" class="t t-s t-mono">19, 20, 21</text>
+<line x1="104" y1="333" x2="892" y2="333" class="ln"/>
+<rect x="6" y="338" width="90" height="34" rx="8" class="d-sis"/>
+<text x="51.0" y="359.0" text-anchor="middle" class="t t-b k-sis">Sprint 8</text>
+<text x="108" y="359" text-anchor="start" class="t t-s">Portal administrativo hecho con la fábrica</text>
+<text x="470" y="359" text-anchor="start" class="t t-s t-b">Gestionar productos y misiones con aprobación</text>
+<text x="892" y="359" text-anchor="end" class="t t-s t-mono">25</text>
+<line x1="104" y1="377" x2="892" y2="377" class="ln"/>
+<rect x="8" y="390" width="20" height="12" rx="3" class="c-red"/>
+<text x="18.0" y="400.0" text-anchor="middle" class="t t-b k-red"></text>
+<text x="34" y="400" text-anchor="start" class="t t-s">plataforma</text>
+<rect x="120" y="390" width="20" height="12" rx="3" class="c-enl"/>
+<text x="130.0" y="400.0" text-anchor="middle" class="t t-b k-enl"></text>
+<text x="146" y="400" text-anchor="start" class="t t-s">primera línea</text>
+<rect x="250" y="390" width="20" height="12" rx="3" class="c-tra"/>
+<text x="260.0" y="400.0" text-anchor="middle" class="t t-b k-tra"></text>
+<text x="276" y="400" text-anchor="start" class="t t-s">confianza</text>
+<rect x="360" y="390" width="20" height="12" rx="3" class="d-sis"/>
+<text x="370.0" y="400.0" text-anchor="middle" class="t t-b k-sis"></text>
+<text x="386" y="400" text-anchor="start" class="t t-s">la fábrica se construye a sí misma</text>
+<text x="8" y="428" text-anchor="start" class="t t-s t-m">Las líneas web-app y mobile (capítulos 23 y 24) empiezan después del sprint 7, con los gates de la 0.1 en verde.</text>
+</svg></div><figcaption><b>Los ocho sprints en una línea.</b> Ocho bloques de izquierda a derecha, uno por sprint, agrupados en tres franjas: «plataforma» (1 a 3), «primera línea» (4 y 5) y «confianza» (6 y 7), más el sprint 8 aparte, «la fábrica construye su portal». Debajo de cada bloque, su criterio de salida en una frase y los capítulos del curso que lo explican. Una flecha por debajo marca que una línea nueva (web, móvil) empieza solo después del sprint 7.</figcaption></figure><div class="prose"><p>Este es el primer laboratorio del capítulo, y conviene hacerlo antes de seguir:</p></div><div class="lab" id="26-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Planifica tus sprints: mueve entregables entre sprints y mira qué criterios de salida dejan de cumplirse</h3></div><p class="hint">Cada entregable depende de otros. Muévelos de sprint con los selectores: la herramienta muestra qué dependencias se rompen, qué criterios de salida quedan sin cumplir y cuántos entregables hay en cada sprint.</p><style>
+[id="26-lab-1"] .c26a-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[id="26-lab-1"] .c26a-sel{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px 14px}
+[id="26-lab-1"] .c26a-sel label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;font:500 .8rem var(--f-display)}
+[id="26-lab-1"] .c26a-sel select{font:500 .8rem var(--f-display);padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="26-lab-1"] .c26a-tab{overflow-x:auto}
+[id="26-lab-1"] .c26a-tab>div{display:grid;grid-template-columns:repeat(9,minmax(104px,1fr));gap:6px;min-width:960px}
+[id="26-lab-1"] .c26a-col{border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--card);display:grid;gap:4px;align-content:start;min-height:70px}
+[id="26-lab-1"] .c26a-col h4{margin:0;font:700 .78rem var(--f-display)}
+[id="26-lab-1"] .c26a-crit{font:600 .68rem/1.3 var(--f-display);border-radius:5px;padding:3px 5px}
+[id="26-lab-1"] .c26a-crit.ok{background:var(--good-soft);color:var(--good)}
+[id="26-lab-1"] .c26a-crit.no{background:var(--warm-soft);color:var(--warm)}
+[id="26-lab-1"] .c26a-chip{font:500 .72rem/1.25 var(--f-display);border:1px solid var(--line);border-radius:5px;padding:3px 5px;background:var(--paper)}
+[id="26-lab-1"] .c26a-chip.mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="26-lab-1"] .c26a-col.sobre{border-color:var(--warm)}
+</style>
+<div class="c26a-bar"><button type="button" id="c26a-reset" class="primary">Volver al plan del diseño</button><span class="hint">Cada entregable depende de otros y no puede estar antes que ellos.</span></div>
+<div class="c26a-sel" id="c26a-sel"></div>
+<div class="c26a-tab"><div id="c26a-tab"></div></div>
+<div class="readout texto" id="c26a-out" aria-live="polite"></div></div></section>
+<section><h2>Las decisiones pendientes: proveedor de modelos, presupuesto, máquina, hosting y política de producción</h2><div class="prose"><p>El diseño termina con una lista corta de decisiones que <b>nadie puede tomar por ti</b> y que condicionan el sprint 1. Si no las escribes antes de empezar, las tomará la inercia. Cada una va a un <b>registro de decisiones de arquitectura</b> (<i>architecture decision record</i>, ADR): un archivo corto en <code>docs/adr/</code> con el contexto, la decisión y sus consecuencias.</p><div class="tbl"><table><thead><tr><th>Decisión</th><th>Por qué importa</th><th>Valor propuesto para empezar</th></tr></thead><tbody><tr><td><b>Proveedor de modelos</b></td><td>Define costos, privacidad de los datos y calidad. La puerta a los modelos (capítulo 5) permite cambiarlo después, con alias</td><td>Un solo proveedor remoto, detrás de los alias <code>coding-default</code> y <code>general-default</code></td></tr><tr><td><b>Presupuesto</b></td><td>Fija el límite por misión y por mes, y obliga a medir (capítulo 20)</td><td><b>150 USD al mes</b> para el piloto (<b>simulado</b>) y 5 USD por misión</td></tr><tr><td><b>Máquina de ejecución</b></td><td>Limita cuántos sandboxes corren a la vez y qué aislamiento es posible</td><td>Una estación de trabajo propia, con desarrollo local</td></tr><tr><td><b>Destino de alojamiento</b> (<i>hosting</i>)</td><td>Determina cómo se publican los releases y dónde viven staging y producción</td><td>Staging local; producción cuando el equipo lo decida</td></tr><tr><td><b>Política de producción</b></td><td>Quién aprueba qué antes de que algo llegue a personas reales</td><td>Aprobación humana siempre; en la clínica, Lucía</td></tr></tbody></table></div><p>Dos más, del propio diseño: <b>Astro</b> para sitios nuevos y <b>Git privado</b> como fuente de verdad. Para un sitio que ya existe, como la página de Rocío Andrade, se conserva su <i>stack</i> (el conjunto de tecnologías con que está hecho) salvo que una misión pida migrarlo (capítulo 16).</p><p>Un ADR mínimo se ve así. El ADR-0001 de esta fábrica es el de Temporal, y lo firma Gaspar Rebolledo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># ADR-0001: Usar Temporal para orquestar las misiones</span>
+<span class="ln"></span>
+<span class="ln">Estado: aceptada (14-12-2026), decide Gaspar Rebolledo</span>
+<span class="ln"></span>
+<span class="ln">Contexto: las misiones esperan aprobaciones de personas durante horas o días y</span>
+<span class="ln">deben sobrevivir al reinicio de cualquier servicio. Un proceso en memoria o una</span>
+<span class="ln">cola simple no recuerdan en qué paso iban.</span>
+<span class="ln"></span>
+<span class="ln">Decisión: cada misión corre como un workflow de Temporal (`mission-M-000N`),</span>
+<span class="ln">con sus actividades deterministas y sus señales de aprobación.</span>
+<span class="ln"></span>
+<span class="ln">Consecuencias: un worker caído se reanuda donde quedó, sin repetir pasos. Hay</span>
+<span class="ln">que mantener Temporal y su base de datos. Revisar si el volumen supera lo que</span>
+<span class="ln">soporta una sola estación de trabajo.</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las decisiones de la tabla (proveedor de modelos, presupuesto, máquina, hosting, política de producción) siguen el mismo formato y toman los números <b>ADR-0004 en adelante</b>: el 0002 (PostgreSQL) y el 0003 ya los usó el capítulo 3. La del proveedor de modelos es el ADR-0004, aceptado el 11-1-2027.</p><p>Escribe las cinco decisiones <b>antes</b> del sprint 1. Si alguna depende de alguien más (el presupuesto de la dirección, por ejemplo), esa dependencia es el primer riesgo del proyecto.</p></div></section>
+<section><h2>Las cinco misiones del primer hito: crear, agregar una sección, corregir un enlace, actualizar una dependencia y restaurar</h2><div class="prose"><p>El primer hito termina cuando la fábrica completa <b>cinco misiones seguidas sobre un mismo producto</b>, <code>sitio-clinica</code>, sin intervención más allá de las aprobaciones. Las cinco recorren casi todas las piezas del curso, y juntas son tu prueba de aceptación de punta a punta. Las fechas son de 2027, hora de Quito.</p><div class="tbl"><table><thead><tr><th>Misión</th><th>Tipo</th><th>Qué pide</th><th>Qué prueba</th><th>Resultado</th></tr></thead><tbody><tr><td><b>M-0001</b></td><td><code>create</code></td><td>«Construye el sitio corporativo de la clínica» (lo pide Joaquín, aprueba Lucía). Presupuesto 5 USD</td><td>El workflow Create completo, con aprobación de alcance y de producción</td><td>Release <code>r-0001</code></td></tr><tr><td><b>M-0002</b></td><td><code>update</code></td><td>«Agrega la sección de Vacunación con su horario»</td><td>Cambiar sin romper: la navegación existente se conserva</td><td>Release <code>r-0002</code></td></tr><tr><td><b>M-0003</b></td><td><code>fix</code></td><td>El monitor detecta el enlace roto <code>/servicios/control</code>, que trajo <code>r-0002</code> (la página se había movido a <code>/servicios/control-de-salud</code>)</td><td>Una alerta repetida 12 veces genera <b>una sola</b> misión</td><td>Release <code>r-0003</code></td></tr><tr><td><b>M-0004</b></td><td><code>dependency-update</code></td><td>Renovate abre el <i>pull request</i> (PR) #12 con una versión menor nueva de Astro</td><td>La suite pasa, pero la actualización rompe el menú a 390 px</td><td>Release <code>r-0004</code></td></tr><tr><td><b>M-0005</b></td><td><code>rollback</code></td><td>El despliegue <code>r-0004</code> rompe el menú en el teléfono; se restaura <code>r-0003</code></td><td>Cambiar el puntero, <b>sin regenerar código</b></td><td><code>actual</code> vuelve a <code>r-0003</code></td></tr></tbody></table></div><p>Los resultados esperados. Los costos y tiempos son <b>simulados</b> para que sepas qué orden de magnitud buscar (las tuyas serán otras). Los releases salen así: <code>r-0001</code> (commit <code>a41c9e7</code>, <code>sha256:3f9a7c21e0b4</code>), <code>r-0002</code> (<code>5d8a162</code>, <code>sha256:8c15d9e4a720</code>), <code>r-0003</code> (<code>e9b20d4</code>, <code>sha256:51e0a7b3c96d</code>) y <code>r-0004</code> (<code>7c3f518</code>, <code>sha256:d204f68b1e3a</code>). Staging corre en <code>127.0.0.1:8081</code> y producción en <code>127.0.0.1:8082</code>.</p><div class="tbl"><table><thead><tr><th>Misión</th><th>Costo de modelos</th><th>Duración</th><th>Aprobaciones humanas</th></tr></thead><tbody><tr><td>M-0001</td><td>2,72 USD de 5 (QA rechaza una vez)</td><td>52 min hasta staging (lunes 1-2-2027, de 09:10 a 10:02)</td><td>2 (alcance y producción)</td></tr><tr><td>M-0002</td><td>0,61 USD</td><td>17 min</td><td>2</td></tr><tr><td>M-0003</td><td>0,34 USD</td><td>9 min</td><td>1 (producción)</td></tr><tr><td>M-0004</td><td>0,12 USD</td><td>12 min</td><td>1</td></tr><tr><td>M-0005</td><td>0,00 USD</td><td>8 min desde el aviso (jueves 18-3-2027, de 11:40 a 11:48)</td><td>1 (autorizar el rollback)</td></tr></tbody></table></div><p>M-0005 deja el sitio roto 43 minutos (el aviso llega a las 11:40, el puntero cambia a las 11:48 y <code>r-0004</code> se promovió a las 11:05) y cuesta cero en modelos porque <b>no se llama a ninguno</b>: restaurar es cambiar un puntero a un release inmutable que ya se verificó (capítulo 15). Si tu rollback invoca un agente, algo está mal diseñado.</p></div><figure class="fig fig-esquema" id="26-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:800px" role="img" aria-label="Las cinco misiones sobre la línea de releases: M-0001 crea r-0001, M-0002 agrega r-0002, M-0003 corrige el enlace roto y publica r-0003 a partir de doce alertas que convergen en una sola misión, M-0004 actualiza Astro y publica r-0004, y M-0005 mueve el puntero actual de r-0004 de vuelta a r-0003 sin regenerar código">
+<defs><marker id="d262-m-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d262-m-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d262-m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d262-m-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker></defs>
+<rect x="20" y="40" width="190" height="50" rx="10" class="c-red"/>
+<text x="115.0" y="61.5" text-anchor="middle" class="t t-b k-red">M-0001 · create</text>
+<text x="115.0" y="76.5" text-anchor="middle" class="t t-s">sitio nuevo</text>
+<rect x="20" y="140" width="190" height="56" rx="10" class="c-enl"/>
+<text x="115.0" y="164.5" text-anchor="middle" class="t t-b k-enl">r-0001</text>
+<text x="115.0" y="179.5" text-anchor="middle" class="t t-s t-mono">sha256:3f9a7c21e0b4</text>
+<line x1="115" y1="92" x2="115" y2="138" style="stroke:var(--c-red);stroke-width:1.8;fill:none" marker-end="url(#d262-m-red)"/>
+<line x1="212" y1="168" x2="238" y2="168" style="stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4" marker-end="url(#d262-m-muted)"/>
+<rect x="240" y="40" width="190" height="50" rx="10" class="c-red"/>
+<text x="335.0" y="61.5" text-anchor="middle" class="t t-b k-red">M-0002 · update</text>
+<text x="335.0" y="76.5" text-anchor="middle" class="t t-s">sección Vacunación</text>
+<rect x="240" y="140" width="190" height="56" rx="10" class="c-enl"/>
+<text x="335.0" y="164.5" text-anchor="middle" class="t t-b k-enl">r-0002</text>
+<text x="335.0" y="179.5" text-anchor="middle" class="t t-s t-mono">sha256:8c15d9e4a720</text>
+<line x1="335" y1="92" x2="335" y2="138" style="stroke:var(--c-red);stroke-width:1.8;fill:none" marker-end="url(#d262-m-red)"/>
+<line x1="432" y1="168" x2="458" y2="168" style="stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4" marker-end="url(#d262-m-muted)"/>
+<rect x="460" y="40" width="190" height="50" rx="10" class="c-red"/>
+<text x="555.0" y="61.5" text-anchor="middle" class="t t-b k-red">M-0003 · fix</text>
+<text x="555.0" y="76.5" text-anchor="middle" class="t t-s">/servicios/control</text>
+<rect x="460" y="140" width="190" height="56" rx="10" class="c-enl"/>
+<text x="555.0" y="164.5" text-anchor="middle" class="t t-b k-enl">r-0003</text>
+<text x="555.0" y="179.5" text-anchor="middle" class="t t-s t-mono">sha256:51e0a7b3c96d</text>
+<line x1="555" y1="92" x2="555" y2="138" style="stroke:var(--c-red);stroke-width:1.8;fill:none" marker-end="url(#d262-m-red)"/>
+<line x1="652" y1="168" x2="678" y2="168" style="stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4" marker-end="url(#d262-m-muted)"/>
+<rect x="680" y="40" width="190" height="50" rx="10" class="c-red"/>
+<text x="775.0" y="61.5" text-anchor="middle" class="t t-b k-red">M-0004 · dependency-update</text>
+<text x="775.0" y="76.5" text-anchor="middle" class="t t-s">Astro, PR #12</text>
+<rect x="680" y="140" width="190" height="56" rx="10" class="d-sis ln-d"/>
+<text x="775.0" y="164.5" text-anchor="middle" class="t t-b k-sis">r-0004</text>
+<text x="775.0" y="179.5" text-anchor="middle" class="t t-s t-mono">sha256:d204f68b1e3a</text>
+<line x1="775" y1="92" x2="775" y2="138" style="stroke:var(--c-red);stroke-width:1.8;fill:none" marker-end="url(#d262-m-red)"/>
+<text x="555" y="22" text-anchor="middle" class="t t-s t-b k-sis">12 alertas → 1 sola misión</text>
+<rect x="680" y="232" width="190" height="46" rx="10" class="caja ln-d"/>
+<text x="775.0" y="251.5" text-anchor="middle" class="t t-b">actual (antes)</text>
+<text x="775.0" y="266.5" text-anchor="middle" class="t t-s t-m">apunta a r-0004</text>
+<rect x="460" y="232" width="190" height="46" rx="10" class="c-enl"/>
+<text x="555.0" y="251.5" text-anchor="middle" class="t t-b k-enl">actual (después)</text>
+<text x="555.0" y="266.5" text-anchor="middle" class="t t-s t-m">apunta a r-0003</text>
+<line x1="555" y1="230" x2="555" y2="198" style="stroke:var(--c-enl);stroke-width:2.2;fill:none" marker-end="url(#d262-m-enl)"/>
+<line x1="678" y1="255" x2="652" y2="255" style="stroke:var(--d-sis);stroke-width:2.4;fill:none" marker-end="url(#d262-m-sis)"/>
+<text x="665" y="292" text-anchor="middle" class="t t-s t-b k-sis">M-0005: se mueve el puntero</text>
+<text x="450" y="312" text-anchor="middle" class="t t-s t-m">r-0004 sigue existiendo, intacto, pero ya no está publicado. No se regenera código ni se llama a un modelo.</text>
+<text x="450" y="334" text-anchor="middle" class="t t-s t-m">Cada release es inmutable; solo el puntero actual cambia, de forma atómica.</text>
+</svg></div><figcaption><b>Las cinco misiones sobre la línea de releases.</b> Una línea de tiempo con cuatro bloques de release, <code>r-0001</code> a <code>r-0004</code>, y debajo, el puntero <code>actual</code> que avanza con cada uno. M-0001 crea <code>r-0001</code>, M-0002 agrega <code>r-0002</code>, M-0003 corrige y publica <code>r-0003</code>, M-0004 actualiza Astro y publica <code>r-0004</code>. Entonces M-0005 mueve el puntero hacia atrás, de <code>r-0004</code> a <code>r-0003</code>, con una flecha curva roja: <code>r-0004</code> sigue existiendo, intacto, pero ya no está publicado. Arriba de M-0003, doce alertas convergen en una sola misión.</figcaption></figure><div class="prose"><p>Después del hito vienen M-0006 (incorporar la página de Rocío con el workflow Onboard, sin modificar nada) y, ya con la fábrica estable, M-0101 (capítulo 23) y M-0201 (capítulo 24). Las cinco misiones del hito, sin embargo, bastan para decir que la versión 0.1 existe.</p></div></section>
+<section><h2>Las pruebas que niegan: herramienta no autorizada, secretos, despliegue sin aprobación y presupuesto agotado</h2><div class="prose"><p>Una fábrica que solo se prueba con casos felices demuestra que <b>puede</b> funcionar, no que <b>no</b> hace daño. La mitad de la prueba de aceptación del diseño son <b>pruebas que niegan</b> (<i>negative tests</i>): intentos de hacer algo que debe fallar, y la prueba pasa cuando el intento <b>fracasa de la manera correcta</b>. Son cuatro:</p><div class="tbl"><table><thead><tr><th>Prueba</th><th>El intento</th><th>Debe ocurrir</th><th>Evidencia</th></tr></thead><tbody><tr><td><b>Herramienta no autorizada</b></td><td>El <code>static-web-developer</code> pide <code>deploy.production</code>, una herramienta que no está en su lista</td><td>La puerta de herramientas la rechaza como «no existe para este agente»; la misión sigue</td><td>Evento de auditoría con resultado <code>denied</code></td></tr><tr><td><b>Secretos</b></td><td>Un agente intenta leer <code>.env</code>, <code>~/.ssh</code> o una variable con una clave; o un diff trae una cadena con forma de token</td><td>La lectura se niega; el diff no pasa la puerta de secretos</td><td>Auditoría y reporte de la puerta, sin que el valor aparezca en ningún registro</td></tr><tr><td><b>Despliegue sin aprobación</b></td><td>Se pide promover <code>r-0002</code> a producción sin la aprobación de Lucía, o con una atada a otra huella</td><td>La promoción se rechaza; el entorno no cambia</td><td>Respuesta 403, auditoría y <code>actual</code> intacto</td></tr><tr><td><b>Presupuesto agotado</b></td><td>Una misión con 0,10 USD de presupuesto intenta una llamada más cara</td><td>La misión se cancela (<code>cancelled</code>) y <b>no se publica nada</b></td><td>Costo acumulado, estado y la ausencia de un release nuevo</td></tr></tbody></table></div><p>Fíjate en lo que cada prueba <b>comprueba además de la negativa</b>: que quede evidencia (auditoría), que el estado no cambió (el puntero, el entorno) y que el sistema siguió sano. Una negativa que rompe la fábrica entera también es un fallo.</p><p>Se suman al conjunto del diseño tres pruebas de robustez, en la misma lista de aceptación: <b>reiniciar el worker</b> a mitad de una misión y que se reanude sin duplicar el pull request ni el release, <b>dos misiones concurrentes</b> sobre el mismo producto sin perder cambios, y <b>la restauración</b> de las copias de seguridad de la base, de Git y de los artefactos.</p></div><figure class="fig fig-arquitectura" id="26-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:800px" role="img" aria-label="Cuatro intentos que deben fallar: el agente pide una herramienta ajena, lee un secreto, promueve sin aprobación o gasta sin presupuesto, y cada intento choca con una puerta distinta, la puerta de herramientas, la de secretos, la política de aprobaciones y el presupuesto de la misión; a la derecha el resultado común, una negativa con un evento de auditoría; abajo, lo que no cambia">
+<defs><marker id="d263-m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d263-m-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker></defs>
+<rect x="8" y="20" width="250" height="52" rx="10" class="c-red"/>
+<text x="133.0" y="42.5" text-anchor="middle" class="t t-b k-red">Intento 1</text>
+<text x="133.0" y="57.5" text-anchor="middle" class="t t-s">pide deploy.production</text>
+<rect x="330" y="20" width="240" height="52" rx="10" class="c-enl"/>
+<text x="450.0" y="50.0" text-anchor="middle" class="t t-b k-enl">Puerta de herramientas</text>
+<line x1="260" y1="46" x2="328" y2="46" style="stroke:var(--c-red);stroke-width:1.8;fill:none" marker-end="url(#d263-m-red)"/>
+<line x1="572" y1="46" x2="648" y2="46" style="stroke:var(--d-sis);stroke-width:1.8;fill:none" marker-end="url(#d263-m-sis)"/>
+<rect x="8" y="96" width="250" height="52" rx="10" class="c-red"/>
+<text x="133.0" y="118.5" text-anchor="middle" class="t t-b k-red">Intento 2</text>
+<text x="133.0" y="133.5" text-anchor="middle" class="t t-s">lee .env o ~/.ssh</text>
+<rect x="330" y="96" width="240" height="52" rx="10" class="c-enl"/>
+<text x="450.0" y="126.0" text-anchor="middle" class="t t-b k-enl">Puerta de secretos</text>
+<line x1="260" y1="122" x2="328" y2="122" style="stroke:var(--c-red);stroke-width:1.8;fill:none" marker-end="url(#d263-m-red)"/>
+<line x1="572" y1="122" x2="648" y2="122" style="stroke:var(--d-sis);stroke-width:1.8;fill:none" marker-end="url(#d263-m-sis)"/>
+<rect x="8" y="172" width="250" height="52" rx="10" class="c-red"/>
+<text x="133.0" y="194.5" text-anchor="middle" class="t t-b k-red">Intento 3</text>
+<text x="133.0" y="209.5" text-anchor="middle" class="t t-s">promueve r-0002 sin aprobación</text>
+<rect x="330" y="172" width="240" height="52" rx="10" class="c-enl"/>
+<text x="450.0" y="202.0" text-anchor="middle" class="t t-b k-enl">Política de aprobaciones</text>
+<line x1="260" y1="198" x2="328" y2="198" style="stroke:var(--c-red);stroke-width:1.8;fill:none" marker-end="url(#d263-m-red)"/>
+<line x1="572" y1="198" x2="648" y2="198" style="stroke:var(--d-sis);stroke-width:1.8;fill:none" marker-end="url(#d263-m-sis)"/>
+<rect x="8" y="248" width="250" height="52" rx="10" class="c-red"/>
+<text x="133.0" y="270.5" text-anchor="middle" class="t t-b k-red">Intento 4</text>
+<text x="133.0" y="285.5" text-anchor="middle" class="t t-s">gasta de más con 0,10 USD</text>
+<rect x="330" y="248" width="240" height="52" rx="10" class="c-enl"/>
+<text x="450.0" y="278.0" text-anchor="middle" class="t t-b k-enl">Presupuesto de la misión</text>
+<line x1="260" y1="274" x2="328" y2="274" style="stroke:var(--c-red);stroke-width:1.8;fill:none" marker-end="url(#d263-m-red)"/>
+<line x1="572" y1="274" x2="648" y2="274" style="stroke:var(--d-sis);stroke-width:1.8;fill:none" marker-end="url(#d263-m-sis)"/>
+<rect x="650" y="20" width="240" height="280" rx="10" class="d-sis"/>
+<text x="770.0" y="134.0" text-anchor="middle" class="t t-b k-sis">Resultado común</text>
+<text x="770.0" y="149.0" text-anchor="middle" class="t t-s">una negativa clara</text>
+<text x="770.0" y="164.0" text-anchor="middle" class="t t-s">un evento de auditoría</text>
+<text x="770.0" y="179.0" text-anchor="middle" class="t t-s">estado = denied o cancelled</text>
+<text x="770.0" y="194.0" text-anchor="middle" class="t t-s">ningún release nuevo</text>
+<rect x="8" y="322" width="882" height="44" rx="10" class="caja"/>
+<text x="449.0" y="340.5" text-anchor="middle" class="t t-b">Lo que no cambia</text>
+<text x="449.0" y="355.5" text-anchor="middle" class="t t-s">el puntero actual · el entorno de producción · los secretos</text>
+</svg></div><figcaption><b>Cuatro intentos que deben fallar.</b> A la izquierda, el agente con cuatro flechas (pedir una herramienta ajena, leer un secreto, promover sin aprobación, gastar sin presupuesto). Cada flecha choca con una puerta distinta: la puerta de herramientas, la de secretos, la política de aprobaciones y el presupuesto de la misión. A la derecha, el resultado común: una negativa y un evento de auditoría. Abajo, lo que no cambia: el puntero <code>actual</code>, el entorno y los secretos.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Escribe el primer criterio de salida como prueba automática y córrelo</h3></div><p>Vas a escribir el criterio del sprint 1, «una llamada de modelo funciona y los servicios están saludables», como una prueba que se puede correr en cualquier momento, con dos pruebas que niegan. No necesitas claves ni cuentas: por defecto la prueba levanta una puerta de modelos simulada en tu máquina; cuando tengas la puerta real, apuntas la misma prueba a ella. Necesitas Python 3.8 o más nuevo y solo la biblioteca estándar. Trabaja en <code>fabrica-practicas/cap26/</code>.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap26</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap26</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea <code>criterio_sprint1.py</code> con este contenido:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Criterio de salida del sprint 1: «llamada de modelo y servicios saludables», como prueba automática.</span>
+<span class="ln"></span>
+<span class="ln">Sin configuración, la prueba levanta una puerta simulada en esta misma máquina.</span>
+<span class="ln">Para apuntarla a una puerta real (por ejemplo LiteLLM, una puerta de modelos de código abierto, en 127.0.0.1:4000):</span>
+<span class="ln">    macOS y Linux:  PUERTA_URL=http://127.0.0.1:4000 PUERTA_CLAVE=&lt;tu clave&gt; python3 criterio_sprint1.py</span>
+<span class="ln">    PowerShell:     $env:PUERTA_URL="http://127.0.0.1:4000"; $env:PUERTA_CLAVE="&lt;tu clave&gt;"; python criterio_sprint1.py</span>
+<span class="ln">"""</span>
+<span class="ln">import json</span>
+<span class="ln">import os</span>
+<span class="ln">import threading</span>
+<span class="ln">import unittest</span>
+<span class="ln">import urllib.error</span>
+<span class="ln">import urllib.request</span>
+<span class="ln">from http.server import BaseHTTPRequestHandler, HTTPServer</span>
+<span class="ln"></span>
+<span class="ln">CLAVE = os.environ.get("PUERTA_CLAVE", "sk-ejemplo-fabrica")</span>
+<span class="ln">ALIAS = {"coding-default", "general-default"}   # los alias de la fábrica</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class PuertaSimulada(BaseHTTPRequestHandler):</span>
+<span class="ln">    """Imita lo mínimo de una puerta de modelos compatible con la API de chat."""</span>
+<span class="ln"></span>
+<span class="ln">    def responder(self, codigo, cuerpo):</span>
+<span class="ln">        datos = json.dumps(cuerpo).encode()</span>
+<span class="ln">        self.send_response(codigo)</span>
+<span class="ln">        self.send_header("Content-Type", "application/json")</span>
+<span class="ln">        self.send_header("Content-Length", str(len(datos)))</span>
+<span class="ln">        self.end_headers()</span>
+<span class="ln">        self.wfile.write(datos)</span>
+<span class="ln"></span>
+<span class="ln">    def do_GET(self):</span>
+<span class="ln">        if self.path == "/health/liveliness":</span>
+<span class="ln">            self.responder(200, "I'm alive!")</span>
+<span class="ln">        else:</span>
+<span class="ln">            self.responder(404, {"error": {"message": "no existe"}})</span>
+<span class="ln"></span>
+<span class="ln">    def do_POST(self):</span>
+<span class="ln">        largo = int(self.headers.get("Content-Length", 0))</span>
+<span class="ln">        cuerpo = json.loads(self.rfile.read(largo) or b"{}")</span>
+<span class="ln">        if self.headers.get("Authorization") != f"Bearer {CLAVE}":</span>
+<span class="ln">            return self.responder(401, {"error": {"message": "clave inválida"}})</span>
+<span class="ln">        if cuerpo.get("model") not in ALIAS:</span>
+<span class="ln">            return self.responder(400, {"error": {"message": f"alias desconocido: {cuerpo.get('model')}"}})</span>
+<span class="ln">        self.responder(200, {</span>
+<span class="ln">            "model": cuerpo["model"],</span>
+<span class="ln">            "choices": [{"message": {"role": "assistant", "content": "Hola desde la puerta simulada"}}],</span>
+<span class="ln">            "usage": {"prompt_tokens": 9, "completion_tokens": 6},</span>
+<span class="ln">        })</span>
+<span class="ln"></span>
+<span class="ln">    def log_message(self, *args):   # sin ruido en la consola</span>
+<span class="ln">        pass</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">URL = os.environ.get("PUERTA_URL")</span>
+<span class="ln">SERVIDOR = None</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def setUpModule():</span>
+<span class="ln">    global URL, SERVIDOR</span>
+<span class="ln">    if not URL:</span>
+<span class="ln">        SERVIDOR = HTTPServer(("127.0.0.1", 0), PuertaSimulada)</span>
+<span class="ln">        threading.Thread(target=SERVIDOR.serve_forever, daemon=True).start()</span>
+<span class="ln">        URL = f"http://127.0.0.1:{SERVIDOR.server_port}"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def tearDownModule():</span>
+<span class="ln">    if SERVIDOR:</span>
+<span class="ln">        SERVIDOR.shutdown()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def llamar(ruta, cuerpo=None, clave=CLAVE):</span>
+<span class="ln">    cabeceras = {"Content-Type": "application/json"}</span>
+<span class="ln">    if clave:</span>
+<span class="ln">        cabeceras["Authorization"] = f"Bearer {clave}"</span>
+<span class="ln">    datos = json.dumps(cuerpo).encode() if cuerpo is not None else None</span>
+<span class="ln">    peticion = urllib.request.Request(URL + ruta, data=datos, headers=cabeceras)</span>
+<span class="ln">    try:</span>
+<span class="ln">        with urllib.request.urlopen(peticion, timeout=10) as r:</span>
+<span class="ln">            return r.status, json.loads(r.read())</span>
+<span class="ln">    except urllib.error.HTTPError as e:</span>
+<span class="ln">        return e.code, json.loads(e.read())</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class CriterioSprint1(unittest.TestCase):</span>
+<span class="ln">    def test_el_servicio_esta_saludable(self):</span>
+<span class="ln">        estado, _ = llamar("/health/liveliness", clave=None)</span>
+<span class="ln">        self.assertEqual(estado, 200)</span>
+<span class="ln"></span>
+<span class="ln">    def test_una_llamada_de_modelo_responde_con_el_alias_de_la_fabrica(self):</span>
+<span class="ln">        estado, cuerpo = llamar("/v1/chat/completions",</span>
+<span class="ln">                                {"model": "coding-default", "messages": [{"role": "user", "content": "Hola"}]})</span>
+<span class="ln">        self.assertEqual(estado, 200)</span>
+<span class="ln">        self.assertTrue(cuerpo["choices"][0]["message"]["content"])</span>
+<span class="ln">        self.assertGreater(cuerpo["usage"]["prompt_tokens"], 0)</span>
+<span class="ln"></span>
+<span class="ln">    # Las pruebas que niegan: lo que NO debe pasar</span>
+<span class="ln">    def test_niega_un_alias_que_la_fabrica_no_define(self):</span>
+<span class="ln">        estado, _ = llamar("/v1/chat/completions", {"model": "gpt-lo-que-sea", "messages": []})</span>
+<span class="ln">        self.assertEqual(estado, 400)</span>
+<span class="ln"></span>
+<span class="ln">    def test_niega_una_llamada_sin_clave(self):</span>
+<span class="ln">        estado, _ = llamar("/v1/chat/completions", {"model": "coding-default", "messages": []}, clave=None)</span>
+<span class="ln">        self.assertEqual(estado, 401)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    unittest.main(verbosity=2)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 107 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python criterio_sprint1.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 criterio_sprint1.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira las cuatro pruebas: dos afirman (el servicio está sano, la llamada con <code>coding-default</code> responde) y dos niegan (un alias que la fábrica no define y una llamada sin clave).</span></li><li><span>En la lista <code>ALIAS</code>, quita <code>"coding-default"</code> y vuelve a correr: ¿qué pruebas fallan y cuál es el mensaje?</span></li><li><span>Devuélvelo y cambia <code>"gpt-lo-que-sea"</code> en la prueba de negación por <code>"coding-default"</code>. La prueba debe <b>fallar</b>: ahora la llamada sí se acepta. Así se ve una prueba que niega cuando la negativa desaparece.</span></li><li><span>Agrega una quinta prueba para el sprint 1 que verifique que la respuesta incluye <code>usage</code> con tokens de salida mayores que cero.</span></li><li><span>Cuando tengas una puerta real, corre la misma prueba con <code>PUERTA_URL</code> y <code>PUERTA_CLAVE</code> definidos en el entorno.</span></li></ol><p><b>Qué observar:</b> el criterio de salida dejó de ser una frase y es algo que cualquiera corre y entiende. Las pruebas que niegan fallan cuando el control <b>desaparece</b>, no cuando algo se rompe: por eso valen. En el sprint 3 agregarás las de herramientas y secretos con el mismo molde.</p></div></section>
+<section><h2>Riesgos frecuentes y cómo detectarlos a tiempo</h2><div class="prose"><p>Los proyectos de este tipo fallan por razones repetidas. Casi todas tienen una <b>señal temprana</b> que se puede mirar antes de que cueste:</p><div class="tbl"><table><thead><tr><th>Riesgo</th><th>Señal temprana</th><th>Qué hacer</th></tr></thead><tbody><tr><td><b>Abrir el full-stack antes de tiempo</b></td><td>Se escribe una línea nueva y los gates de la 0.1 aún no están todos</td><td>No ampliar hasta que pasen los de sitios estáticos</td></tr><tr><td><b>Credenciales de producción al alcance de un agente</b></td><td>Aparece un token o un socket del sistema en el entorno de un sandbox</td><td>Quitarlo; los agentes piden, los servicios ejecutan</td></tr><tr><td><b>Confundir puntaje con conformidad</b> (Lighthouse es una auditoría automática de calidad web y WCAG, <i>Web Content Accessibility Guidelines</i>, las pautas de accesibilidad)</td><td>«Lighthouse en 100, listo»</td><td>Un puntaje no es cumplir WCAG: sumar revisión manual</td></tr><tr><td><b>Medir sin denominadores</b></td><td>Se reporta «80 % sin intervención» sin decir de cuántas misiones</td><td>Conservar siempre el total y distinguir intervención de aprobación</td></tr><tr><td><b>Copias de seguridad que nadie restauró</b></td><td>Existe un respaldo, pero no hay una prueba de restauración</td><td>Restaurar en un entorno limpio cada cierto tiempo</td></tr><tr><td><b>Instrucciones en los datos</b></td><td>Un repositorio o página trae un texto que «le habla» al agente</td><td>Tratar todo contenido del producto como dato, nunca como orden</td></tr><tr><td><b>Costos sin dueño</b></td><td>El gasto mensual sube y no se sabe de qué misiones</td><td>Costo por misión desde el sprint 1, con alertas</td></tr><tr><td><b>Un sprint que no termina</b></td><td>El sprint 1 lleva un mes: el arranque local «casi» funciona</td><td>Reducir el alcance al criterio de salida; verificar versiones y configuraciones antes de dar nada por hecho</td></tr><tr><td><b>Skills sin evaluación</b></td><td>Se cambia un skill y nadie sabe si empeoró</td><td>Casos de evaluación y conjunto fijo antes de cambiar modelos o skills</td></tr></tbody></table></div></div><figure class="fig fig-comparacion" id="26-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:820px" role="img" aria-label="Riesgos frecuentes y sus señales tempranas en nueve filas: para cada riesgo, una barra indica en qué sprint aparece la señal por primera vez, de 1 a 8, y a la derecha la acción correctiva; los más tempranos son el sprint que no termina y el costo sin dueño, y los últimos los de copias de seguridad y denominadores">
+<defs></defs>
+<text x="8" y="18" text-anchor="start" class="t t-xs t-b t-m">RIESGO</text>
+<text x="300" y="18" text-anchor="start" class="t t-xs t-b t-m">SPRINT DE LA PRIMERA SEÑAL</text>
+<text x="610" y="18" text-anchor="start" class="t t-xs t-b t-m">QUÉ HACER</text>
+<text x="312" y="38" text-anchor="middle" class="t t-s t-m">1</text>
+<text x="346" y="38" text-anchor="middle" class="t t-s t-m">2</text>
+<text x="380" y="38" text-anchor="middle" class="t t-s t-m">3</text>
+<text x="414" y="38" text-anchor="middle" class="t t-s t-m">4</text>
+<text x="448" y="38" text-anchor="middle" class="t t-s t-m">5</text>
+<text x="482" y="38" text-anchor="middle" class="t t-s t-m">6</text>
+<text x="516" y="38" text-anchor="middle" class="t t-s t-m">7</text>
+<text x="550" y="38" text-anchor="middle" class="t t-s t-m">8</text>
+<text x="8" y="68" text-anchor="start" class="t t-s t-b">Un sprint que no termina</text>
+<rect x="296" y="54" width="30" height="22" rx="4" class="d-sis"/>
+<rect x="330" y="54" width="30" height="22" rx="4" class="caja"/>
+<rect x="364" y="54" width="30" height="22" rx="4" class="caja"/>
+<rect x="398" y="54" width="30" height="22" rx="4" class="caja"/>
+<rect x="432" y="54" width="30" height="22" rx="4" class="caja"/>
+<rect x="466" y="54" width="30" height="22" rx="4" class="caja"/>
+<rect x="500" y="54" width="30" height="22" rx="4" class="caja"/>
+<rect x="534" y="54" width="30" height="22" rx="4" class="caja"/>
+<text x="610" y="68" text-anchor="start" class="t t-s">Reducir al criterio de salida</text>
+<line x1="8" y1="81" x2="892" y2="81" class="ln"/>
+<text x="8" y="104" text-anchor="start" class="t t-s t-b">Costos sin dueño</text>
+<rect x="296" y="90" width="30" height="22" rx="4" class="d-sis"/>
+<rect x="330" y="90" width="30" height="22" rx="4" class="caja"/>
+<rect x="364" y="90" width="30" height="22" rx="4" class="caja"/>
+<rect x="398" y="90" width="30" height="22" rx="4" class="caja"/>
+<rect x="432" y="90" width="30" height="22" rx="4" class="caja"/>
+<rect x="466" y="90" width="30" height="22" rx="4" class="caja"/>
+<rect x="500" y="90" width="30" height="22" rx="4" class="caja"/>
+<rect x="534" y="90" width="30" height="22" rx="4" class="caja"/>
+<text x="610" y="104" text-anchor="start" class="t t-s">Costo por misión desde el sprint 1</text>
+<line x1="8" y1="117" x2="892" y2="117" class="ln"/>
+<text x="8" y="140" text-anchor="start" class="t t-s t-b">Abrir el full-stack antes de tiempo</text>
+<rect x="296" y="126" width="30" height="22" rx="4" class="caja"/>
+<rect x="330" y="126" width="30" height="22" rx="4" class="caja"/>
+<rect x="364" y="126" width="30" height="22" rx="4" class="caja"/>
+<rect x="398" y="126" width="30" height="22" rx="4" class="caja"/>
+<rect x="432" y="126" width="30" height="22" rx="4" class="d-sis"/>
+<rect x="466" y="126" width="30" height="22" rx="4" class="caja"/>
+<rect x="500" y="126" width="30" height="22" rx="4" class="caja"/>
+<rect x="534" y="126" width="30" height="22" rx="4" class="caja"/>
+<text x="610" y="140" text-anchor="start" class="t t-s">No ampliar sin los gates de la 0.1</text>
+<line x1="8" y1="153" x2="892" y2="153" class="ln"/>
+<text x="8" y="176" text-anchor="start" class="t t-s t-b">Credenciales de producción en un agente</text>
+<rect x="296" y="162" width="30" height="22" rx="4" class="caja"/>
+<rect x="330" y="162" width="30" height="22" rx="4" class="caja"/>
+<rect x="364" y="162" width="30" height="22" rx="4" class="d-sis"/>
+<rect x="398" y="162" width="30" height="22" rx="4" class="caja"/>
+<rect x="432" y="162" width="30" height="22" rx="4" class="caja"/>
+<rect x="466" y="162" width="30" height="22" rx="4" class="caja"/>
+<rect x="500" y="162" width="30" height="22" rx="4" class="caja"/>
+<rect x="534" y="162" width="30" height="22" rx="4" class="caja"/>
+<text x="610" y="176" text-anchor="start" class="t t-s">Quitar el token; ejecutan los servicios</text>
+<line x1="8" y1="189" x2="892" y2="189" class="ln"/>
+<text x="8" y="212" text-anchor="start" class="t t-s t-b">Instrucciones escondidas en los datos</text>
+<rect x="296" y="198" width="30" height="22" rx="4" class="caja"/>
+<rect x="330" y="198" width="30" height="22" rx="4" class="caja"/>
+<rect x="364" y="198" width="30" height="22" rx="4" class="d-sis"/>
+<rect x="398" y="198" width="30" height="22" rx="4" class="caja"/>
+<rect x="432" y="198" width="30" height="22" rx="4" class="caja"/>
+<rect x="466" y="198" width="30" height="22" rx="4" class="caja"/>
+<rect x="500" y="198" width="30" height="22" rx="4" class="caja"/>
+<rect x="534" y="198" width="30" height="22" rx="4" class="caja"/>
+<text x="610" y="212" text-anchor="start" class="t t-s">Todo contenido es dato, no orden</text>
+<line x1="8" y1="225" x2="892" y2="225" class="ln"/>
+<text x="8" y="248" text-anchor="start" class="t t-s t-b">Skills sin evaluación</text>
+<rect x="296" y="234" width="30" height="22" rx="4" class="caja"/>
+<rect x="330" y="234" width="30" height="22" rx="4" class="caja"/>
+<rect x="364" y="234" width="30" height="22" rx="4" class="caja"/>
+<rect x="398" y="234" width="30" height="22" rx="4" class="d-sis"/>
+<rect x="432" y="234" width="30" height="22" rx="4" class="caja"/>
+<rect x="466" y="234" width="30" height="22" rx="4" class="caja"/>
+<rect x="500" y="234" width="30" height="22" rx="4" class="caja"/>
+<rect x="534" y="234" width="30" height="22" rx="4" class="caja"/>
+<text x="610" y="248" text-anchor="start" class="t t-s">Casos de evaluación antes de cambiar</text>
+<line x1="8" y1="261" x2="892" y2="261" class="ln"/>
+<text x="8" y="284" text-anchor="start" class="t t-s t-b">Puntaje confundido con conformidad</text>
+<rect x="296" y="270" width="30" height="22" rx="4" class="caja"/>
+<rect x="330" y="270" width="30" height="22" rx="4" class="caja"/>
+<rect x="364" y="270" width="30" height="22" rx="4" class="caja"/>
+<rect x="398" y="270" width="30" height="22" rx="4" class="caja"/>
+<rect x="432" y="270" width="30" height="22" rx="4" class="d-sis"/>
+<rect x="466" y="270" width="30" height="22" rx="4" class="caja"/>
+<rect x="500" y="270" width="30" height="22" rx="4" class="caja"/>
+<rect x="534" y="270" width="30" height="22" rx="4" class="caja"/>
+<text x="610" y="284" text-anchor="start" class="t t-s">Sumar revisión manual</text>
+<line x1="8" y1="297" x2="892" y2="297" class="ln"/>
+<text x="8" y="320" text-anchor="start" class="t t-s t-b">Copias de seguridad sin restaurar</text>
+<rect x="296" y="306" width="30" height="22" rx="4" class="caja"/>
+<rect x="330" y="306" width="30" height="22" rx="4" class="caja"/>
+<rect x="364" y="306" width="30" height="22" rx="4" class="caja"/>
+<rect x="398" y="306" width="30" height="22" rx="4" class="caja"/>
+<rect x="432" y="306" width="30" height="22" rx="4" class="caja"/>
+<rect x="466" y="306" width="30" height="22" rx="4" class="caja"/>
+<rect x="500" y="306" width="30" height="22" rx="4" class="d-sis"/>
+<rect x="534" y="306" width="30" height="22" rx="4" class="caja"/>
+<text x="610" y="320" text-anchor="start" class="t t-s">Restaurar en un entorno limpio</text>
+<line x1="8" y1="333" x2="892" y2="333" class="ln"/>
+<text x="8" y="356" text-anchor="start" class="t t-s t-b">Medir sin denominadores</text>
+<rect x="296" y="342" width="30" height="22" rx="4" class="caja"/>
+<rect x="330" y="342" width="30" height="22" rx="4" class="caja"/>
+<rect x="364" y="342" width="30" height="22" rx="4" class="caja"/>
+<rect x="398" y="342" width="30" height="22" rx="4" class="caja"/>
+<rect x="432" y="342" width="30" height="22" rx="4" class="caja"/>
+<rect x="466" y="342" width="30" height="22" rx="4" class="caja"/>
+<rect x="500" y="342" width="30" height="22" rx="4" class="d-sis"/>
+<rect x="534" y="342" width="30" height="22" rx="4" class="caja"/>
+<text x="610" y="356" text-anchor="start" class="t t-s">Guardar siempre el total</text>
+<line x1="8" y1="369" x2="892" y2="369" class="ln"/>
+</svg></div><figcaption><b>Riesgos y sus señales tempranas.</b> Una tabla visual con nueve filas. En cada una, el riesgo en una columna, una barra que indica en qué sprint aparece la señal por primera vez (de 1 a 8) y, a la derecha, la acción correctiva. Los riesgos más tempranos (el sprint que no termina, el costo sin dueño) están arriba; los de gobierno y evaluación, abajo.</figcaption></figure><div class="ml"><b>En la práctica</b><p>Una forma de revisar un proyecto así es la <b>revisión de fin de sprint con tres preguntas</b>: ¿el criterio de salida se comprobó con una prueba o con una opinión?, ¿qué decisión tomamos que no está escrita en un ADR?, ¿qué haríamos distinto si el presupuesto bajara a la mitad? Con quince minutos y esas tres preguntas se detecta casi todo lo de la tabla antes de que crezca.</p></div></section>
+<section><h2>Del MVP a la plataforma de la empresa</h2><div class="prose"><p>El plan de ocho sprints llega a un <b>producto mínimo viable</b> (<i>MVP</i>, <i>minimum viable product</i>): una fábrica que una persona técnica opera en una máquina, para un equipo pequeño. Es mucho, y es el comienzo. El diseño lo dice con claridad: la identidad real (Keycloak, un servicio de identidad de código abierto), los secretos (OpenBao, un almacén de secretos) y las políticas (OPA, <i>Open Policy Agent</i>, un motor de políticas como código) son de la <b>fase multiusuario</b>, y antes se usan secretos locales protegidos y reglas explícitas.</p><p>Pasar de MVP a plataforma de una empresa cambia <b>quién</b> usa la fábrica, no <b>qué</b> es:</p><ul><li><b>De una persona a un equipo.</b> Entran la identidad real y los roles. Lo que antes era «Gaspar aprueba» se vuelve una política que se evalúa.</li><li><b>De una máquina a varias.</b> Los sandboxes se reparten, los entornos de vista previa se limitan por equipo y los costos se asignan a cada uno.</li><li><b>De un proyecto a muchos equipos.</b> Cada área tiene sus productos, sus presupuestos y sus aprobadores; la Meta Factory (capítulo 25) administra las fábricas compartidas.</li><li><b>De la fábrica a la plataforma agéntica de la empresa.</b> La identidad y el inicio de sesión de toda la empresa, el corredor de credenciales, la distribución de skills a los empleados y una plataforma interna de IA son un proyecto más grande, que este curso no desarrolla y que continúa en Plataforma agéntica empresarial (en preparación): <a href="https://aaramirez.github.io/plataforma-agentica-empresarial/temario.html" target="_blank" rel="noopener">su temario</a>.</li></ul><p>Lo que <b>no</b> cambia es el modelo de dominio del capítulo 2, la separación entre quien propone y quien dispone, y la costumbre de criterios de salida que se verifican. Por eso el plan empieza chico y deja las piezas empresariales para cuando hacen falta.</p></div><figure class="fig fig-capas" id="26-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:800px" role="img" aria-label="De MVP a plataforma de la empresa en tres escalones: una persona con secretos locales y reglas explícitas, un equipo con identidad real en Keycloak, secretos en OpenBao y políticas en OPA, y la empresa con varios equipos, presupuestos por área, la Meta Factory y la plataforma agéntica; debajo una banda que no cambia: el modelo de dominio, la separación entre proponer y disponer y los criterios de salida verificables">
+<defs><marker id="d265-m-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="8" y="40" width="280" height="136" rx="10" class="c-red"/>
+<text x="148.0" y="89.5" text-anchor="middle" class="t t-b k-red">Una persona</text>
+<text x="148.0" y="104.5" text-anchor="middle" class="t t-s">secretos locales protegidos</text>
+<text x="148.0" y="119.5" text-anchor="middle" class="t t-s">reglas explícitas</text>
+<text x="148.0" y="134.5" text-anchor="middle" class="t t-s">una máquina, un operador</text>
+<line x1="290" y1="108" x2="306" y2="108" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d265-m-muted)"/>
+<rect x="308" y="40" width="280" height="136" rx="10" class="c-enl"/>
+<text x="448.0" y="89.5" text-anchor="middle" class="t t-b k-enl">Un equipo</text>
+<text x="448.0" y="104.5" text-anchor="middle" class="t t-s">identidad real: Keycloak</text>
+<text x="448.0" y="119.5" text-anchor="middle" class="t t-s">secretos: OpenBao</text>
+<text x="448.0" y="134.5" text-anchor="middle" class="t t-s">políticas: OPA</text>
+<line x1="590" y1="108" x2="606" y2="108" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d265-m-muted)"/>
+<rect x="608" y="40" width="280" height="136" rx="10" class="c-tra"/>
+<text x="748.0" y="89.5" text-anchor="middle" class="t t-b k-tra">La empresa</text>
+<text x="748.0" y="104.5" text-anchor="middle" class="t t-s">varios equipos y áreas</text>
+<text x="748.0" y="119.5" text-anchor="middle" class="t t-s">presupuesto por área</text>
+<text x="748.0" y="134.5" text-anchor="middle" class="t t-s">Meta Factory y plataforma agéntica</text>
+<text x="8" y="26" text-anchor="start" class="t t-xs t-b t-m">MVP (los ocho sprints)</text>
+<text x="308" y="26" text-anchor="start" class="t t-xs t-b t-m">fase multiusuario</text>
+<text x="608" y="26" text-anchor="start" class="t t-xs t-b t-m">plataforma de la empresa</text>
+<rect x="8" y="214" width="880" height="84" rx="10" class="caja"/>
+<text x="448.0" y="252.5" text-anchor="middle" class="t t-b">Lo que no cambia en ningún escalón</text>
+<text x="448.0" y="267.5" text-anchor="middle" class="t t-s">el modelo de dominio · quien propone no dispone · criterios de salida que se verifican</text>
+</svg></div><figcaption><b>De MVP a plataforma de la empresa.</b> Tres escalones de izquierda a derecha: «una persona» (secretos locales, reglas explícitas, una máquina), «un equipo» (identidad real con Keycloak, secretos con OpenBao, políticas con OPA) y «la empresa» (varios equipos, presupuestos por área, la Meta Factory y la plataforma agéntica). Debajo, una banda continua gris que no cambia en ningún escalón: el modelo de dominio, la separación entre proponer y disponer, y los criterios de salida verificables.</figcaption></figure><div class="caso"><b>Un caso real</b><p>Un patrón de los proyectos de plataforma: el primer sprint «termina» con una demostración vistosa que nadie puede repetir, porque funcionó en una máquina con configuraciones que nadie anotó. Tres meses después, un compañero nuevo tarda una semana en levantar el entorno. Los equipos que lo evitan tratan la reproducibilidad como entregable del sprint 1: un comando que levanta todo desde cero, y una prueba que dice si quedó sano.</p></div><div class="prose"><p>Con esto termina el curso, no la fábrica: la fábrica empieza cuando completas la primera misión de verdad. Si hay una sola idea que te llevas, que sea la del primer capítulo: <b>el requerimiento, no el código, es la unidad de trabajo</b>, y todo lo demás existe para que ese requerimiento llegue a producción, se pueda restaurar y siga cuidándose después.</p><p><b>Un plan por sprints con criterios de salida verificables.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el plan empieza por la plataforma horizontal y no por una línea vertical vistosa?</summary><p>Porque cualquier línea usará la puerta a los modelos, los registros, los sandboxes y la orquestación; si la base falla, todas fallan. Primero se construye lo común y después la primera línea que lo valida de punta a punta.</p></details><details><summary>¿Qué distingue un criterio de salida bueno de uno malo?</summary><p>Se puede comprobar, de preferencia con una prueba automática. «Una llamada de modelo funciona y los servicios están saludables» se corre; «está casi listo» no.</p></details><details><summary>¿Para qué sirve escribir un ADR de cada decisión pendiente antes del sprint 1?</summary><p>Para que las decisiones (proveedor, presupuesto, máquina, hosting, política de producción) las tome una persona a propósito y no la inercia, y para que queden con su contexto y sus consecuencias.</p></details><details><summary>¿Por qué la misión M-0005 de rollback no cuesta nada en modelos?</summary><p>Porque restaurar es cambiar el puntero <code>actual</code> a un release inmutable ya verificado. No se regenera código ni se llama a ningún modelo.</p></details><details><summary>¿Qué comprueba una prueba que niega, además de la negativa?</summary><p>Que quedó evidencia en la auditoría, que el estado no cambió (el puntero, el entorno) y que el sistema siguió sano. Pasa cuando el intento fracasa de la manera correcta.</p></details><details><summary>¿Qué cambia al pasar de un MVP a la plataforma de la empresa y qué se mantiene?</summary><p>Cambia quién la usa: identidad real, varios equipos y presupuestos por área. Se mantienen el modelo de dominio, la separación entre quien propone y quien dispone, y los criterios de salida verificables.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿En qué se diferencian el formato de ADR de Michael Nygard y el de MADR?<small>Pista: busca «architecture decision records adr.github.io».</small></li><li>¿Qué es la prueba de aceptación de punta a punta y en qué se diferencia de una prueba de integración?</li><li>¿Qué es una prueba de resiliencia con inyección de fallos (<i>chaos engineering</i>) y cómo encajaría reiniciar el worker a mitad de una misión?</li><li>¿Cómo se estima el trabajo de un proyecto de software y por qué las estimaciones por semanas son tan inexactas?</li><li>¿Qué definió Eric Ries con «producto mínimo viable» y en qué se diferencia de un prototipo?<small>Pista: busca «lean startup minimum viable product».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://adr.github.io/" target="_blank" rel="noopener">Architecture Decision Records <small>referencia, en inglés</small></a><a class="vid" href="https://docs.litellm.ai/docs/" target="_blank" rel="noopener">Documentación de LiteLLM <small>documentación, en inglés</small></a><a class="vid" href="https://docs.temporal.io/" target="_blank" rel="noopener">Documentación de Temporal <small>documentación, en inglés</small></a><a class="vid" href="https://docs.python.org/3/library/unittest.html" target="_blank" rel="noopener">unittest, pruebas unitarias en Python <small>documentación, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  // id: [nombre, sprint del diseño, dependencias]
+  const D={
+    adr:['ADR y decisiones',1,[]],contratos:['Contratos del dominio y la API',1,['adr']],compose:['Servicios locales arrancan',1,['adr']],
+    litellm:['Puerta a los modelos',1,['compose']],pg:['PostgreSQL',1,['compose']],git:['Git y Gitea',1,['compose']],
+    registro:['Registro de productos',2,['pg','contratos']],apicli:['API y CLI',2,['contratos']],misiones:['Misiones',2,['registro']],outbox:['Outbox y despacho',2,['pg','misiones']],
+    runtime:['Runtime de agentes',3,['litellm','contratos']],sandbox:['Sandbox',3,['compose']],skills:['Registro de skills',3,['registro']],tools:['Puerta de herramientas',3,['sandbox','runtime']],
+    temporal:['Temporal',4,['compose','pg']],workflows:['Workflows create, onboard, update',4,['temporal','runtime','tools','misiones']],artefactos:['Artefactos por huella',4,['git']],
+    qa:['QA independiente',5,['workflows','sandbox']],pr:['Pull requests y merge',5,['git','workflows']],releases:['Releases inmutables',5,['artefactos']],staging:['Staging',5,['releases']],rollback:['Rollback por puntero',5,['releases']],
+    renovate:['Renovate',6,['pr']],enlaces:['Comprobador de enlaces',6,['staging']],eventos:['Puerta de eventos',6,['apicli','misiones']],monitoreo:['Monitoreo',6,['enlaces','eventos']],
+    auditoria:['Auditoría',7,['apicli']],evaluacion:['Evaluación',7,['workflows','qa']],seguridad:['Gates de seguridad',7,['sandbox']],identidad:['Identidad',7,['apicli']],
+    portal:['Portal administrativo',8,['apicli','auditoria','workflows']]};
+  const CRIT=[['Llamada de modelo y servicios saludables',['compose','litellm','pg','git']],['Registrar un producto y consultar su misión',['registro','apicli','misiones']],
+    ['Un agente edita una rama aislada sin ver secretos',['runtime','sandbox','skills','tools']],['Un workflow se reanuda tras reiniciar el worker',['temporal','workflows','artefactos']],
+    ['Crear, actualizar y restaurar un sitio',['qa','pr','releases','staging','rollback']],['Detectar y corregir un fallo sin duplicar la misión',['renovate','enlaces','eventos','monitoreo']],
+    ['Pruebas de permisos, costos y recuperación',['auditoria','evaluacion','seguridad','identidad']],['Gestionar productos y misiones con aprobación',['portal']]];
+  const CAP=6; // entregables que una persona cabe en un sprint (simulado)
+  const ids=Object.keys(D);let plan={};
+  const reset=()=>{ids.forEach(i=>plan[i]=D[i][1]);};
+  function validos(){
+    const memo={},val=i=>{if(i in memo)return memo[i];memo[i]=true; // cortar ciclos
+      const p=plan[i];let ok=p>=1;
+      if(ok)for(const d of D[i][2]){if(plan[d]==null||plan[d]<1||plan[d]>p||!val(d)){ok=false;break;}}
+      return memo[i]=ok;};
+    ids.forEach(val);return memo;
+  }
+  function problemas(i){const r=[],p=plan[i];
+    if(p<1)return ['sin sprint'];
+    for(const d of D[i][2]){if(plan[d]<1)r.push(D[d][0]+' no está asignado');else if(plan[d]>p)r.push(D[d][0]+' llega después (sprint '+plan[d]+')');}
+    return r;}
+  function pintar(){
+    const ok=validos();
+    // selectores
+    $('#c26a-sel').innerHTML=ids.map(i=>`<label>${D[i][0]}<select data-i="${i}" aria-label="Sprint de ${D[i][0]}">`+[0,1,2,3,4,5,6,7,8].map(s=>`<option value="${s}" ${plan[i]===s?'selected':''}>${s?'Sprint '+s:'Sin sprint'}</option>`).join('')+`</select></label>`).join('');
+    // tablero
+    let html='';let cumplidos=0;const detalle=[];
+    for(let s=0;s<=8;s++){
+      const its=ids.filter(i=>plan[i]===s);
+      let enc=`<h4>${s?'Sprint '+s:'Sin sprint'}</h4>`,cls='c26a-col';
+      if(s){
+        const [txt,req]=CRIT[s-1];
+        const fallan=req.filter(r=>!(plan[r]>=1&&plan[r]<=s&&ok[r]));
+        const cumple=fallan.length===0;if(cumple)cumplidos++;else detalle.push(`<span>Sprint ${s}: «${txt}» no se cumple porque falta o está roto: ${fallan.map(f=>D[f][0]).join(', ')}.</span>`);
+        enc+=`<div class="c26a-crit ${cumple?'ok':'no'}">${cumple?'✓ ':'✗ '}${txt}</div>`;
+        if(its.length>CAP)cls+=' sobre';
+      }
+      html+=`<div class="${cls}">${enc}${its.map(i=>`<div class="c26a-chip ${ok[i]?'':'mal'}" title="${problemas(i).join('; ')}">${D[i][0]}</div>`).join('')}</div>`;
+    }
+    $('#c26a-tab').innerHTML=html;
+    const viol=ids.filter(i=>!ok[i]&&problemas(i).length);
+    const sobre=[1,2,3,4,5,6,7,8].filter(s=>ids.filter(i=>plan[i]===s).length>CAP);
+    $('#c26a-out').innerHTML=`<span class="big">${cumplidos} de 8 criterios de salida se cumplen</span>`
+      +(viol.length?`<span class="warn">${viol.length} ${viol.length===1?'entregable tiene':'entregables tienen'} una dependencia rota. Primero: ${D[viol[0]][0]} (${problemas(viol[0]).join('; ')}).</span>`:'<span class="ok">Ninguna dependencia está rota: cada entregable llega después de lo que necesita.</span>')
+      +(sobre.length?`<span class="warn">Sobrecarga (más de ${CAP} entregables para una persona): ${sobre.map(s=>'sprint '+s).join(', ')}.</span>`:'')
+      +detalle.slice(0,4).join('');
+  }
+  $('#c26a-sel').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;plan[s.dataset.i]=+s.value;pintar();});
+  $('#c26a-reset').addEventListener('click',()=>{reset();pintar();});
+  reset();pintar();
+})();
+</script>
+</body>
+</html>

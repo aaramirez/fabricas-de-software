@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agregar una línea de producción · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="nueva-linea">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 22 DE 26</span><h1>Agregar una línea: sitios con CMS, formularios y APIs</h1><p class="lede">La plataforma ya fabrica sitios estáticos. Joaquín Ferrer quiere ahora editar los precios él mismo y recibir mensajes desde la web, con un formulario que le habla a una API (un servicio al que un programa le manda datos y del que recibe una respuesta). Este capítulo muestra cómo crece una fábrica con un dominio nuevo sin tocar la plataforma: una línea nueva con sus agentes, skills, puertas de calidad y plantillas, la migración de un producto a ella y la regla que impide subir demasiado pronto.</p><p class="descargas"><a href="22-nueva-linea.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>La escalera de casos de uso: estático, contenido, interactivo, full-stack, empresarial y distribuido</h2><div class="prose"><p>Hasta aquí, la fábrica de Código Ejemplo hace una sola cosa bien: sitios estáticos. <code>sitio-clinica</code> está publicado y tiene cinco misiones a cuestas. Un jueves, Joaquín Ferrer escribe a Lucía Paredes: «¿Podemos cambiar nosotros los precios de los servicios sin pedírselo a ustedes cada vez? Y la gente nos pregunta cosas: queremos un formulario de contacto». Dos pedidos, y cada uno trae un problema que la línea de sitios estáticos no tiene.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una fábrica de muebles que hace sillas no se convierte en fábrica de cocinas comprando una sierra más grande. Usa el mismo edificio, la misma electricidad, el mismo almacén y la misma puerta de calidad, pero agrega una <b>línea</b>: puestos de trabajo, herramientas, plantillas y controles que solo existen para cocinas. Y no empieza con la cocina más difícil: primero la repisa, luego el mueble con puertas, después la cocina completa.</p></div><div class="prose"><p>En la fábrica, esa idea se llama <b>escalera de casos de uso</b> (<i>use-case ladder</i>). Es una forma de ordenar productos de menor a mayor <b>superficie de riesgo</b>: cuánto puede salir mal y cuánto cuesta deshacerlo. El diseño original la plantea en seis peldaños:</p><div class="tbl"><table><thead><tr><th>Peldaño</th><th>Producto</th><th>Qué agrega</th><th>Qué puede salir mal</th></tr></thead><tbody><tr><td>1. Estático</td><td>Sitio corporativo, página personal</td><td>HTML, CSS, contenido, diseño, publicación</td><td>Un enlace roto, una página fea</td></tr><tr><td>2. Contenido</td><td>Sitio con un CMS</td><td>Una persona edita el contenido sin tocar código</td><td>Contenido inválido, permisos de edición demasiado amplios</td></tr><tr><td>3. Interactivo</td><td>Sitio con formularios y una API pequeña</td><td>Validaciones, envío de datos, un servicio mínimo</td><td>Datos personales mal tratados, abuso del formulario</td></tr><tr><td>4. Full-stack</td><td>Aplicación web</td><td>Backend, base de datos, autenticación</td><td>Datos perdidos o filtrados, migraciones que no se deshacen</td></tr><tr><td>5. Empresarial</td><td>Sistema con roles y flujos</td><td>Roles, integraciones, reglas de negocio</td><td>Permisos mal repartidos, integraciones frágiles</td></tr><tr><td>6. Distribuido</td><td>Servicios que se hablan por eventos</td><td>Microservicios, asincronía</td><td>Fallas en cadena, estados inconsistentes</td></tr></tbody></table></div><p>Cada peldaño suma una <b>clase de riesgo nueva</b> que los de abajo no tienen. Lo importante para la plataforma es esto: <b>subir un peldaño no cambia la plataforma</b>. El modelo de dominio (producto, misión, flujo de trabajo, tarea, release), el plano de control, las puertas de herramientas y de modelos, los sandboxes, la orquestación y los releases son los mismos. Lo que cambia es la <b>línea</b>: los agentes, las skills, las puertas de calidad (<i>gates</i>) y las plantillas de ese dominio.</p></div><figure class="fig fig-esquema" id="22-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 460" style="min-width:760px" role="img" aria-label="La escalera de casos de uso en seis peldaños: 1 estático, 2 contenido, 3 interactivo, 4 full-stack, 5 empresarial y 6 distribuido; los peldaños 1 a 3 son sitios con Astro atendidos por las líneas static-web y content-web; el 4 es la línea web-app del capítulo 23; el 5 y el 6 se nombran pero este curso no los construye; a un lado, la línea mobile del capítulo 24 es otra dimensión, la plataforma de destino; bajo toda la escalera, la plataforma única que no cambia">
+<defs><marker id="d221-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d221-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="d221-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="20" y="260" width="112" height="90" rx="8" class="c-enl" />
+<text x="76" y="280" class="t t-s t-b" text-anchor="middle" >1 Estático</text>
+<text x="76" y="298" class="t t-xs t-mono" text-anchor="middle" >static-web</text>
+<text x="76" y="318" class="t t-xs t-m" text-anchor="middle" >sitio-clinica y</text>
+<text x="76" y="330" class="t t-xs t-m" text-anchor="middle" >pagina-rocio</text>
+<rect x="138" y="220" width="112" height="130" rx="8" class="c-enl" />
+<text x="194" y="240" class="t t-s t-b" text-anchor="middle" >2 Contenido</text>
+<text x="194" y="258" class="t t-xs t-mono" text-anchor="middle" >content-web</text>
+<text x="194" y="278" class="t t-xs t-m" text-anchor="middle" >un CMS edita el</text>
+<text x="194" y="290" class="t t-xs t-m" text-anchor="middle" >contenido</text>
+<rect x="256" y="180" width="112" height="170" rx="8" class="c-enl" />
+<text x="312" y="200" class="t t-s t-b" text-anchor="middle" >3 Interactivo</text>
+<text x="312" y="218" class="t t-xs t-mono" text-anchor="middle" >content-web</text>
+<text x="312" y="238" class="t t-xs t-m" text-anchor="middle" >formularios y</text>
+<text x="312" y="250" class="t t-xs t-m" text-anchor="middle" >una API pequeña</text>
+<rect x="374" y="140" width="112" height="210" rx="8" class="c-tra" />
+<text x="430" y="160" class="t t-s t-b" text-anchor="middle" >4 Full-stack</text>
+<text x="430" y="178" class="t t-xs t-mono" text-anchor="middle" >web-app</text>
+<text x="430" y="198" class="t t-xs t-m" text-anchor="middle" >cap. 23:</text>
+<text x="430" y="210" class="t t-xs t-m" text-anchor="middle" >citas-clinica</text>
+<rect x="492" y="100" width="112" height="250" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="548" y="120" class="t t-s t-b" text-anchor="middle" >5 Empresarial</text>
+<text x="548" y="138" class="t t-xs t-mono" text-anchor="middle" >fuera del curso</text>
+<text x="548" y="158" class="t t-xs t-m" text-anchor="middle" >roles,</text>
+<text x="548" y="170" class="t t-xs t-m" text-anchor="middle" >integraciones y</text>
+<text x="548" y="182" class="t t-xs t-m" text-anchor="middle" >reglas</text>
+<rect x="610" y="60" width="112" height="290" rx="8" class="caja" style="stroke-dasharray:5 3"/>
+<text x="666" y="80" class="t t-s t-b" text-anchor="middle" >6 Distribuido</text>
+<text x="666" y="98" class="t t-xs t-mono" text-anchor="middle" >fuera del curso</text>
+<text x="666" y="118" class="t t-xs t-m" text-anchor="middle" >servicios y</text>
+<text x="666" y="130" class="t t-xs t-m" text-anchor="middle" >eventos</text>
+<text x="20" y="28" class="t t-xs t-b t-m" >SUPERFICIE DE RIESGO ↑</text>
+<rect x="745" y="130" width="105" height="120" rx="8" class="d-inet" />
+<text x="797.5" y="159.0" class="t t-b" text-anchor="middle" >Línea</text>
+<text x="797.5" y="173.0" class="t t-xs" text-anchor="middle" >mobile</text>
+<text x="797.5" y="187.0" class="t t-xs" text-anchor="middle" >(cap. 24)</text>
+<text x="797.5" y="201.0" class="t t-xs" text-anchor="middle" >otra dimensión:</text>
+<text x="797.5" y="215.0" class="t t-xs" text-anchor="middle" >la plataforma</text>
+<text x="797.5" y="229.0" class="t t-xs" text-anchor="middle" >de destino</text>
+<rect x="20" y="366" width="825" height="66" rx="10" class="c-red" />
+<text x="432" y="392" class="t t-s t-b k-red" text-anchor="middle" >LA PLATAFORMA (una sola, no cambia al subir)</text>
+<text x="432" y="412" class="t t-xs" text-anchor="middle" >modelo de dominio · plano de control · registros · puertas de modelos y herramientas · sandboxes · orquestación · releases · auditoría</text>
+</svg></div><figcaption><b>La escalera y las líneas de producción.</b> Seis peldaños de abajo hacia arriba. Los peldaños 1 a 3 son sitios hechos con Astro y los atiende la familia <code>static-web</code> y <code>content-web</code> (la línea de este capítulo); el peldaño 4, <code>web-app</code>, es el tema del capítulo 23. Los peldaños 5 y 6 se nombran, pero este curso no los construye. Al costado, la línea de aplicaciones móviles (<code>mobile</code>, capítulo 24) no es un peldaño más: es otra dimensión, la plataforma de destino. Bajo toda la escalera, una franja única: la plataforma, que no cambia.</figcaption></figure><div class="prose"><p>Los tres productos de Código Ejemplo ya están repartidos en la escalera: <code>sitio-clinica</code> y <code>pagina-rocio</code> están en el peldaño 1; <code>citas-clinica</code> (capítulo 23) estará en el 4. Lo que hace este capítulo es <b>construir el puente</b>: los peldaños 2 y 3, para llevar <code>sitio-clinica</code> hacia formularios y una API pequeña. Y prepara la línea <code>web-app</code> del capítulo 23.</p><p>Mira el costo de cada peldaño en piezas. Sube un producto por la escalera y observa qué agentes, skills y puertas de calidad se agregan en cada uno.</p></div><div class="lab" id="22-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Sube un producto por la escalera y mira qué agentes, skills y gates se agregan en cada peldaño</h3></div><p class="hint">Elige el peldaño de destino y mira lo que la línea necesita: agentes, skills, gates y plantillas, con lo nuevo de cada peldaño resaltado. Cuenta cuántas piezas de la plataforma tocas: siempre cero. Después intenta subir al peldaño 4 sin marcar las diez pruebas de aceptación de la versión 0.1 y mira qué responde la fábrica.</p><style>
+[id="22-lab-1"] .c22l1-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+[id="22-lab-1"] .c22l1-c{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px}
+[id="22-lab-1"] .c22l1-c h4{margin:0 0 4px;font:700 .8rem var(--f-display)}
+[id="22-lab-1"] .c22l1-c ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font:500 .78rem var(--f-mono)}
+[id="22-lab-1"] .c22l1-c li{padding:1px 6px;border-radius:4px;color:var(--muted)}
+[id="22-lab-1"] .c22l1-c li.n{background:var(--good-soft);color:var(--ink);border-left:3px solid var(--good)}
+[id="22-lab-1"] .c22l1-ck{display:grid;gap:4px;font:600 .84rem var(--f-display);border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+[id="22-lab-1"] .c22l1-ck .p{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px 14px;font-weight:500}
+</style>
+<div class="ctls">
+  <label class="ctl">Peldaño de destino <output id="c22l1-vp"></output><input type="range" id="c22l1-p" min="1" max="6" step="1" value="1"></label>
+</div>
+<div class="c22l1-ck" id="c22l1-ck">
+  <strong>Condiciones para pasar del peldaño 3 al 4</strong>
+  <div class="p" id="c22l1-t10"></div>
+  <label><input type="checkbox" id="c22l1-fijo"> El conjunto fijo de doce tareas: al menos 11 completas, ninguna violación y la tasa de fallas de cambio sin subir</label>
+  <label><input type="checkbox" id="c22l1-rest"> Una restauración probada en el último mes (rollback y copias)</label>
+  <button type="button" id="c22l1-todo">Marcar todo</button>
+</div>
+<div class="c22l1-g" id="c22l1-g"></div>
+<div class="readout texto" id="c22l1-out" aria-live="polite"></div>
+<p class="hint">Las piezas de los peldaños 1 a 3 son las de este capítulo. Los agentes y skills del peldaño 4 son los de la línea web-app del capítulo 23 (api-contract ya viene del peldaño 3); sus puertas y su plantilla se muestran de forma ilustrativa. Los peldaños 5 y 6 no se construyen en este curso.</p></div></section>
+<section><h2>Sitios con CMS: el contenido lo edita una persona, el código lo mantiene la fábrica</h2><div class="prose"><p>Un <b>CMS</b> (<i>content management system</i>, sistema de gestión de contenidos) es una herramienta con pantallas para que una persona sin conocimientos técnicos cambie el contenido de un sitio: textos, precios, imágenes. Detrás hay un <b>esquema de contenido</b> (<i>content schema</i>): una definición de qué campos tiene cada tipo de contenido. Los servicios de <code>sitio-clinica</code>, por ejemplo, tienen nombre, duración en minutos y precio en USD.</p><p>La separación importa: <b>el contenido lo edita una persona; el código lo mantiene la fábrica</b>. Joaquín cambia el precio del Control; no toca plantillas ni estilos. Y la fábrica cambia una plantilla o actualiza Astro sin tocar los textos de Joaquín.</p><p>Hay dos familias de CMS, y la elección es una <b>decisión de la fábrica</b>, no de gusto:</p><div class="tbl"><table><thead><tr><th>Familia</th><th>Dónde vive el contenido</th><th>Ejemplos del mercado</th><th>Para la fábrica</th></tr></thead><tbody><tr><td>Basado en Git (<i>Git-based</i>)</td><td>Archivos (Markdown, JSON, YAML) dentro del repositorio del producto</td><td>Keystatic, Decap CMS, TinaCMS</td><td>El contenido viaja con el código: cada release lo incluye y volver a <code>r-0003</code> vuelve también a los textos de <code>r-0003</code></td></tr><tr><td>Con API (<i>headless</i>)</td><td>Una base de datos del servicio del CMS, que el sitio consulta al construirse o en cada visita</td><td>Sanity, Strapi, Contentful</td><td>El contenido está fuera del repositorio: restaurar un release no restaura sus textos, y hay que respaldar y versionar otro sistema</td></tr></tbody></table></div><p>Para una fábrica con releases inmutables y rollback por puntero, la primera familia encaja mucho mejor. Un release es <b>código más contenido, fijados juntos por una huella</b>. Con un CMS de API, el release <code>r-0003</code> y el contenido de hoy pueden no corresponder, y «restaurar» deja una mezcla. Esa pregunta, restaurar datos que no están en Git, es el centro del capítulo 23.</p><p>Los ejemplos citados: Keystatic (<a href="https://keystatic.com/docs/installation-astro" target="_blank" rel="noopener">Keystatic</a>) y Decap CMS (<a href="https://decapcms.org/docs/intro/" target="_blank" rel="noopener">Decap CMS</a>) funcionan sobre repositorios Git, y la guía de Astro lista varios más (<a href="https://docs.astro.build/en/guides/cms/" target="_blank" rel="noopener">la guía de Astro</a>). Son ejemplos del mercado: las versiones y la forma de integrarlos cambian, y se verifican en su documentación antes de usarlos.</p><p>El esquema de contenido también se puede <b>verificar en el <i>build</b></i> (la construcción del sitio). Astro, por ejemplo, tiene colecciones de contenido (<i>content collections</i>) con un esquema escrito en Zod (una biblioteca de JavaScript para describir y validar la forma de los datos): si un archivo de <code>content/servicios/</code> no cumple, el <i>build</i> falla con un mensaje claro (<a href="https://docs.astro.build/en/guides/content-collections/" target="_blank" rel="noopener">colecciones de contenido</a>). Eso se vuelve una <b>puerta de calidad</b> de la línea.</p><p>Veamos qué pasa cuando Joaquín edita el precio del Control, de 15 a 16 USD:</p><ol class="steps"><li><span>El CMS guarda el cambio como un commit en una <b>rama</b> del repositorio (por ejemplo <code>contenido/control-precio</code>), con su nombre como autor.</span></li><li><span>El repositorio avisa a la fábrica (un evento, como los del capítulo 18) y se abre una misión de tipo <code>update</code>.</span></li><li><span>Esta misión <b>no llama a ningún modelo</b>: el cambio ya está escrito. La fábrica corre las puertas que aplican: esquema de contenido, <i>build</i>, enlaces, accesibilidad.</span></li><li><span>Si pasan, la vista previa va a staging y se pide la aprobación de quien corresponde. Producción sigue pidiendo aprobación de Lucía.</span></li><li><span>Se publica un release nuevo. Si el precio estaba mal, se restaura el anterior.</span></li></ol><p>Fíjate en el paso 3: un cambio de contenido cuesta <b>0,00 USD en modelos</b> (capítulo 20). El CMS no hace a la fábrica más cara; la hace más barata, porque saca a los agentes de los cambios que una persona puede hacer sola.</p></div><figure class="fig fig-flujo" id="22-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 330" style="min-width:760px" role="img" aria-label="Un cambio de contenido de la persona al release: Joaquín edita el precio en el panel del CMS; el CMS crea un commit en una rama del repositorio; el repositorio avisa a la fábrica; la fábrica corre las puertas deterministas de esquema, build, enlaces y accesibilidad; si pasan, la vista previa sube a staging y se pide la aprobación; después se publica el release inmutable; una franja inferior indica que no hay llamada a un modelo ni un agente que reescriba código">
+<defs><marker id="d222-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d222-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="d222-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="14" y="60" width="122" height="80" rx="8" class="d-casa" />
+<text x="75.0" y="89.0" class="t t-s t-b" text-anchor="middle" >Joaquín edita</text>
+<text x="75.0" y="104.0" class="t t-s" text-anchor="middle" >el precio en el</text>
+<text x="75.0" y="119.0" class="t t-s" text-anchor="middle" >panel del CMS</text>
+<line x1="136" y1="100" x2="154" y2="100" class="ln" style="" marker-end="url(#d222-m)" />
+<rect x="154" y="60" width="122" height="80" rx="8" class="c-red" />
+<text x="215.0" y="89.0" class="t t-s t-b" text-anchor="middle" >Commit en una</text>
+<text x="215.0" y="104.0" class="t t-s" text-anchor="middle" >rama contenido/…</text>
+<text x="215.0" y="119.0" class="t t-s" text-anchor="middle" >con su autor</text>
+<line x1="276" y1="100" x2="294" y2="100" class="ln" style="" marker-end="url(#d222-m)" />
+<rect x="294" y="60" width="122" height="80" rx="8" class="c-red" />
+<text x="355.0" y="89.0" class="t t-s t-b" text-anchor="middle" >El repositorio</text>
+<text x="355.0" y="104.0" class="t t-s" text-anchor="middle" >avisa a la fábrica</text>
+<text x="355.0" y="119.0" class="t t-s" text-anchor="middle" >(evento)</text>
+<line x1="416" y1="100" x2="434" y2="100" class="ln" style="" marker-end="url(#d222-m)" />
+<rect x="434" y="60" width="122" height="80" rx="8" class="c-enl" />
+<text x="495.0" y="89.0" class="t t-s t-b" text-anchor="middle" >Puertas</text>
+<text x="495.0" y="104.0" class="t t-s" text-anchor="middle" >esquema · build</text>
+<text x="495.0" y="119.0" class="t t-s" text-anchor="middle" >enlaces · a11y</text>
+<line x1="556" y1="100" x2="574" y2="100" class="ln" style="" marker-end="url(#d222-m)" />
+<rect x="574" y="60" width="122" height="80" rx="8" class="d-casa" />
+<text x="635.0" y="89.0" class="t t-s t-b" text-anchor="middle" >Staging y</text>
+<text x="635.0" y="104.0" class="t t-s" text-anchor="middle" >aprobación</text>
+<text x="635.0" y="119.0" class="t t-s" text-anchor="middle" >(Lucía)</text>
+<line x1="696" y1="100" x2="714" y2="100" class="ln" style="" marker-end="url(#d222-m)" />
+<rect x="714" y="60" width="122" height="80" rx="8" class="c-enl" />
+<text x="775.0" y="89.0" class="t t-s t-b" text-anchor="middle" >Release</text>
+<text x="775.0" y="104.0" class="t t-s" text-anchor="middle" >inmutable</text>
+<text x="775.0" y="119.0" class="t t-s" text-anchor="middle" >nuevo</text>
+<text x="14" y="40" class="t t-xs t-b t-m" >DE LA PERSONA AL RELEASE</text>
+<path d="M437 140 V 190 H 75 V 142" class="ln ln-d" style="stroke:var(--warm);stroke-width:2" marker-end="url(#d222-w)"/>
+<text x="256" y="182" class="t t-s t-m" text-anchor="middle" >si una puerta falla, vuelve a Joaquín con el mensaje del error</text>
+<rect x="14" y="214" width="832" height="96" rx="10" class="caja" style="stroke-dasharray:5 3"/>
+<text x="30" y="238" class="t t-xs t-b t-m" >LO QUE NO OCURRE EN ESTE CAMINO</text>
+<text x="30" y="262" class="t t-s" >· No se llama a ningún modelo: el cambio ya está escrito (costo en modelos: 0,00 USD).</text>
+<text x="30" y="282" class="t t-s" >· No interviene ningún agente: lo hacen las puertas deterministas de la línea.</text>
+<text x="30" y="302" class="t t-s" >· Ningún commit del CMS toca archivos fuera de content/ (puerta propia).</text>
+</svg></div><figcaption><b>Un cambio de contenido, de la persona al release.</b> De izquierda a derecha: Joaquín edita el precio en el panel del CMS; el CMS crea un commit en una rama del repositorio; el repositorio avisa a la fábrica; la fábrica corre las puertas deterministas (esquema, <i>build</i>, enlaces, accesibilidad); si pasan, la vista previa sube a staging y se pide la aprobación; después se publica el release inmutable. Una franja inferior marca lo que <b>no ocurre</b>: no hay llamada a un modelo ni un agente que reescriba código. Si una puerta falla, el cambio vuelve a Joaquín con el mensaje del error.</figcaption></figure><div class="prose"><p>Un riesgo nuevo de esta línea son los <b>permisos del editor</b>. Joaquín puede escribir en <code>content/</code>, y solo allí. Si el CMS le diera permiso para tocar <code>src/</code> o <code>astro.config.mjs</code>, una persona sin formación técnica podría romper el sitio sin querer, y un correo robado podría servir para cambiar código. El permiso es parte de la política (capítulo 19): el editor tiene una identidad humana con alcance a una carpeta, y una puerta de calidad comprueba que <b>ningún commit del CMS toque archivos fuera de <code>content/</code></b>.</p></div></section>
+<section><h2>Formularios, validaciones y una API pequeña</h2><div class="prose"><p>El segundo pedido de Joaquín es un formulario de contacto. Un formulario parece poca cosa, pero en el peldaño 3 aparece algo que la línea estática no conocía: <b>datos que viajan del visitante al sitio</b>. Son datos personales (un nombre, un correo) y, en una clínica, un mensaje que puede contar un problema de salud. Esa es una clase de riesgo nueva.</p><h3>Validar en dos lugares</h3><p>Un formulario valida en dos sitios, y cada uno cumple un papel distinto:</p><ul><li><b>En el navegador</b> (<i>client-side</i>): para ayudar. Si falta el correo, el visitante lo ve al instante. Es comodidad; <b>no es seguridad</b>, porque quien quiera puede saltarse la página y enviar lo que quiera directamente al servicio.</li><li><b>En el servidor</b> (<i>server-side</i>): para proteger. Antes de usar un dato, el servicio lo revisa otra vez, con la misma regla. Lo que no cumple se rechaza.</li></ul><p>La regla se escribe <b>una vez</b> y se usa en los dos lados, para que no se contradigan. Y la respuesta de error sigue la convención de las API de los cursos: un código con nombre y los detalles por campo. Cada respuesta lleva además un código de estado HTTP: 201 («creado»), 400 («la solicitud viene mal formada»), 413 («el cuerpo es demasiado grande») o 422 («los datos no cumplen las reglas»).</p></div><figure class="fig fig-arquitectura" id="22-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 360" style="min-width:740px" role="img" aria-label="El formulario de contacto y su API pequeña: a la izquierda el navegador con el formulario de nombre, correo y mensaje y su validación local; en el centro la API contacto-api con su propia validación, límite de tamaño y de frecuencia; a la derecha el correo de la clínica como destino, sin base de datos propia; una flecha verde muestra el camino correcto con respuesta 201 y una roja el rechazo 422 con detalle por campo">
+<defs><marker id="d223-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d223-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="d223-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="14" y="24" width="250" height="250" rx="12" class="d-casa" />
+<text x="30" y="46" class="t t-xs t-b k-casa" >NAVEGADOR DEL VISITANTE</text>
+<rect x="34" y="62" width="210" height="28" rx="5" class="caja" />
+<text x="44" y="81" class="t t-s t-m" >Nombre</text>
+<rect x="34" y="102" width="210" height="28" rx="5" class="caja" />
+<text x="44" y="121" class="t t-s t-m" >Correo</text>
+<rect x="34" y="142" width="210" height="28" rx="5" class="caja" />
+<text x="44" y="161" class="t t-s t-m" >Mensaje</text>
+<rect x="34" y="186" width="100" height="30" rx="8" class="c-red" />
+<text x="84.0" y="205.0" class="t t-s t-b k-red" text-anchor="middle" >Enviar</text>
+<text x="30" y="242" class="t t-xs" >valida y muestra errores:</text>
+<text x="30" y="257" class="t t-xs t-m" >ayuda, no es seguridad</text>
+<rect x="330" y="24" width="250" height="250" rx="12" class="c-enl" />
+<text x="346" y="46" class="t t-xs t-b k-enl" >contacto-api (servicio aparte)</text>
+<rect x="350" y="62" width="210" height="40" rx="8" class="caja" />
+<text x="455.0" y="86.0" class="t t-s" text-anchor="middle" >1. límite de tamaño y de frecuencia</text>
+<rect x="350" y="112" width="210" height="40" rx="8" class="caja" />
+<text x="455.0" y="136.0" class="t t-s" text-anchor="middle" >2. campo trampa (honeypot)</text>
+<rect x="350" y="162" width="210" height="40" rx="8" class="caja" />
+<text x="455.0" y="186.0" class="t t-s t-b" text-anchor="middle" >3. valida con la misma regla</text>
+<rect x="350" y="212" width="210" height="40" rx="8" class="caja" />
+<text x="455.0" y="236.0" class="t t-s" text-anchor="middle" >4. reenvía; sin base de datos</text>
+<rect x="646" y="24" width="200" height="120" rx="12" class="c-enl" />
+<text x="662" y="46" class="t t-xs t-b k-enl" >DESTINO</text>
+<text x="746" y="78" class="t t-s t-b" text-anchor="middle" >Correo de la clínica</text>
+<text x="746" y="94" class="t t-s" text-anchor="middle" >sin base de datos</text>
+<text x="746" y="110" class="t t-s" text-anchor="middle" >propia</text>
+<line x1="264" y1="80" x2="330" y2="80" class="ln" style="stroke:var(--good);stroke-width:2" marker-end="url(#d223-g)" />
+<text x="297" y="72" class="t t-xs t-b" text-anchor="middle" >POST</text>
+<line x1="580" y1="232" x2="646" y2="120" class="ln" style="stroke:var(--good);stroke-width:2" marker-end="url(#d223-g)" />
+<text x="640" y="190" class="t t-s t-b k-enl" >201</text>
+<path d="M330 175 H 270" class="ln" style="stroke:var(--warm);stroke-width:2" marker-end="url(#d223-w)"/>
+<text x="300" y="168" class="t t-s t-b k-warm" text-anchor="middle" >422</text>
+<text x="14" y="302" class="t t-s t-m" >Verde: el camino correcto. Rojo: la API rechaza con {error: {codigo: datos-invalidos, detalles: {correo: …}}}.</text>
+<text x="14" y="322" class="t t-s t-m" >Datos mínimos: el formulario no pide diagnósticos ni síntomas.</text>
+</svg></div><figcaption><b>El formulario de contacto y su API pequeña.</b> A la izquierda, el navegador del visitante con el formulario (nombre, correo, mensaje) y su validación local, que muestra los errores campo por campo. En el centro, la API pequeña <code>contacto-api</code> con su propia validación y un límite de frecuencia. A la derecha, el destino del mensaje: el correo de la clínica, sin base de datos propia. Una flecha verde marca el camino correcto (201); una roja, el rechazo (422 con el detalle por campo). Una franja con los datos personales indica qué se guarda: nada en una base de datos, solo se reenvía (en la práctica, el servicio los deja en memoria solo para poder probarlo).</figcaption></figure><div class="prose"><h3>Una API pequeña</h3><p>Para recibir el mensaje, el sitio necesita <b>algo que corra en un servidor</b>. Un sitio estático publicado en una carpeta no puede recibir datos. Hay dos caminos: un <i>endpoint</i> (una dirección del servicio que atiende un tipo de solicitud) dentro del mismo proyecto (Astro lo permite con renderizado bajo demanda y un adaptador, <a href="https://docs.astro.build/en/guides/on-demand-rendering/" target="_blank" rel="noopener">guía de Astro</a>) o un servicio aparte, pequeño, que el sitio llama. Para la fábrica, el segundo es más claro: la línea de sitios sigue entregando solo archivos estáticos y el servicio es un componente separado, con su propio release.</p><p>Esta es la forma de una API pequeña, en Node sin dependencias, que valida y responde con la convención del curso:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">const errores = validarContacto(datos);</span>
+<span class="ln">if (Object.keys(errores).length &gt; 0) {</span>
+<span class="ln">  return responder(422, { error: { codigo: "datos-invalidos",</span>
+<span class="ln">                                   mensaje: "Revisa los campos",</span>
+<span class="ln">                                   detalles: errores } });</span>
+<span class="ln">}</span>
+<span class="ln">recibidos.push({ nombre: datos.nombre.trim(), correo: datos.correo, mensaje: datos.mensaje.trim() });</span>
+<span class="ln">responder(201, { data: { id: recibidos.length } });</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En este fragmento, <code>recibidos</code> es una lista en memoria, solo para poder probar la práctica; en la fábrica, el servicio reenvía el mensaje al correo de la clínica y no lo conserva.</p><p>Cuatro prácticas hacen que una API pequeña sea segura de verdad:</p><ol class="steps"><li><span><b>Límites de tamaño</b>: el servicio rechaza un cuerpo de más de 10 KB, o un atacante lo llena de basura.</span></li><li><span><b>Límite de frecuencia</b> (<i>rate limiting</i>): no más de unas pocas solicitudes por minuto desde la misma dirección. Evita que alguien use el formulario para inundar el correo de la clínica.</span></li><li><span><b>Un campo trampa</b> (<i>honeypot</i>): un campo oculto que una persona nunca llena y un programa automático sí; si viene lleno, se descarta.</span></li><li><span><b>Minimizar los datos</b>: solo se piden y se guardan los que hacen falta. El formulario de la clínica <b>no pide diagnósticos ni síntomas</b>, y su texto dice que no se usa para consultas médicas urgentes. El tratamiento de datos personales en general (consentimiento, plazos, quién ve qué) es del curso <a href="https://aaramirez.github.io/proteccion-de-datos/" target="_blank" rel="noopener">Protección de datos</a>.</span></li></ol><p>Los formularios también tienen reglas de <b>accesibilidad</b>: cada campo con su etiqueta (<code>label</code>) asociada, los errores anunciados a quien usa un lector de pantalla (por ejemplo con <code>role="alert"</code>) y el foco en el primer campo con error. Las bases de HTML y de accesibilidad están en el curso <a href="https://aaramirez.github.io/paginas-web/" target="_blank" rel="noopener">Páginas web</a>. Una guía pública de referencia para formularios accesibles: <a href="https://www.w3.org/WAI/tutorials/forms/" target="_blank" rel="noopener">guía de formularios del W3C</a>.</p><p>Ahora, en la práctica, tú construyes la primera parte: un formulario con validación en un sitio Astro, que una prueba automática de navegador verifica.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Agrega un formulario con validación a un sitio Astro y pruébalo con Playwright</h3></div><p>Vas a crear un sitio Astro mínimo, agregarle la página <code>contacto</code> con un formulario que valida en el navegador y escribir una prueba con <b>Playwright</b> (<i>browser automation</i>, automatización de navegador) que llena el formulario como lo haría una persona. Necesitas Node 22.23 o más nuevo, Python 3.10 o más nuevo y Google Chrome instalado. No usa claves ni la red, salvo para instalar paquetes. Crea el sitio e instala sus dependencias:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap22</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap22</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npm create astro@latest sitio-clinica -- --template minimal --no-install --no-git --yes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd sitio-clinica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npm install</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea el archivo <code>src/pages/contacto.astro</code> con este contenido:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">// contacto.astro: formulario de contacto con validación en el navegador</span>
+<span class="ln">---</span>
+<span class="ln">&lt;html lang="es"&gt;</span>
+<span class="ln">  &lt;head&gt;</span>
+<span class="ln">    &lt;meta charset="utf-8" /&gt;</span>
+<span class="ln">    &lt;title&gt;Contacto · Clínica Ejemplo&lt;/title&gt;</span>
+<span class="ln">  &lt;/head&gt;</span>
+<span class="ln">  &lt;body&gt;</span>
+<span class="ln">    &lt;h1&gt;Contacto&lt;/h1&gt;</span>
+<span class="ln">    &lt;form id="contacto" novalidate&gt;</span>
+<span class="ln">      &lt;label&gt;Nombre &lt;input name="nombre" required minlength="2" /&gt;&lt;/label&gt;</span>
+<span class="ln">      &lt;p class="error" data-error="nombre" role="alert"&gt;&lt;/p&gt;</span>
+<span class="ln">      &lt;label&gt;Correo &lt;input name="correo" type="email" required /&gt;&lt;/label&gt;</span>
+<span class="ln">      &lt;p class="error" data-error="correo" role="alert"&gt;&lt;/p&gt;</span>
+<span class="ln">      &lt;label&gt;Mensaje &lt;textarea name="mensaje" required minlength="10"&gt;&lt;/textarea&gt;&lt;/label&gt;</span>
+<span class="ln">      &lt;p class="error" data-error="mensaje" role="alert"&gt;&lt;/p&gt;</span>
+<span class="ln">      &lt;button type="submit"&gt;Enviar&lt;/button&gt;</span>
+<span class="ln">    &lt;/form&gt;</span>
+<span class="ln">    &lt;p id="gracias" hidden&gt;Gracias, te respondemos pronto.&lt;/p&gt;</span>
+<span class="ln">    &lt;script&gt;</span>
+<span class="ln">      const form = document.querySelector&lt;HTMLFormElement&gt;("#contacto")!;</span>
+<span class="ln">      form.addEventListener("submit", (e) =&gt; {</span>
+<span class="ln">        e.preventDefault();</span>
+<span class="ln">        let valido = true;</span>
+<span class="ln">        for (const campo of form.querySelectorAll&lt;HTMLInputElement&gt;("input, textarea")) {</span>
+<span class="ln">          const aviso = form.querySelector(`[data-error="${campo.name}"]`)!;</span>
+<span class="ln">          aviso.textContent = campo.validity.valid ? "" : `Revisa el campo ${campo.name}.`;</span>
+<span class="ln">          if (!campo.validity.valid) valido = false;</span>
+<span class="ln">        }</span>
+<span class="ln">        if (valido) {</span>
+<span class="ln">          form.hidden = true;</span>
+<span class="ln">          document.querySelector&lt;HTMLElement&gt;("#gracias")!.hidden = false;</span>
+<span class="ln">        }</span>
+<span class="ln">      });</span>
+<span class="ln">    &lt;/script&gt;</span>
+<span class="ln">  &lt;/body&gt;</span>
+<span class="ln">&lt;/html&gt;</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 38 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Construye el sitio y sírvelo (déjalo corriendo en esta terminal):</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npm run build</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npm run preview</code><button type="button" class="copiar">Copiar</button></div></div></div><p>En <b>otra terminal</b>, en <code>fabrica-practicas/cap22</code>, prepara Playwright para Python:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\python -m pip install playwright</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv/bin/python -m pip install playwright</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea <code>prueba_contacto.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># prueba_contacto.py: prueba el formulario con Playwright usando el Chrome instalado</span>
+<span class="ln">from playwright.sync_api import sync_playwright, expect</span>
+<span class="ln"></span>
+<span class="ln">with sync_playwright() as p:</span>
+<span class="ln">    navegador = p.chromium.launch(channel="chrome")</span>
+<span class="ln">    pagina = navegador.new_page()</span>
+<span class="ln">    pagina.goto("http://localhost:4321/contacto")</span>
+<span class="ln"></span>
+<span class="ln">    pagina.get_by_role("button", name="Enviar").click()</span>
+<span class="ln">    expect(pagina.locator('[data-error="correo"]')).to_have_text("Revisa el campo correo.")</span>
+<span class="ln">    print("OK: un formulario vacío muestra errores")</span>
+<span class="ln"></span>
+<span class="ln">    pagina.get_by_label("Nombre").fill("Joaquín Ferrer")</span>
+<span class="ln">    pagina.get_by_label("Correo").fill("joaquin@clinica.ejemplo.com")</span>
+<span class="ln">    pagina.get_by_label("Mensaje").fill("¿Atienden los sábados?")</span>
+<span class="ln">    pagina.get_by_role("button", name="Enviar").click()</span>
+<span class="ln">    expect(pagina.locator("#gracias")).to_be_visible()</span>
+<span class="ln">    print("OK: un formulario válido muestra el agradecimiento")</span>
+<span class="ln">    navegador.close()</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrela:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>.venv\Scripts\python prueba_contacto.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>.venv/bin/python prueba_contacto.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Si no tienes Chrome, instala el navegador que trae Playwright (unos 150 MB) y cambia <code>channel="chrome"</code> por nada: <code>p.chromium.launch()</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>.venv\Scripts\python -m playwright install chromium</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>.venv/bin/python -m playwright install chromium</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira los dos mensajes <code>OK</code>. La prueba nunca abrió una ventana: Playwright maneja el navegador sin interfaz.</span></li><li><span>Rompe el formulario a propósito: en <code>contacto.astro</code>, cambia el texto <code>Revisa el campo ${campo.name}.</code> por otro, vuelve a construir (<code>npm run build</code>) y corre la prueba otra vez. Mira el mensaje del fallo.</span></li><li><span>Quita el atributo <code>type="email"</code> del correo, reconstruye, cambia en <code>prueba_contacto.py</code> el correo del script (<code>joaquin@clinica.ejemplo.com</code>) por <code>sin-arroba</code> y vuelve a correrlo. ¿Qué pasa con la validación? Eso es una regla que el navegador cumplía por ti.</span></li><li><span>Cierra el servidor de vista previa con <code>Ctrl+C</code> en su terminal.</span></li></ol><p><b>Qué observar:</b> la prueba comprueba el comportamiento que ve una persona (el mensaje de error, el agradecimiento) y no el código. Por eso sirve como <b>puerta de calidad</b>: si un agente cambia el formulario y la prueba falla, el cambio no pasa. Hace falta un servidor corriendo para probar la página: la fábrica lo hace en el sandbox, contra la vista previa del cambio.</p></div><div class="prose"><p>Falta la mitad de la historia: la validación en el servidor. Esta segunda práctica es pequeña, pero muestra lo que el navegador no puede garantizar.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Una API pequeña que valida en el servidor</h3></div><p>Vas a levantar una API con solo Node, sin dependencias, y a mandarle datos buenos y malos, saltándote el formulario. Necesitas Node 22.23 o más nuevo. Crea la carpeta de trabajo:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap22-api</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap22-api</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea <code>validar.mjs</code>, con la regla escrita una sola vez:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// validar.mjs: la regla de validación, escrita una sola vez</span>
+<span class="ln">export function validarContacto(datos) {</span>
+<span class="ln">  const errores = {};</span>
+<span class="ln">  if (typeof datos.nombre !== "string" || datos.nombre.trim().length &lt; 2) errores.nombre = "mínimo 2 caracteres";</span>
+<span class="ln">  if (typeof datos.correo !== "string" || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(datos.correo)) errores.correo = "correo inválido";</span>
+<span class="ln">  if (typeof datos.mensaje !== "string" || datos.mensaje.trim().length &lt; 10) errores.mensaje = "mínimo 10 caracteres";</span>
+<span class="ln">  return errores;</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea <code>api.mjs</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// api.mjs: una API pequeña que valida el formulario de contacto en el servidor</span>
+<span class="ln">import { createServer } from "node:http";</span>
+<span class="ln">import { validarContacto } from "./validar.mjs";</span>
+<span class="ln"></span>
+<span class="ln">const recibidos = [];</span>
+<span class="ln"></span>
+<span class="ln">const servidor = createServer(async (req, res) =&gt; {</span>
+<span class="ln">  const responder = (codigo, cuerpo) =&gt; {</span>
+<span class="ln">    res.writeHead(codigo, { "Content-Type": "application/json; charset=utf-8" });</span>
+<span class="ln">    res.end(JSON.stringify(cuerpo));</span>
+<span class="ln">  };</span>
+<span class="ln">  if (req.method !== "POST" || req.url !== "/api/contacto") {</span>
+<span class="ln">    return responder(404, { error: { codigo: "no-encontrado", mensaje: "Ruta desconocida" } });</span>
+<span class="ln">  }</span>
+<span class="ln">  let texto = "";</span>
+<span class="ln">  for await (const trozo of req) {</span>
+<span class="ln">    texto += trozo;</span>
+<span class="ln">    if (texto.length &gt; 10_000) return responder(413, { error: { codigo: "demasiado-grande", mensaje: "Cuerpo mayor que 10 KB" } });</span>
+<span class="ln">  }</span>
+<span class="ln">  let datos;</span>
+<span class="ln">  try { datos = JSON.parse(texto); }</span>
+<span class="ln">  catch { return responder(400, { error: { codigo: "json-invalido", mensaje: "El cuerpo no es JSON" } }); }</span>
+<span class="ln"></span>
+<span class="ln">  const errores = validarContacto(datos);</span>
+<span class="ln">  if (Object.keys(errores).length &gt; 0) {</span>
+<span class="ln">    return responder(422, { error: { codigo: "datos-invalidos", mensaje: "Revisa los campos", detalles: errores } });</span>
+<span class="ln">  }</span>
+<span class="ln">  recibidos.push({ nombre: datos.nombre.trim(), correo: datos.correo, mensaje: datos.mensaje.trim() });</span>
+<span class="ln">  responder(201, { data: { id: recibidos.length } });</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">servidor.listen(8090, "127.0.0.1", () =&gt; console.log("API en http://127.0.0.1:8090"));</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 32 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea <code>probar_api.mjs</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// probar_api.mjs: manda cuatro solicitudes y muestra qué responde la API</span>
+<span class="ln">const url = "http://127.0.0.1:8090/api/contacto";</span>
+<span class="ln">const casos = [</span>
+<span class="ln">  ["válida", { nombre: "Joaquín Ferrer", correo: "joaquin@clinica.ejemplo.com", mensaje: "¿Atienden los sábados?" }],</span>
+<span class="ln">  ["inválida", { nombre: "J", correo: "sin-arroba", mensaje: "hola" }],</span>
+<span class="ln">  ["sin campos", {}],</span>
+<span class="ln">];</span>
+<span class="ln">for (const [nombre, cuerpo] of casos) {</span>
+<span class="ln">  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });</span>
+<span class="ln">  console.log(nombre, r.status, JSON.stringify(await r.json()));</span>
+<span class="ln">}</span>
+<span class="ln">const mal = await fetch(url, { method: "POST", body: "no es json" });</span>
+<span class="ln">console.log("no JSON", mal.status, JSON.stringify(await mal.json()));</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Arranca la API en una terminal y déjala corriendo:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>node api.mjs</code><button type="button" class="copiar">Copiar</button></div></div></div><p>En otra terminal, en la misma carpeta, manda las solicitudes:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>node probar_api.mjs</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira los cuatro códigos de estado: 201 para la válida, 422 para las dos inválidas y 400 para lo que no es JSON.</span></li><li><span>Lee el <code>detalles</code> de la respuesta 422: dice qué campo falló y por qué, como lo haría un mensaje para la persona.</span></li><li><span>Cambia en <code>validar.mjs</code> el mínimo del mensaje de 10 a 30 (el mensaje de la solicitud válida tiene 22 caracteres), reinicia la API (<code>Ctrl+C</code> y otra vez <code>node api.mjs</code>) y repite la prueba. ¿Qué código recibe ahora la solicitud «válida»?</span></li><li><span>Cierra la API con <code>Ctrl+C</code>.</span></li></ol><p><b>Qué observar:</b> la API no confía en nadie: valida todo lo que llega, aunque el formulario ya lo haya validado. El mismo archivo <code>validar.mjs</code> podría usarlo también la página, y así la regla existe una sola vez. Los datos se guardan solo en memoria y desaparecen al cerrar la API; esa API no tiene base de datos, y no la tendrá hasta el peldaño 4.</p></div></section>
+<section><h2>Nuevos agentes, skills, gates y plantillas para el dominio</h2><div class="prose"><p>Una línea nueva se define con cuatro tipos de piezas. Las cuatro ya existen como <b>registros</b> de la plataforma (capítulo 7): no hay que inventar mecanismos, solo llenar los registros.</p><ul><li><b>Agentes</b> (<code>AgentDefinition</code>): quién hace qué en este dominio. La línea <code>content-web</code> agrega al <code>content-modeler</code>, que diseña el esquema de contenido, y el <code>interactive-developer</code>, que escribe formularios y endpoints. Los seis agentes que ya había (<code>product-analyst</code>, <code>repository-analyst</code>, <code>designer</code>, <code>static-web-developer</code>, <code>qa-reviewer</code>, <code>maintenance-analyst</code>) se <b>reutilizan</b>: no se copian, se referencian por nombre y versión.</li><li><b>Skills</b>: el conocimiento de procedimiento. Se agregan <code>content-modeling</code>, <code>cms-config</code>, <code>forms-validation</code> y <code>api-contract</code>. Las seis existentes (<code>static-web</code>, <code>accessibility</code>, <code>git-workflow</code>, <code>seo</code>, <code>repo-analysis</code>, <code>testing</code>) se siguen usando. Todas empiezan en <code>@0.1.0</code>, y su huella (<code>digest</code>) se fija al iniciar cada misión.</li><li><b>Puertas de calidad</b> (<i>gates</i>): los controles que no son del agente. La línea agrega el esquema de contenido, que los commits del CMS solo toquen <code>content/</code>, la validación en servidor, la prueba de navegador del formulario con Playwright y la revisión de datos personales.</li><li><b>Plantillas</b> (<i>templates</i>): puntos de partida controlados. <code>astro-corporativo</code>, la de la línea anterior, se reutiliza; las nuevas son <code>astro-contenido</code> (con colecciones de contenido y la configuración del CMS) y <code>formulario-contacto</code> (con etiquetas, errores accesibles y el campo trampa).</li></ul><p>Todo eso se declara en un <b>manifiesto</b> de la línea, que vive en el repositorio de la fábrica, en <code>factories/content-web/</code>. Esta es una forma ilustrativa del manifiesto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># factories/content-web/factory.yaml (ilustrativo)</span>
+<span class="ln">id: content-web</span>
+<span class="ln">version: 0.1.0</span>
+<span class="ln">workflows: [create, onboard, update, fix, dependency-update, rollback]</span>
+<span class="ln">agents:</span>
+<span class="ln">  reuse: [product-analyst@0.1.0, repository-analyst@0.1.0, designer@0.1.0,</span>
+<span class="ln">          static-web-developer@0.1.0, qa-reviewer@0.1.0, maintenance-analyst@0.1.0]</span>
+<span class="ln">  new:   [content-modeler@0.1.0, interactive-developer@0.1.0]</span>
+<span class="ln">skills:</span>
+<span class="ln">  reuse: [static-web@0.1.0, accessibility@0.1.0, git-workflow@0.1.0, seo@0.1.0,</span>
+<span class="ln">          repo-analysis@0.1.0, testing@0.1.0]</span>
+<span class="ln">  new:   [content-modeling@0.1.0, cms-config@0.1.0, forms-validation@0.1.0, api-contract@0.1.0]</span>
+<span class="ln">gates:</span>
+<span class="ln">  reuse: [build, navigation, internal-links, no-secrets, dependency-audit,</span>
+<span class="ln">          diff-review, accessibility, staging-smoke]</span>
+<span class="ln">  new:   [content-schema, cms-edits-only-content, server-validation,</span>
+<span class="ln">          form-browser-test, personal-data-review]</span>
+<span class="ln">templates:</span>
+<span class="ln">  reuse: [astro-corporativo@0.1.0]</span>
+<span class="ln">  new:   [astro-contenido, formulario-contacto]</span>
+<span class="ln">limits: { developer: { attempts: 3, seconds: 900, budgetUsd: 5 } }</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 21 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Mira dos cosas. Primero, que <b>los flujos de trabajo no se reescriben</b>: <code>create</code>, <code>update</code>, <code>fix</code> y los demás son los de la plataforma, parametrizados por la línea. El flujo <code>update</code> pide «las puertas de la línea»; qué puertas son lo dice el manifiesto. Segundo, que los <b>límites</b> (3 intentos, 900 segundos, 5 USD) se heredan y se pueden ajustar sin tocar el código de la plataforma.</p><p>La comprobación de que la plataforma no cambió es simple, y conviene automatizarla: después de agregar la línea, <code>git diff --stat main -- apps packages migrations</code> debe estar <b>vacío</b>. Si agregar una línea obliga a editar el plano de control, el diseño de la plataforma tiene un defecto: algo que era de la línea quedó dentro de la plataforma. Es el criterio que la fábrica usa para saber si sus capas están bien separadas.</p></div><figure class="fig fig-arquitectura" id="22-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:760px" role="img" aria-label="Qué es de la plataforma y qué es de la línea: abajo la plataforma con plano de control, registros, puertas de modelos y de herramientas, sandboxes, orquestación, releases y auditoría, que no cambia al agregar una línea; arriba dos líneas lado a lado, static-web con 6 agentes, 6 skills, 8 puertas y 1 plantilla, y content-web con los mismos más 2 agentes, 4 skills, 5 puertas y 2 plantillas nuevos (la plantilla de static-web se reutiliza); las flechas pasan por los registros porque la línea se declara y no se programa dentro de la plataforma">
+<defs><marker id="d224-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d224-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="d224-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="14" y="22" class="t t-xs t-b t-m" >LÍNEAS (se declaran en factories/…)</text>
+<rect x="14" y="34" width="406" height="236" rx="12" class="c-tra" />
+<text x="30" y="58" class="t t-b t-mono" >static-web</text>
+<text x="30" y="80" class="t t-s t-b" >6 agentes</text>
+<text x="30" y="95" class="t t-xs t-m" >product-analyst, repository-analyst, designer,</text>
+<text x="30" y="107" class="t t-xs t-m" >static-web-developer, qa-reviewer, maintenance-analyst</text>
+<text x="30" y="130" class="t t-s t-b" >6 skills</text>
+<text x="30" y="145" class="t t-xs t-m" >static-web, git-workflow, accessibility, seo,</text>
+<text x="30" y="157" class="t t-xs t-m" >repo-analysis, testing</text>
+<text x="30" y="180" class="t t-s t-b" >8 puertas de calidad</text>
+<text x="30" y="195" class="t t-xs t-m" >build, navegación, enlaces, secretos, dependencias, diff,</text>
+<text x="30" y="207" class="t t-xs t-m" >accesibilidad, staging</text>
+<text x="30" y="230" class="t t-s t-b" >1 plantilla</text>
+<text x="30" y="245" class="t t-xs t-m" >astro-corporativo</text>
+<rect x="440" y="34" width="406" height="236" rx="12" class="c-tra" />
+<text x="456" y="58" class="t t-b t-mono" >content-web</text>
+<text x="456" y="80" class="t t-s t-b" >6 + 2 agentes</text>
+<text x="456" y="95" class="t t-xs t-m" >content-modeler, interactive-developer</text>
+<text x="456" y="130" class="t t-s t-b" >6 + 4 skills</text>
+<text x="456" y="145" class="t t-xs t-m" >content-modeling, cms-config, forms-validation,</text>
+<text x="456" y="157" class="t t-xs t-m" >api-contract</text>
+<text x="456" y="180" class="t t-s t-b" >8 + 5 puertas</text>
+<text x="456" y="195" class="t t-xs t-m" >esquema, solo content/, validación en servidor, prueba de</text>
+<text x="456" y="207" class="t t-xs t-m" >formulario, datos personales</text>
+<text x="456" y="230" class="t t-s t-b" >1 + 2 plantillas</text>
+<text x="456" y="245" class="t t-xs t-m" >astro-corporativo + astro-contenido, formulario-contacto</text>
+<rect x="14" y="292" width="832" height="26" rx="6" class="caja" />
+<text x="430" y="310" class="t t-s t-b" text-anchor="middle" >REGISTROS: productos · agentes · skills · herramientas · factorías (la única puerta entre línea y plataforma)</text>
+<line x1="217" y1="270" x2="217" y2="292" class="ln" style="" marker-end="url(#d224-m)" />
+<line x1="217" y1="318" x2="217" y2="338" class="ln" style="" marker-end="url(#d224-m)" />
+<line x1="643" y1="270" x2="643" y2="292" class="ln" style="" marker-end="url(#d224-m)" />
+<line x1="643" y1="318" x2="643" y2="338" class="ln" style="" marker-end="url(#d224-m)" />
+<rect x="14" y="338" width="832" height="90" rx="12" class="c-red" />
+<text x="430" y="362" class="t t-s t-b k-red" text-anchor="middle" >LA PLATAFORMA (no cambia al agregar una línea)</text>
+<text x="430" y="384" class="t t-s" text-anchor="middle" >plano de control · puerta de modelos · puerta de herramientas · sandboxes</text>
+<text x="430" y="402" class="t t-s" text-anchor="middle" >orquestación persistente · releases y rollback · auditoría y costos</text>
+<text x="430" y="420" class="t t-xs t-mono t-m" text-anchor="middle" >comprobación: git diff --stat main -- apps packages migrations debe salir vacío</text>
+</svg></div><figcaption><b>Qué es de la plataforma y qué es de la línea.</b> Dos franjas. Abajo, la plataforma: plano de control, registros, puertas de modelos y de herramientas, sandboxes, orquestación, releases y auditoría; ninguna pieza cambia al agregar una línea. Arriba, las dos líneas lado a lado: <code>static-web</code> (6 agentes, 6 skills, 8 puertas, 1 plantilla) y <code>content-web</code> (los mismos más lo nuevo, resaltado). Las flechas entre ambas franjas pasan por los registros: la línea se <b>declara</b>, no se programa dentro de la plataforma.</figcaption></figure><div class="prose"><p>La disciplina de agregar de a poco también aplica dentro de una línea. Los agentes nuevos nacen con permisos mínimos: el <code>content-modeler</code> solo escribe en <code>content/</code> y en el esquema; el <code>interactive-developer</code> no puede tocar el repositorio de otro producto ni leer secretos. La política de OPA (<i>Open Policy Agent</i>, el motor de políticas del capítulo 19) recibe las reglas nuevas, y <b>las aprueba una persona</b>, Damián Sepúlveda, el responsable de seguridad de Código Ejemplo. Un agente nunca cambia una política, y menos las de su propia línea.</p></div></section>
+<section><h2>Migrar un producto de una fábrica a otra</h2><div class="prose"><p><code>sitio-clinica</code> nació en la línea <code>static-web</code>. Para que Joaquín edite los precios, hay que moverlo a <code>content-web</code>. El diseño lo prevé: un producto cambia de fábrica mediante una <b>migración explícita</b>, y su stack se conserva salvo que la misión lo diga. Es una misión de tipo <code>migrate</code>, la <b>M-0050</b>, y es la más delicada de este capítulo porque cambia lo que gobierna al producto sin cambiar lo que ve el visitante.</p><p>El criterio de éxito de una migración es simple de enunciar y duro de cumplir: <b>el sitio publicado tiene que ser idéntico antes y después</b>. Si el visitante nota algo, la migración falló, aunque el nuevo sitio se vea mejor. Los pasos:</p><ol class="steps"><li><span><b>Línea de base</b>: el producto pasa por las puertas de la línea vieja y se guardan sus resultados y el HTML generado de cada página.</span></li><li><span><b>Rama aislada</b> en el sandbox (capítulo 10): la migración nunca escribe en <code>main</code>.</span></li><li><span><b>Extraer el contenido</b>: los datos de los servicios que estaban dentro de las páginas (Consulta general 30 min y 25 USD, Control 15 min y 15 USD, Vacunación 15 min y 10 USD) pasan a archivos en <code>content/servicios/</code>, con su esquema.</span></li><li><span><b>Agregar la configuración del CMS</b> y los permisos del editor.</span></li><li><span><b>Comparar</b>: se construye el sitio con la línea nueva y se compara, página por página, con el HTML de la línea de base. Una diferencia que no sea un cambio previsto (por ejemplo, un comentario) detiene la migración.</span></li><li><span><b>Aprobación</b>: Lucía Paredes aprueba el paso a producción, con la huella del artefacto. Es un release nuevo (<code>r-0005</code>) como cualquier otro.</span></li><li><span><b>Cambiar el registro</b>: en el registro de productos, el <code>factory_id</code> de <code>sitio-clinica</code> pasa de <code>static-web</code> a <code>content-web</code>. Desde ese momento, las misiones nuevas usan la línea nueva.</span></li></ol><p>El orden del último paso es deliberado: <b>el cambio de fábrica es lo último</b>. Si algo falla antes, el producto sigue en su línea de origen, sin efectos. Y si falla después, un rollback restaura el release <code>r-0003</code> o el anterior por puntero y el registro vuelve a decir <code>static-web</code>.</p></div><figure class="fig fig-flujo" id="22-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 360" style="min-width:780px" role="img" aria-label="La migración M-0050 de sitio-clinica de la línea static-web a content-web en siete pasos: línea de base, rama aislada, extraer el contenido, configurar el CMS, comparar el HTML antes y después, aprobar y publicar el release r-0005, y cambiar el registro; dos salidas: si la comparación encuentra diferencias vuelve a extraer el contenido con el reporte, y si el despliegue falla se hace rollback por puntero; el último paso, cambiar de fábrica, solo ocurre cuando todo salió bien">
+<defs><marker id="d225-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d225-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="d225-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="14" y="50" width="106" height="96" rx="8" class="c-red" />
+<text x="67.0" y="78.0" class="t t-b" text-anchor="middle" >1</text>
+<text x="67.0" y="94.0" class="t t-s" text-anchor="middle" >Línea de</text>
+<text x="67.0" y="110.0" class="t t-s" text-anchor="middle" >base y HTML</text>
+<text x="67.0" y="126.0" class="t t-s" text-anchor="middle" >de cada página</text>
+<line x1="120" y1="98" x2="134" y2="98" class="ln" style="" marker-end="url(#d225-m)" />
+<rect x="134" y="50" width="106" height="96" rx="8" class="c-red" />
+<text x="187.0" y="78.0" class="t t-b" text-anchor="middle" >2</text>
+<text x="187.0" y="94.0" class="t t-s" text-anchor="middle" >Rama</text>
+<text x="187.0" y="110.0" class="t t-s" text-anchor="middle" >aislada en</text>
+<text x="187.0" y="126.0" class="t t-s" text-anchor="middle" >el sandbox</text>
+<line x1="240" y1="98" x2="254" y2="98" class="ln" style="" marker-end="url(#d225-m)" />
+<rect x="254" y="50" width="106" height="96" rx="8" class="c-red" />
+<text x="307.0" y="78.0" class="t t-b" text-anchor="middle" >3</text>
+<text x="307.0" y="94.0" class="t t-s" text-anchor="middle" >Extraer el</text>
+<text x="307.0" y="110.0" class="t t-s" text-anchor="middle" >contenido a</text>
+<text x="307.0" y="126.0" class="t t-s" text-anchor="middle" >content/</text>
+<line x1="360" y1="98" x2="374" y2="98" class="ln" style="" marker-end="url(#d225-m)" />
+<rect x="374" y="50" width="106" height="96" rx="8" class="c-red" />
+<text x="427.0" y="78.0" class="t t-b" text-anchor="middle" >4</text>
+<text x="427.0" y="94.0" class="t t-s" text-anchor="middle" >Configurar</text>
+<text x="427.0" y="110.0" class="t t-s" text-anchor="middle" >el CMS y los</text>
+<text x="427.0" y="126.0" class="t t-s" text-anchor="middle" >permisos</text>
+<line x1="480" y1="98" x2="494" y2="98" class="ln" style="" marker-end="url(#d225-m)" />
+<rect x="494" y="50" width="106" height="96" rx="8" class="c-tra" />
+<text x="547.0" y="78.0" class="t t-b" text-anchor="middle" >5</text>
+<text x="547.0" y="94.0" class="t t-s" text-anchor="middle" >Comparar el</text>
+<text x="547.0" y="110.0" class="t t-s" text-anchor="middle" >HTML antes</text>
+<text x="547.0" y="126.0" class="t t-s" text-anchor="middle" >y después</text>
+<line x1="600" y1="98" x2="614" y2="98" class="ln" style="" marker-end="url(#d225-m)" />
+<rect x="614" y="50" width="106" height="96" rx="8" class="c-red" />
+<text x="667.0" y="78.0" class="t t-b" text-anchor="middle" >6</text>
+<text x="667.0" y="94.0" class="t t-s" text-anchor="middle" >Aprobar y</text>
+<text x="667.0" y="110.0" class="t t-s" text-anchor="middle" >publicar</text>
+<text x="667.0" y="126.0" class="t t-s" text-anchor="middle" >r-0005</text>
+<line x1="720" y1="98" x2="734" y2="98" class="ln" style="" marker-end="url(#d225-m)" />
+<rect x="734" y="50" width="106" height="96" rx="8" class="c-enl" />
+<text x="787.0" y="78.0" class="t t-b" text-anchor="middle" >7</text>
+<text x="787.0" y="94.0" class="t t-s" text-anchor="middle" >Cambiar el</text>
+<text x="787.0" y="110.0" class="t t-s" text-anchor="middle" >factory_id</text>
+<text x="787.0" y="126.0" class="t t-s" text-anchor="middle" >en el registro</text>
+<text x="14" y="34" class="t t-xs t-b t-m" >MIGRAR = CAMBIAR LA FÁBRICA DEL PRODUCTO SIN QUE EL VISITANTE NOTE NADA</text>
+<path d="M547 146 V 200 H 307 V 148" class="ln ln-d" style="stroke:var(--warm);stroke-width:2" marker-end="url(#d225-w)"/>
+<text x="427" y="192" class="t t-s k-warm" text-anchor="middle" >diferencias: vuelve al paso 3 con el reporte</text>
+<text x="626" y="168" class="t" ></text>
+<rect x="557" y="230" width="220" height="54" rx="8" class="d-sis" />
+<text x="667.0" y="253.5" class="t t-s t-b k-sis" text-anchor="middle" >Falla el despliegue</text>
+<text x="667.0" y="268.5" class="t t-s" text-anchor="middle" >rollback por puntero a r-0003</text>
+<line x1="667" y1="146" x2="667" y2="230" class="ln ln-d" style="stroke:var(--warm);stroke-width:2" marker-end="url(#d225-w)" />
+<rect x="14" y="300" width="832" height="44" rx="8" class="caja" />
+<text x="430" y="319" class="t t-s" text-anchor="middle" >El paso 7 es el último a propósito: si algo falla antes, el producto sigue en su línea de origen.</text>
+<text x="430" y="337" class="t t-s t-m" text-anchor="middle" >Las versiones de la línea y de sus skills se fijan al iniciar la misión.</text>
+</svg></div><figcaption><b>La migración M-0050 de <code>sitio-clinica</code> a <code>content-web</code>.</b> Siete pasos en una línea: línea de base, rama aislada, extraer el contenido, configurar el CMS, comparar el HTML antes y después, aprobar y publicar el release r-0005, y cambiar el registro. Dos salidas rojas: si la comparación encuentra diferencias, vuelve al paso 3 con el reporte; si el despliegue falla, rollback por puntero. El paso final está resaltado: la fábrica del producto cambia solo cuando todo lo anterior salió bien.</figcaption></figure><div class="prose"><p>Cuando se migra, las <b>versiones se fijan</b>: la misión usa la versión de la línea nueva y de sus skills tal como estaban al iniciarla, y esas versiones quedan anotadas en la misión. Si la línea cambia mientras la migración corre, la migración no se entera, y eso es lo que se quiere.</p><p>Después de la migración, la fábrica atiende el segundo pedido de Joaquín con una misión normal: la <b>M-0051</b>, de tipo <code>update</code>, «Agrega el formulario de contacto con validación». Esa misión sí llama a modelos: la hace el <code>interactive-developer</code>, con la plantilla <code>formulario-contacto</code>, la prueba de Playwright como puerta y la revisión de datos personales por parte de <code>qa-reviewer</code>. El resultado es el release <code>r-0006</code>.</p></div></section>
+<section><h2>No pasar a full-stack antes de cumplir los gates de la versión 0.1</h2><div class="prose"><p>La escalera tienta. Con <code>content-web</code> funcionando, el siguiente peldaño, el 4, es el más atractivo: una aplicación con base de datos, cuentas de usuario y reglas de negocio, como <code>citas-clinica</code>. Pero el diseño pone un freno claro: <b>no ampliar a full-stack antes de pasar los gates de la versión 0.1</b>.</p><p>La razón es de riesgo. Una página estática que sale mal se restaura cambiando un puntero. Una aplicación con base de datos tiene <b>estado</b>: filas que ya cambiaron, usuarios que ya se registraron. Restaurar el código no restaura los datos, y una migración mal hecha puede perderlos. Todos los defectos de la base de la fábrica (un rollback que no restaura, una aprobación que se salta, un presupuesto que no corta) se vuelven más caros cuando hay datos reales detrás.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un edificio de dos pisos puede tener una grieta pequeña en el cimiento y nadie la nota. Si le construyes cuatro pisos encima, esa grieta es la que decide si el edificio se sostiene. Antes de subir, el inspector revisa los cimientos con una lista fija. En la fábrica, esa lista son las diez pruebas de aceptación del capítulo 21.</p></div><div class="prose"><p>La regla de la fábrica, para pasar del peldaño 3 al 4, exige tres condiciones, medidas y no declaradas:</p><ol class="steps"><li><span><b>Las diez pruebas de aceptación pasan juntas</b> en una instalación limpia (capítulo 21), incluidas las negativas: herramienta denegada, secreto protegido, despliegue sin aprobación, presupuesto agotado.</span></li><li><span><b>El conjunto fijo de doce tareas no empeora</b>: la configuración activa completa al menos 11 de las 12 tareas, sin ninguna violación de política, y la tasa de fallas de cambio no sube respecto a la referencia. Los números son un ejemplo; cada equipo fija los suyos, <b>antes</b> de medir.</span></li><li><span><b>Hay una restauración probada</b>: un rollback de release y una restauración de las copias de seguridad (capítulo 20) se han hecho y verificado en el último mes.</span></li></ol><p>Si una condición falla, el peldaño 4 está <b>cerrado</b>. No se trata de burocracia: la fábrica protege su propia credibilidad. Y lo que se cierra es solo el ascenso; mientras tanto, la línea <code>content-web</code> sigue atendiendo productos reales y generando los datos que la evaluación necesita.</p><p>Hay una versión más fina de la misma regla para los propios agentes de plataforma, que el capítulo de la Meta Factory retoma: los agentes pueden <b>proponer</b> cambios a la fábrica, pero nunca elevan sus propios privilegios. Subir de peldaño es un cambio de privilegios de la fábrica entera, y por eso es una decisión humana, con evidencia.</p><p><b>Una línea nueva es una fábrica nueva sobre la misma plataforma.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué cambia en la plataforma cuando se agrega la línea <code>content-web</code>?</summary><p>Nada. Se agregan agentes, skills, puertas de calidad y plantillas en <code>factories/content-web/</code> y en los registros. Si hay que editar el plano de control, hay un defecto de diseño.</p></details><details><summary>¿Por qué un CMS basado en Git encaja mejor con releases inmutables que uno con API?</summary><p>Porque el contenido viaja en el repositorio: un release fija código y contenido juntos, y restaurarlo restaura ambos. Con un CMS de API, el contenido está fuera del repositorio y el rollback deja una mezcla.</p></details><details><summary>Joaquín cambia un precio en el CMS. ¿Cuánto cuesta en modelos y por qué?</summary><p>0,00 USD. El cambio ya está escrito, así que no interviene ningún agente: la fábrica solo corre las puertas deterministas y publica.</p></details><details><summary>¿Por qué se valida en el navegador y también en el servidor?</summary><p>El navegador ayuda a la persona con errores inmediatos, pero no es seguridad: se puede saltar. El servidor protege, porque revisa todo lo que llega con la misma regla.</p></details><details><summary>¿Por qué <code>contacto-api</code> no guarda los mensajes en una base de datos?</summary><p>Porque guardar datos personales agrega obligaciones y un estado que restaurar. Minimizar es más seguro: se reenvía el mensaje y no se conserva más de lo necesario. La base de datos llega en el peldaño 4.</p></details><details><summary>¿Por qué en una migración entre líneas el cambio de <code>factory_id</code> es el último paso?</summary><p>Si algo falla antes, el producto sigue en su línea de origen sin efectos. Y si falla después, un rollback restaura el release y el registro vuelve a decir <code>static-web</code>.</p></details><details><summary>¿Cuál es el criterio de éxito de la migración M-0050?</summary><p>Que el sitio publicado sea idéntico antes y después, comparado página por página. Si el visitante nota algo, falló.</p></details><details><summary>¿Qué tres condiciones exige la fábrica para pasar a full-stack?</summary><p>Las diez pruebas de aceptación pasando juntas, el conjunto fijo de tareas sin empeorar y una restauración (rollback y copias de seguridad) probada en el último mes.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un adaptador (<i>adapter</i>) de Astro y qué cambia entre generar un sitio estático y renderizar bajo demanda?<small>Pista: busca «Astro on-demand rendering adapter».</small></li><li>¿Qué algoritmos implementan el límite de frecuencia, como el cubo de fichas (<i>token bucket</i>) y la ventana deslizante, y en qué se diferencian?<small>Pista: busca «token bucket sliding window rate limiting».</small></li><li>¿Qué es CORS y por qué el navegador bloquea que una página llame a una API de otro origen sin permiso?<small>Pista: busca «CORS MDN».</small></li><li>¿Qué es un esquema de Zod y en qué se parece a un JSON Schema?<small>Pista: busca «Zod schema validation TypeScript».</small></li><li>¿Qué límites tiene un campo trampa frente a bots más sofisticados?<small>Pista: busca «honeypot field form spam».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.astro.build/en/guides/cms/" target="_blank" rel="noopener">Astro: CMS para tu sitio <small>guía, en inglés</small></a><a class="vid" href="https://docs.astro.build/en/guides/content-collections/" target="_blank" rel="noopener">Astro: colecciones de contenido <small>guía, en inglés</small></a><a class="vid" href="https://keystatic.com/docs/installation-astro" target="_blank" rel="noopener">Keystatic con Astro <small>documentación, en inglés</small></a><a class="vid" href="https://decapcms.org/docs/intro/" target="_blank" rel="noopener">Decap CMS: introducción <small>documentación, en inglés</small></a><a class="vid" href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation" target="_blank" rel="noopener">Validación de formularios (MDN) <small>guía, en inglés</small></a><a class="vid" href="https://www.w3.org/WAI/tutorials/forms/" target="_blank" rel="noopener">Formularios accesibles (W3C WAI) <small>tutorial, en inglés</small></a><a class="vid" href="https://playwright.dev/python/docs/intro" target="_blank" rel="noopener">Playwright para Python <small>documentación, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector('[id="22-lab-1"] '+s);
+  const PRUEBAS=['Crear el sitio y publicar en staging','Incorporar un repo sin modificarlo','Actualizar una sección y conservar el resto','Enlace roto: una sola misión','Actualizar una dependencia con lockfile','Despliegue defectuoso y rollback','Reiniciar el worker sin duplicar','Denegar herramienta, secreto y despliegue','Agotar el presupuesto y cancelar','Dos misiones concurrentes'];
+  const R=[
+    {n:'1 Estático',l:'static-web',riesgo:'Un enlace roto o una página fea. Se arregla cambiando un puntero.',
+     ag:['product-analyst','repository-analyst','designer','static-web-developer','qa-reviewer','maintenance-analyst'],
+     sk:['static-web','git-workflow','accessibility','seo','repo-analysis','testing'],
+     ga:['build','navegación','enlaces internos','sin secretos','auditoría de dependencias','revisión del diff','accesibilidad','smoke de staging'],
+     pl:['astro-corporativo']},
+    {n:'2 Contenido',l:'content-web',riesgo:'Contenido inválido y permisos de edición demasiado amplios.',
+     ag:['content-modeler'],sk:['content-modeling','cms-config'],ga:['esquema de contenido','el CMS solo toca content/'],pl:['astro-contenido']},
+    {n:'3 Interactivo',l:'content-web',riesgo:'Datos personales mal tratados y abuso del formulario.',
+     ag:['interactive-developer'],sk:['forms-validation','api-contract'],ga:['validación en servidor','prueba de formulario (Playwright)','revisión de datos personales'],pl:['formulario-contacto']},
+    {n:'4 Full-stack',l:'web-app (cap. 23)',riesgo:'Datos perdidos o filtrados y migraciones que no se deshacen.',
+     ag:['web-architect','data-engineer','backend-developer','frontend-developer'],sk:['db-migrations','fastify-service','auth-roles'],ga:['prueba de contrato','migración reversible','pruebas de autenticación','vista previa por cambio'],pl:['web-app-fullstack']},
+    {n:'5 Empresarial',l:'no se construye aquí',riesgo:'Permisos mal repartidos e integraciones frágiles.',ag:[],sk:[],ga:[],pl:[]},
+    {n:'6 Distribuido',l:'no se construye aquí',riesgo:'Fallas en cadena y estados inconsistentes.',ag:[],sk:[],ga:[],pl:[]}];
+  $('#c22l1-t10').innerHTML=PRUEBAS.map((t,i)=>'<label><input type="checkbox" class="c22l1-pr" data-i="'+i+'"> '+(i+1)+'. '+t+'</label>').join('');
+  const prs=()=>[...document.querySelectorAll('[id="22-lab-1"] .c22l1-pr')];
+  function cum(p,k){const a=[];for(let i=0;i<p;i++)R[i][k].forEach(x=>a.push([x,i===p-1]));return a;}
+  function pintar(){
+    let p=+$('#c22l1-p').value;$('#c22l1-vp').textContent=p+' · '+R[p-1].n.slice(2);
+    const n10=prs().filter(x=>x.checked).length,fijo=$('#c22l1-fijo').checked,rest=$('#c22l1-rest').checked;
+    const abierto=n10===10&&fijo&&rest;let tope=p,cerrado=false;
+    if(p>=4&&!abierto){tope=3;cerrado=true;}
+    const cat=[['Agentes','ag'],['Skills','sk'],['Puertas de calidad','ga'],['Plantillas','pl']];
+    let tot=0,nue=0;
+    $('#c22l1-g').innerHTML=cat.map(([t,k])=>{const L=cum(tope,k);tot+=L.length;nue+=L.filter(x=>x[1]).length;
+      return '<div class="c22l1-c"><h4>'+t+' · '+L.length+'</h4><ul>'+(L.length?L.map(x=>'<li class="'+(x[1]?'n':'')+'">'+x[0]+'</li>').join(''):'<li>—</li>')+'</ul></div>';}).join('');
+    const r=R[tope-1];
+    let msg='<span class="big">Peldaño '+tope+' · línea '+r.l+' · piezas de la plataforma que cambian: 0</span>';
+    if(cerrado){const f=[];if(n10<10)f.push('las diez pruebas de aceptación ('+n10+' de 10)');if(!fijo)f.push('el conjunto fijo de tareas');if(!rest)f.push('la restauración probada');
+      msg+='<span class="warn">La fábrica cierra el peldaño '+p+': faltan '+f.join(', ')+'. Mientras tanto se muestra el peldaño 3, el más alto al que puedes subir. Subir de peldaño es un cambio de privilegios de toda la fábrica y lo decide una persona con evidencia.</span>';}
+    else if(p>=5){msg+='<span>Estos peldaños se nombran, pero no se construyen en este curso. Se sumarían roles, integraciones, reglas de negocio, servicios y eventos, cada uno con sus agentes, skills y puertas.</span>';}
+    msg+='<span>Resaltado en verde, lo que agrega este peldaño (<b>'+nue+'</b> piezas nuevas de <b>'+tot+'</b> en total). Riesgo nuevo que trae: '+r.riesgo+'</span>';
+    if(p<=3&&!cerrado)msg+='<span>Todo esto vive en <code>factories/'+r.l.split(' ')[0]+'/</code> y en los registros. El plano de control, la puerta de modelos y los releases siguen iguales.</span>';
+    $('#c22l1-out').innerHTML=msg;
+  }
+  $('#c22l1-p').addEventListener('input',pintar);
+  [...prs(),$('#c22l1-fijo'),$('#c22l1-rest')].forEach(c=>c.addEventListener('change',pintar));
+  $('#c22l1-todo').addEventListener('click',()=>{[...prs(),$('#c22l1-fijo'),$('#c22l1-rest')].forEach(c=>c.checked=true);pintar();});
+  pintar();
+})();
+</script>
+</body>
+</html>

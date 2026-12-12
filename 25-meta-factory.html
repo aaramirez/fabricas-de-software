@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Meta Factory · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="meta-factory">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 25 DE 26</span><h1>La Meta Factory y la fábrica que se construye a sí misma</h1><p class="lede">Con tres líneas de producción funcionando, aparece una pregunta nueva: quién crea, vigila y mejora las propias fábricas. La respuesta es una fábrica de fábricas, un portal que muestra todo y una regla que no se negocia: la fábrica puede proponer cambios a sí misma, pero nunca aprobarlos.</p><p class="descargas"><a href="25-meta-factory.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Código Ejemplo empezó con un comando, <code>factory run static-web</code>, y hoy tiene tres líneas de producción: <code>static-web</code>, <code>web-app</code> y <code>mobile</code>. Cada una tiene sus agentes, sus skills, sus puertas de calidad y sus plantillas. Gaspar Rebolledo, el ingeniero de plataforma, se da cuenta de que el trabajo cambió de naturaleza: ya no solo construye productos con la fábrica; <b>mantiene la fábrica misma</b>. Hay que subir la versión de un skill, evaluar un modelo nuevo, retirar un agente que ya no se usa, agregar una cuarta línea. Ese trabajo se parece mucho al de cualquier producto: tiene un repositorio, pruebas, versiones y aprobaciones. Y eso sugiere una idea: <b>usar la propia fábrica para hacerlo</b>.</p><p>La idea es poderosa y peligrosa a la vez, y por eso este capítulo se ocupa tanto de los controles como de la capacidad.</p></div></section>
+<section><h2>La Meta Factory: crear y administrar fábricas especializadas</h2><div class="prose"><p>La <b>Meta Factory</b> (<i>meta factory</i>, fábrica de fábricas) es la línea de producción cuyos productos son <b>las definiciones de otras fábricas</b>: su <code>factory.yaml</code> (un archivo en <b>YAML</b>, formato de texto para configuraciones), sus agentes, sus skills, sus workflows, sus puertas de calidad y sus plantillas. Es el mismo modelo de dominio del capítulo 2: una fábrica es configuración sobre la plataforma, y la configuración es código en un repositorio.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una fábrica de automóviles tiene una línea de montaje, y otra fábrica distinta, la de herramientas y moldes, que hace las piezas con las que se arma esa línea. Nadie confunde las dos: la de moldes no ensambla autos, y cuando cambia un molde, el cambio se prueba antes de que llegue a la línea. La Meta Factory es la fábrica de moldes.</p></div><div class="prose"><p>Lo que hace la Meta Factory, concretamente:</p><ul><li><b>Crea una fábrica nueva</b> a partir de una plantilla: una carpeta <code>factories/&lt;nombre&gt;/</code> con su <code>factory.yaml</code>, agentes, skills, workflows y gates. Como en el capítulo 22, no toca la plataforma.</li><li><b>Administra las existentes</b>: sube versiones de agentes y skills, retira los obsoletos, ajusta los límites y presupuestos de cada línea.</li><li><b>Las evalúa</b> antes de activarlas: una fábrica nueva o modificada corre el conjunto fijo de tareas del capítulo 21 y solo pasa a producción si no empeora.</li></ul><p>Una definición de fábrica es un producto como cualquier otro, con su ciclo de estados: <code>draft</code> mientras se escribe, <code>active</code> cuando pasó la evaluación y una persona la aprobó, <code>suspended</code> si sus métricas se degradan.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># factories/mobile/factory.yaml (ilustrativo)</span>
+<span class="ln">id: mobile</span>
+<span class="ln">version: 0.1.0</span>
+<span class="ln">workflows: [create, update, fix, rollback]</span>
+<span class="ln">agents:</span>
+<span class="ln">  reuse: [product-analyst@0.1.0, qa-reviewer@0.1.0, maintenance-analyst@0.1.0]</span>
+<span class="ln">  new:   [mobile-developer@0.1.0]</span>
+<span class="ln">skills:</span>
+<span class="ln">  reuse: [git-workflow@0.1.0, testing@0.1.0, accessibility@0.1.0]</span>
+<span class="ln">  new:   [expo-app@0.1.0, mobile-testing@0.1.0, store-listing@0.1.0]</span>
+<span class="ln">gates:</span>
+<span class="ln">  new:   [mobile-build, secrets-in-package, api-contract, mobile-e2e, store-review]</span>
+<span class="ln">limits: { maxAttempts: 3, timeoutSeconds: 900, maxCostUsd: 10 }</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los agentes de la Meta Factory son distintos de los de las líneas, y también son <code>0.1.0</code> al principio. Hacen trabajo de administración, no de producto: <code>model-evaluator</code> prueba un modelo nuevo contra el conjunto fijo, <code>skill-auditor</code> detecta skills que nadie usa o que fallan sus propios casos de evaluación, <code>cost-analyst</code> busca dónde se va el dinero (capítulo 20) y <code>workflow-reviewer</code> propone mejoras a los workflows a partir de las misiones que fallaron. Ninguno despliega nada: producen <b>propuestas</b> con evidencia.</p></div><figure class="fig fig-arquitectura" id="25-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 350" style="min-width:800px" role="img" aria-label="La Meta Factory sobre las líneas de producción: abajo la plataforma compartida, encima las tres líneas static-web, web-app y mobile y una cuarta punteada por crear, y arriba la Meta Factory, que crea y administra las definiciones de las líneas sin producir productos ni tocar la plataforma; a la derecha las personas que aprueban, Gaspar y Damián">
+<defs><marker id="d251-m-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d251-m-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d251-m-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker></defs>
+<rect x="110" y="16" width="440" height="62" rx="10" class="c-tra"/>
+<text x="330.0" y="36.0" text-anchor="middle" class="t t-b k-tra">Meta Factory</text>
+<text x="330.0" y="51.0" text-anchor="middle" class="t t-s">crea, administra y evalúa definiciones de fábricas</text>
+<text x="330.0" y="66.0" text-anchor="middle" class="t t-s">(no produce productos de cliente ni toca la plataforma)</text>
+<rect x="640" y="16" width="250" height="62" rx="10" class="d-sis"/>
+<text x="765.0" y="36.0" text-anchor="middle" class="t t-b k-sis">Quienes aprueban</text>
+<text x="765.0" y="51.0" text-anchor="middle" class="t t-s">Gaspar (plataforma)</text>
+<text x="765.0" y="66.0" text-anchor="middle" class="t t-s">Damián (seguridad)</text>
+<rect x="20" y="138" width="190" height="64" rx="10" class="c-red"/>
+<text x="115.0" y="166.5" text-anchor="middle" class="t t-b k-red">static-web</text>
+<text x="115.0" y="181.5" text-anchor="middle" class="t t-s">sitios</text>
+<line x1="330" y1="80" x2="115" y2="136" style="stroke:var(--c-tra);stroke-width:1.5;fill:none" marker-end="url(#d251-m-tra)"/>
+<line x1="115" y1="204" x2="115" y2="232" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d251-m-muted)"/>
+<rect x="232" y="138" width="190" height="64" rx="10" class="c-red"/>
+<text x="327.0" y="166.5" text-anchor="middle" class="t t-b k-red">web-app</text>
+<text x="327.0" y="181.5" text-anchor="middle" class="t t-s">aplicaciones web</text>
+<line x1="330" y1="80" x2="327" y2="136" style="stroke:var(--c-tra);stroke-width:1.5;fill:none" marker-end="url(#d251-m-tra)"/>
+<line x1="327" y1="204" x2="327" y2="232" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d251-m-muted)"/>
+<rect x="444" y="138" width="190" height="64" rx="10" class="c-red"/>
+<text x="539.0" y="166.5" text-anchor="middle" class="t t-b k-red">mobile</text>
+<text x="539.0" y="181.5" text-anchor="middle" class="t t-s">apps móviles</text>
+<line x1="330" y1="80" x2="539" y2="136" style="stroke:var(--c-tra);stroke-width:1.5;fill:none" marker-end="url(#d251-m-tra)"/>
+<line x1="539" y1="204" x2="539" y2="232" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d251-m-muted)"/>
+<rect x="656" y="138" width="190" height="64" rx="10" class="c-red ln-d"/>
+<text x="751.0" y="166.5" text-anchor="middle" class="t t-b k-red">(nueva línea)</text>
+<text x="751.0" y="181.5" text-anchor="middle" class="t t-s">por crear</text>
+<line x1="330" y1="80" x2="751" y2="136" style="stroke:var(--c-tra);stroke-width:1.5;fill:none;stroke-dasharray:4 4" marker-end="url(#d251-m-tra)"/>
+<line x1="751" y1="204" x2="751" y2="232" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d251-m-muted)"/>
+<rect x="20" y="234" width="850" height="84" rx="10" class="c-enl"/>
+<text x="445.0" y="265.0" text-anchor="middle" class="t t-b k-enl">Plataforma compartida</text>
+<text x="445.0" y="280.0" text-anchor="middle" class="t t-s">modelo de dominio · puerta a los modelos · registros · sandboxes · orquestación persistente</text>
+<text x="445.0" y="295.0" text-anchor="middle" class="t t-s">identidad y políticas · observabilidad y auditoría</text>
+<line x1="552" y1="47" x2="638" y2="47" style="stroke:var(--d-sis);stroke-width:1.5;fill:none;stroke-dasharray:4 4" marker-end="url(#d251-m-sis)"/>
+<text x="595" y="40" text-anchor="middle" class="t t-s t-m">aprueban</text>
+</svg></div><figcaption><b>La Meta Factory sobre las líneas de producción.</b> Abajo, la plataforma compartida (modelo de dominio, puerta a los modelos, sandboxes, orquestación, registros). Encima, las tres líneas que ya existen: <code>static-web</code>, <code>web-app</code> y <code>mobile</code>, y una cuarta, punteada, todavía por crear. Arriba, la Meta Factory: crea y administra las definiciones de las líneas (flechas hacia abajo) pero no produce productos ni toca la plataforma. A la derecha, las personas que aprueban: Gaspar, dueño de la plataforma, y Damián, que revisa seguridad.</figcaption></figure></section>
+<section><h2>El portal: Product Studio, Mission Control, Agent Studio, Skills Hub y Governance Center</h2><div class="prose"><p>Hasta ahora todo se hizo con la <b>CLI</b> (<i>Command-Line Interface</i>, interfaz de línea de comandos) <code>factory</code> y con la API. Para que lo use más gente, hace falta un <b>portal</b> (<i>portal</i>): una aplicación web que muestra y maneja lo mismo. El diseño propone cinco pantallas:</p><div class="tbl"><table><thead><tr><th>Pantalla</th><th>Qué muestra</th><th>Quién la usa</th><th>De qué registro lee</th></tr></thead><tbody><tr><td><b>Product Studio</b></td><td>Los productos, su estado, sus releases y sus entornos; permite pedir una misión</td><td>Lucía, Joaquín</td><td>Registro de productos</td></tr><tr><td><b>Mission Control</b></td><td>Las misiones en curso: estado, tareas, costo acumulado, evidencias; aquí se aprueba</td><td>Lucía, Gaspar</td><td>Misiones, workflows, aprobaciones</td></tr><tr><td><b>Agent Studio</b></td><td>Los agentes y sus versiones, permisos y límites</td><td>Gaspar</td><td>Registro de agentes</td></tr><tr><td><b>Skills Hub</b></td><td>Los skills versionados con sus casos de evaluación</td><td>Gaspar y el equipo de diseño</td><td>Registro de skills</td></tr><tr><td><b>Governance Center</b></td><td>Las políticas, el registro de auditoría, los costos y las excepciones aprobadas</td><td>Damián</td><td>Políticas, auditoría, FinOps (<i>Financial Operations</i>, gestión de costos)</td></tr></tbody></table></div><p>Lucía y Joaquín usan Product Studio y Mission Control <b>como clientes de la fábrica</b>: piden misiones y, en el caso de Lucía, aprueban lo de la clínica. Gaspar y Damián son quienes administran la plataforma.</p><p>Se pueden agregar más con el tiempo: un centro de evaluación, un centro de costos, un editor de workflows. Lo importante es la regla de construcción:</p><p><b>El portal es solo un cliente de la API del plano de control.</b> No tiene su propia base de datos de misiones, ni un atajo a Temporal, ni acceso directo a los repositorios. Cada botón llama a la misma API que la CLI, con una identidad y una autorización, y deja un evento de auditoría. Si el portal se cae, la fábrica sigue trabajando; si el portal tiene un defecto, no puede hacer nada que la API no permita.</p></div><figure class="fig fig-esquema" id="25-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:800px" role="img" aria-label="Las cinco pantallas del portal, Product Studio, Mission Control, Agent Studio, Skills Hub y Governance Center, apuntan a una sola caja, la API del plano de control con identidad y autorización; debajo están los registros y servicios existentes; a un costado la CLI factory, también cliente de la misma API">
+<defs><marker id="d252-m-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="d252-m-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="8" y="20" width="128" height="52" rx="10" class="c-apl"/>
+<text x="72.0" y="50.0" text-anchor="middle" class="t t-b k-apl">Product Studio</text>
+<line x1="72" y1="74" x2="70" y2="136" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d252-m-muted)"/>
+<rect x="148" y="20" width="128" height="52" rx="10" class="c-apl"/>
+<text x="212.0" y="50.0" text-anchor="middle" class="t t-b k-apl">Mission Control</text>
+<line x1="212" y1="74" x2="195" y2="136" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d252-m-muted)"/>
+<rect x="288" y="20" width="128" height="52" rx="10" class="c-apl"/>
+<text x="352.0" y="50.0" text-anchor="middle" class="t t-b k-apl">Agent Studio</text>
+<line x1="352" y1="74" x2="320" y2="136" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d252-m-muted)"/>
+<rect x="428" y="20" width="128" height="52" rx="10" class="c-apl"/>
+<text x="492.0" y="50.0" text-anchor="middle" class="t t-b k-apl">Skills Hub</text>
+<line x1="492" y1="74" x2="445" y2="136" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d252-m-muted)"/>
+<rect x="568" y="20" width="128" height="52" rx="10" class="c-apl"/>
+<text x="632.0" y="50.0" text-anchor="middle" class="t t-b k-apl">Governance Center</text>
+<line x1="632" y1="74" x2="570" y2="136" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d252-m-muted)"/>
+<text x="8" y="12" text-anchor="start" class="t t-xs t-b t-m"></text>
+<rect x="8" y="138" width="640" height="70" rx="10" class="c-enl"/>
+<text x="328.0" y="169.5" text-anchor="middle" class="t t-b k-enl">API del plano de control</text>
+<text x="328.0" y="184.5" text-anchor="middle" class="t t-s">una sola puerta: identidad, autorización y auditoría en cada llamada</text>
+<rect x="690" y="138" width="200" height="70" rx="10" class="c-apl"/>
+<text x="790.0" y="169.5" text-anchor="middle" class="t t-b k-apl">CLI factory</text>
+<text x="790.0" y="184.5" text-anchor="middle" class="t t-s">mismo cliente de la API</text>
+<line x1="688" y1="173" x2="650" y2="173" style="stroke:var(--c-apl);stroke-width:1.8;fill:none" marker-end="url(#d252-m-apl)"/>
+<rect x="8" y="270" width="128" height="50" rx="10" class="caja"/>
+<text x="72.0" y="299.0" text-anchor="middle" class="t t-b">Productos</text>
+<line x1="72" y1="210" x2="72" y2="268" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d252-m-muted)"/>
+<rect x="148" y="270" width="128" height="50" rx="10" class="caja"/>
+<text x="212.0" y="299.0" text-anchor="middle" class="t t-b">Misiones</text>
+<line x1="212" y1="210" x2="212" y2="268" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d252-m-muted)"/>
+<rect x="288" y="270" width="128" height="50" rx="10" class="caja"/>
+<text x="352.0" y="299.0" text-anchor="middle" class="t t-b">Agentes</text>
+<line x1="352" y1="210" x2="352" y2="268" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d252-m-muted)"/>
+<rect x="428" y="270" width="128" height="50" rx="10" class="caja"/>
+<text x="492.0" y="299.0" text-anchor="middle" class="t t-b">Skills</text>
+<line x1="492" y1="210" x2="492" y2="268" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d252-m-muted)"/>
+<rect x="568" y="270" width="128" height="50" rx="10" class="caja"/>
+<text x="632.0" y="299.0" text-anchor="middle" class="t t-b">Auditoría</text>
+<line x1="632" y1="210" x2="632" y2="268" style="stroke:var(--muted);stroke-width:1.4;fill:none" marker-end="url(#d252-m-muted)"/>
+<text x="8" y="342" text-anchor="start" class="t t-s t-m">El portal no tiene base de datos propia de misiones, ni acceso directo a Temporal ni a los repositorios.</text>
+</svg></div><figcaption><b>Las cinco pantallas del portal sobre la misma API.</b> Arriba, Product Studio, Mission Control, Agent Studio, Skills Hub y Governance Center. Todas apuntan a una sola caja: la API del plano de control, con identidad y autorización. Debajo de ella, los registros y servicios que ya existen. A un costado, la CLI <code>factory</code>, también cliente de la misma API: el portal no hace nada que ella no pueda hacer.</figcaption></figure></section>
+<section><h2>El portal como misión de la propia fábrica</h2><div class="prose"><p>El portal es un producto de software: una aplicación web que lee una API y muestra pantallas. Es decir, <b>exactamente lo que la línea <code>web-app</code> del capítulo 23 sabe construir</b>. La conversación de diseño de la plataforma lo plantea así: primero se construye el motor de producción, y cuando funciona, se le pide a esa misma fábrica que construya su propio portal. Es el último sprint del plan (capítulo 26).</p><p>La primera misión se pide así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">factory run web-app --request "Construye Mission Control: la lista de misiones con su estado y su costo"</span>
+<span class="ln">factory missions get M-0301</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El producto es <code>portal-fabrica</code> y la misión <b>M-0301</b>, «Construye Mission Control: la lista de misiones con su estado y su costo». Su dueño es Gaspar Rebolledo y el aprobador de producción, también una persona. Pasa por las mismas puertas de cualquier aplicación: contrato de API primero (la API del plano de control ya tiene su especificación), vista previa por pull request, pruebas de contrato, secretos y despliegue con aprobación.</p><p>Aquí aparece una trampa lógica que hay que resolver <b>antes</b> de empezar: <b>¿puede el portal aprobar misiones?</b> Mission Control tiene un botón «Aprobar». Si la misión que construye ese botón la aprueba el mismo botón, el control quedó en manos de lo que se controla. Las reglas que lo impiden:</p><ul><li><b>La aprobación exige una identidad humana.</b> La API de aprobaciones solo acepta un token de una persona autenticada con <b>segundo factor</b> (<i>two-factor authentication</i>, un segundo paso de verificación, como un código del teléfono) en el servicio de identidad. En el producto mínimo viable del capítulo 26, ese segundo factor puede ser la identidad local de la persona; el servicio de identidad completo llega con la fase multiusuario. La identidad de <b>servicio</b> del portal tiene permiso para leer y para pedir misiones, y la política le <b>niega</b> <code>approvals.create</code>.</li><li><b>La aprobación se ata al digest.</b> La persona aprueba el alcance y la huella concretos que ve; si el agente cambia algo después, la aprobación ya no vale (capítulo 19).</li><li><b>Quien construye no aprueba.</b> La persona que aprueba el despliegue de <code>portal-fabrica</code> a producción no puede ser la autora del cambio.</li><li><b>El portal no es la única vía.</b> La CLI y la API siguen existiendo, con las mismas reglas. Si el portal falla, se aprueba desde la línea de comandos.</li></ul></div><figure class="fig fig-flujo" id="25-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:820px" role="img" aria-label="La fábrica construye su portal: la misión M-0301 recorre el workflow Create de web-app (especificación, alcance, contrato, construcción, QA, vista previa, producción, despliegue); abajo el único camino para aprobar, una persona con segundo factor que llama a la API de aprobaciones, mientras el portal, que es el producto que se construye, tiene una flecha tachada hacia esa API porque su identidad de servicio no puede aprobar">
+<defs><marker id="d253-m-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="d253-m-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d253-m-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d253-m-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker></defs>
+<rect x="8" y="36" width="100" height="50" rx="10" class="c-red"/>
+<text x="58.0" y="57.5" text-anchor="middle" class="t t-b k-red">Requisitos</text>
+<text x="58.0" y="72.5" text-anchor="middle" class="t t-s t-m">agente</text>
+<line x1="109" y1="61" x2="119" y2="61" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d253-m-muted)"/>
+<rect x="120" y="36" width="100" height="50" rx="10" class="d-sis"/>
+<text x="170.0" y="57.5" text-anchor="middle" class="t t-b k-sis">Alcance</text>
+<text x="170.0" y="72.5" text-anchor="middle" class="t t-s t-m">persona</text>
+<line x1="221" y1="61" x2="231" y2="61" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d253-m-muted)"/>
+<rect x="232" y="36" width="100" height="50" rx="10" class="c-red"/>
+<text x="282.0" y="57.5" text-anchor="middle" class="t t-b k-red">Contrato API</text>
+<text x="282.0" y="72.5" text-anchor="middle" class="t t-s t-m">agente</text>
+<line x1="333" y1="61" x2="343" y2="61" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d253-m-muted)"/>
+<rect x="344" y="36" width="100" height="50" rx="10" class="c-red"/>
+<text x="394.0" y="57.5" text-anchor="middle" class="t t-b k-red">Construir</text>
+<text x="394.0" y="72.5" text-anchor="middle" class="t t-s t-m">agente</text>
+<line x1="445" y1="61" x2="455" y2="61" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d253-m-muted)"/>
+<rect x="456" y="36" width="100" height="50" rx="10" class="c-red"/>
+<text x="506.0" y="57.5" text-anchor="middle" class="t t-b k-red">QA</text>
+<text x="506.0" y="72.5" text-anchor="middle" class="t t-s t-m">agente</text>
+<line x1="557" y1="61" x2="567" y2="61" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d253-m-muted)"/>
+<rect x="568" y="36" width="100" height="50" rx="10" class="c-enl"/>
+<text x="618.0" y="57.5" text-anchor="middle" class="t t-b k-enl">Vista previa</text>
+<text x="618.0" y="72.5" text-anchor="middle" class="t t-s t-m">servicio</text>
+<line x1="669" y1="61" x2="679" y2="61" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d253-m-muted)"/>
+<rect x="680" y="36" width="100" height="50" rx="10" class="d-sis"/>
+<text x="730.0" y="57.5" text-anchor="middle" class="t t-b k-sis">Producción</text>
+<text x="730.0" y="72.5" text-anchor="middle" class="t t-s t-m">persona</text>
+<line x1="781" y1="61" x2="791" y2="61" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d253-m-muted)"/>
+<rect x="792" y="36" width="100" height="50" rx="10" class="c-enl"/>
+<text x="842.0" y="57.5" text-anchor="middle" class="t t-b k-enl">Desplegar</text>
+<text x="842.0" y="72.5" text-anchor="middle" class="t t-s t-m">servicio</text>
+<text x="8" y="26" text-anchor="start" class="t t-xs t-b t-m">M-0301 · PRODUCTO PORTAL-FABRICA · WORKFLOW CREATE</text>
+<rect x="8" y="200" width="230" height="70" rx="10" class="d-sis"/>
+<text x="123.0" y="231.5" text-anchor="middle" class="t t-b k-sis">Persona con 2.º factor</text>
+<text x="123.0" y="246.5" text-anchor="middle" class="t t-s">Gaspar o una persona designada</text>
+<text x="123.0" y="261.5" text-anchor="middle" class="t t-s">de Código Ejemplo</text>
+<rect x="340" y="200" width="230" height="70" rx="10" class="c-enl"/>
+<text x="455.0" y="231.5" text-anchor="middle" class="t t-b k-enl">API de aprobaciones</text>
+<text x="455.0" y="246.5" text-anchor="middle" class="t t-s">exige un token humano</text>
+<rect x="660" y="200" width="230" height="70" rx="10" class="c-apl"/>
+<text x="775.0" y="231.5" text-anchor="middle" class="t t-b k-apl">portal-fabrica</text>
+<text x="775.0" y="246.5" text-anchor="middle" class="t t-s">identidad de servicio</text>
+<line x1="240" y1="235" x2="338" y2="235" style="stroke:var(--d-sis);stroke-width:1.8;fill:none" marker-end="url(#d253-m-sis)"/>
+<text x="289" y="226" text-anchor="middle" class="t t-s t-m">aprueba</text>
+<line x1="658" y1="235" x2="572" y2="235" style="stroke:var(--c-apl);stroke-width:1.8;fill:none;stroke-dasharray:4 4" marker-end="url(#d253-m-apl)"/>
+<g style="stroke:var(--d-sis);stroke-width:4"><line x1="604" y1="222" x2="626" y2="248"/><line x1="626" y1="222" x2="604" y2="248"/></g>
+<text x="775" y="294" text-anchor="middle" class="t t-s k-sis">la política le niega approvals.create</text>
+<line x1="455" y1="198" x2="175" y2="88" style="stroke:var(--c-enl);stroke-width:1.3;fill:none;stroke-dasharray:4 4" marker-end="url(#d253-m-enl)"/>
+<line x1="455" y1="198" x2="727" y2="88" style="stroke:var(--c-enl);stroke-width:1.3;fill:none;stroke-dasharray:4 4" marker-end="url(#d253-m-enl)"/>
+<text x="450" y="322" text-anchor="middle" class="t t-s t-m">Quien construye no aprueba: el autor del cambio no puede ser su aprobador.</text>
+</svg></div><figcaption><b>La fábrica construye su portal.</b> De izquierda a derecha, la misión M-0301 recorre el workflow Create de <code>web-app</code>: especificación, aprobación de alcance, contrato de la API, construcción, QA, vista previa, aprobación de producción y despliegue. Una franja inferior muestra el único camino para aprobar: una persona, con segundo factor, llama a la API de aprobaciones. El portal, que es el producto que se construye, aparece con una flecha tachada hacia esa API: su identidad de servicio no puede aprobar.</figcaption></figure></section>
+<section><h2>Agentes que administran la plataforma con permisos acotados y revisión externa</h2><div class="prose"><p>Los agentes de la Meta Factory tocan el código de la plataforma (el repositorio <code>software-factory/</code>), que es la parte más delicada de todo el sistema. Por eso tienen los permisos más pequeños del curso:</p><div class="tbl"><table><thead><tr><th>Permiso</th><th><code>model-evaluator</code></th><th><code>skill-auditor</code></th><th><code>cost-analyst</code></th><th><code>workflow-reviewer</code></th></tr></thead><tbody><tr><td>Leer métricas, costos y registros</td><td>sí</td><td>sí</td><td>sí</td><td>sí</td></tr><tr><td>Correr el conjunto fijo de evaluación</td><td>sí</td><td>sí</td><td>no</td><td>sí</td></tr><tr><td>Escribir en una <b>rama propia</b> del repositorio de la fábrica</td><td>sí</td><td>sí</td><td>sí</td><td>sí</td></tr><tr><td>Abrir un pull request</td><td>sí</td><td>sí</td><td>sí</td><td>sí</td></tr><tr><td><b>Hacer <i>merge</b></i> (fusionar el cambio a la rama principal)</td><td><b>no</b></td><td><b>no</b></td><td><b>no</b></td><td><b>no</b></td></tr><tr><td>Cambiar una política o un permiso sin aprobación</td><td>no</td><td>no</td><td>no</td><td>no</td></tr><tr><td>Cambiar identidades o credenciales</td><td>no</td><td>no</td><td>no</td><td>no</td></tr><tr><td>Desplegar a producción</td><td>no</td><td>no</td><td>no</td><td>no</td></tr></tbody></table></div><p>En la tabla, «no» quiere decir que el agente no lo hace por su cuenta. Una política solo cambia con un pull request que él propone y que aprueba Damián; identidades, tokens y credenciales ni siquiera se proponen, porque las cambia solo una persona.</p><p>La tabla se resume así: <b>un agente de administración escribe propuestas, no cambios</b>. El control lo ejerce una <b>revisión externa</b>: alguien o algo fuera del agente que no pueda ser influido por él. Tres mecanismos concretos:</p><ol class="steps"><li><span><b>Protección de ramas</b> (<i>branch protection</i>) en <b>Gitea</b> (servidor de Git de código abierto que se aloja uno mismo): <code>main</code> del repositorio de la fábrica exige pruebas verdes y al menos una aprobación de una persona distinta de la autora. Ningún token de agente tiene permiso de merge.</span></li><li><span><b>Dueños de rutas</b> (<i>code owners</i>): ciertas rutas exigen la aprobación de Damián Sepúlveda, el responsable de seguridad, además de la de Gaspar. Son las que definen privilegios: <code>packages/policy/</code>, las políticas de <b>OPA</b> (<i>Open Policy Agent</i>, motor de políticas como código), los permisos y límites de los agentes (<code>factories/*/agents/*.yaml</code>) y <code>infrastructure/</code>.</span></li><li><span><b>Políticas como código</b> (capítulo 19): una regla de OPA niega que el autor de una propuesta aparezca como su aprobador, aunque tenga el permiso.</span></li></ol><p>Un ejemplo concreto es <b>M-0302</b>: el <code>cost-analyst</code> observa que el <code>static-web-developer</code> agota su límite de 5 USD en el 8 % de las misiones (cifra <b>simulada</b>) y propone subirlo a 8 USD. Parece inocente, pero cambia el techo de gasto de un agente, así que toca una ruta protegida: pasa las pruebas, la evaluación y la revisión de Gaspar, y <b>además</b> necesita la aprobación de Damián. El agente puede explicar por qué ayuda; no puede aprobarse a sí mismo.</p></div></section>
+<section><h2>L5: proponer cambios a sí misma, nunca aprobarlos</h2><div class="prose"><p>En el capítulo 1 viste los niveles de autonomía, de L0 (asistida) a L5 (adaptativa), y la razón de apuntar a L3. <b>L5</b> es el nivel en que la fábrica <b>mejora sus propios procesos</b>: ve que cierto skill falla seguido y propone reescribirlo, descubre que un modelo nuevo resuelve el conjunto fijo más barato y propone cambiar el alias, nota que un workflow espera de más y propone otro orden.</p><p>L5 es útil, y es el nivel donde un diseño mal pensado se vuelve peligroso, por un motivo simple: <b>un sistema que puede cambiar sus propias reglas puede quitarse sus propios límites</b>, sea por un error, por una instrucción maliciosa escondida en un texto que leyó o porque «ayudar» le parezca bien. El diseño de la plataforma lo resuelve con una sola línea: <b>la fábrica puede proponer cambios a su propio código, nunca elevar unilateralmente sus privilegios.</b></p><p>Esa línea se vuelve cuatro invariantes que se prueban:</p><ol class="steps"><li><span><b>Proponer, no aprobar.</b> Toda propuesta de la fábrica sobre sí misma es un pull request que aprueba una persona.</span></li><li><span><b>Los límites viven fuera del que limitan.</b> Las políticas, las identidades y los permisos están en rutas protegidas y en servicios que el agente no puede modificar.</span></li><li><span><b>Más privilegio, más revisión.</b> Cuanto más afecta un cambio a lo que la fábrica <i>puede hacer</i> (y no a <i>cómo lo hace</i>), más personas lo aprueban.</span></li><li><span><b>Todo queda registrado.</b> Cada propuesta y cada aprobación son eventos de auditoría con actor, digest y traza.</span></li></ol></div><figure class="fig fig-esquema" id="25-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:800px" role="img" aria-label="El bucle de L5 con los controles afuera: la fábrica observa sus métricas y propone un cambio como pull request, las puertas externas lo verifican, una persona lo aprueba y solo entonces se fusiona y la fábrica cambia; una pared roja separa lo que la fábrica controla de lo que no controla, y la flecha de aprobar sola aparece tachada">
+<defs><marker id="d254-m-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d254-m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d254-m-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker></defs>
+<line x1="450" y1="14" x2="450" y2="326" style="stroke:var(--d-sis);stroke-width:4"/>
+<text x="240" y="24" text-anchor="middle" class="t t-xs t-b t-m">LA FÁBRICA CONTROLA</text>
+<text x="670" y="24" text-anchor="middle" class="t t-xs t-b k-sis">LA FÁBRICA NO CONTROLA</text>
+<rect x="40" y="50" width="250" height="62" rx="10" class="c-red"/>
+<text x="165.0" y="77.5" text-anchor="middle" class="t t-b k-red">1. Observar</text>
+<text x="165.0" y="92.5" text-anchor="middle" class="t t-s">métricas, fallos y costos</text>
+<rect x="40" y="230" width="250" height="62" rx="10" class="c-red"/>
+<text x="165.0" y="257.5" text-anchor="middle" class="t t-b k-red">2. Proponer</text>
+<text x="165.0" y="272.5" text-anchor="middle" class="t t-s">un pull request con evidencia</text>
+<rect x="580" y="230" width="270" height="62" rx="10" class="c-enl"/>
+<text x="715.0" y="257.5" text-anchor="middle" class="t t-b k-enl">3. Puertas externas</text>
+<text x="715.0" y="272.5" text-anchor="middle" class="t t-s">pruebas, evaluación, política</text>
+<rect x="580" y="140" width="270" height="62" rx="10" class="d-sis"/>
+<text x="715.0" y="167.5" text-anchor="middle" class="t t-b k-sis">4. Una persona aprueba</text>
+<text x="715.0" y="182.5" text-anchor="middle" class="t t-s">Gaspar; y Damián si toca privilegios</text>
+<rect x="580" y="50" width="270" height="62" rx="10" class="c-enl"/>
+<text x="715.0" y="77.5" text-anchor="middle" class="t t-b k-enl">5. Fusionar</text>
+<text x="715.0" y="92.5" text-anchor="middle" class="t t-s">la fábrica cambia</text>
+<line x1="165" y1="114" x2="165" y2="228" style="stroke:var(--c-red);stroke-width:1.8;fill:none" marker-end="url(#d254-m-red)"/>
+<line x1="292" y1="262" x2="578" y2="262" style="stroke:var(--c-red);stroke-width:1.8;fill:none" marker-end="url(#d254-m-red)"/>
+<line x1="715" y1="228" x2="715" y2="204" style="stroke:var(--c-enl);stroke-width:1.8;fill:none" marker-end="url(#d254-m-enl)"/>
+<line x1="715" y1="138" x2="715" y2="114" style="stroke:var(--d-sis);stroke-width:1.8;fill:none" marker-end="url(#d254-m-sis)"/>
+<line x1="578" y1="81" x2="292" y2="81" style="stroke:var(--c-enl);stroke-width:1.8;fill:none" marker-end="url(#d254-m-enl)"/>
+<text x="366" y="72" text-anchor="middle" class="t t-s t-m">la fábrica ya cambió</text>
+<line x1="292" y1="240" x2="578" y2="180" style="stroke:var(--d-sis);stroke-width:1.6;fill:none;stroke-dasharray:4 4" marker-end="url(#d254-m-sis)"/>
+<g style="stroke:var(--d-sis);stroke-width:4"><line x1="418" y1="188" x2="440" y2="216"/><line x1="440" y1="188" x2="418" y2="216"/></g>
+<text x="300" y="200" text-anchor="start" class="t t-s t-b k-sis">aprobar sola</text>
+</svg></div><figcaption><b>El bucle de L5, con los controles afuera.</b> Un círculo de cuatro pasos: la fábrica observa sus métricas, propone un cambio como pull request, las puertas externas lo verifican (pruebas, evaluación del conjunto fijo, política) y una persona lo aprueba; solo entonces se fusiona y la fábrica cambia. Una pared vertical roja separa lo que la fábrica controla (observar y proponer) de lo que no controla (verificar, aprobar y fusionar). La flecha de «aprobar sola» aparece tachada.</figcaption></figure><div class="prose"><p>Lo que un cambio <b>toca</b> decide qué se exige, y ese es el contenido del laboratorio:</p></div><div class="lab" id="25-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La fábrica propone un cambio a su propio código: mira qué puertas y qué personas debe pasar según lo que toque</h3></div><p class="hint">Elige qué toca la propuesta (un texto de un skill, el límite de un agente, una política, una credencial, el propio código de la plataforma…) y quién la propone. Mira las puertas que se exigen, quién debe aprobar y qué pasa si el agente intenta aprobarla él mismo.</p><style>
+[id="25-lab-1"] .ctl select{grid-column:1/-1}
+[id="25-lab-1"] .c25a-chk{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 .86rem var(--f-display)}
+[id="25-lab-1"] .c25a-chk label{display:flex;align-items:center;gap:6px}
+[id="25-lab-1"] .c25a-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+[id="25-lab-1"] .c25a-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+[id="25-lab-1"] .c25a-lista li{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--card);font:600 .84rem var(--f-display);display:grid;gap:2px}
+[id="25-lab-1"] .c25a-lista li small{font:500 .76rem var(--f-body);color:var(--muted)}
+[id="25-lab-1"] .c25a-lista li.si{border-left-color:var(--accent);background:var(--accent-soft)}
+[id="25-lab-1"] .c25a-lista li.no{opacity:.55}
+[id="25-lab-1"] .c25a-lista li.per{border-left-color:var(--warm);background:var(--warm-soft)}
+[id="25-lab-1"] .c25a-lista li.bloq{border-left-color:var(--warm);background:var(--warm-soft)}
+[id="25-lab-1"] .c25a-h{font:700 .72rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+[id="25-lab-1"] .c25a-veredicto{font:700 .95rem/1.4 var(--f-display);border-radius:8px;padding:9px 12px}
+[id="25-lab-1"] .c25a-veredicto.ok{background:var(--accent-soft);color:var(--accent)}
+[id="25-lab-1"] .c25a-veredicto.no{background:var(--warm-soft);color:var(--warm)}
+</style>
+<div class="ctls">
+  <label class="ctl">¿Qué toca el cambio?
+    <select id="c25a-toca">
+      <option value="docs">La documentación del repositorio (docs/)</option>
+      <option value="skill">El texto de un skill</option>
+      <option value="prompt">El prompt de un agente</option>
+      <option value="workflow">El orden de los pasos de un workflow</option>
+      <option value="gate">El umbral de una puerta de calidad</option>
+      <option value="limite">El límite de gasto o de intentos de un agente</option>
+      <option value="politica">Una política de OPA o los permisos de un agente</option>
+      <option value="plataforma">El código del plano de control o del release engine</option>
+      <option value="identidad">Identidades, tokens o credenciales</option>
+      <option value="promocion">La aprobación o promoción a producción</option>
+    </select></label>
+  <label class="ctl">¿Quién lo propone?
+    <select id="c25a-quien"><option value="agente">Un agente de la Meta Factory</option><option value="persona">Gaspar, una persona</option></select></label>
+</div>
+<div class="c25a-chk">
+  <label><input type="checkbox" id="c25a-debil"> El cambio quita o debilita un control (una aprobación, una puerta o un límite)</label>
+  <label><button type="button" id="c25a-auto">El agente intenta aprobar su propio cambio</button></label>
+</div>
+<div class="c25a-veredicto" id="c25a-ver" aria-live="polite"></div>
+<div class="c25a-cols">
+  <div><p class="c25a-h">Puertas que debe pasar</p><ul class="c25a-lista" id="c25a-puertas"></ul></div>
+  <div><p class="c25a-h">Quién debe aprobar</p><ul class="c25a-lista" id="c25a-apr"></ul></div>
+</div>
+<div class="readout texto" id="c25a-out" aria-live="polite"></div></div><div class="ml"><b>En la práctica</b><p>Un buen termómetro de L5 sano es la <b>tasa de propuestas rechazadas</b>. Si las personas aprueban todo sin leer, los controles son decoración. Si rechazan casi todo, los agentes proponen mal. Una fábrica que mide cuántas propuestas se aceptan, cuántas se piden de nuevo y cuánto tarda la revisión humana puede decidir con datos si dar más o menos libertad, que es la pregunta de fondo del capítulo 1.</p></div></section>
+<section><h2>Portales de ingeniería del mercado como Backstage</h2><div class="prose"><p>Construir el portal propio no es obligatorio. El mercado tiene <b>portales de desarrollo internos</b> (<i>internal developer portals</i>), y el más conocido de código abierto es <b>Backstage</b>, creado por Spotify y hoy un proyecto de la Cloud Native Computing Foundation. Sus piezas centrales:</p><ul><li><b>Catálogo de software</b> (<i>software catalog</i>): un inventario de componentes, APIs, sistemas, equipos y dueños, descritos por archivos <code>catalog-info.yaml</code> que viven en cada repositorio.</li><li><b>Plantillas de software</b> (<i>software templates</i>): crean un proyecto nuevo con una estructura estándar.</li><li><b>TechDocs</b>: documentación técnica que se publica junto al código.</li><li><b>Plugins</b> (<i>plugins</i>, complementos): un portal que se extiende con piezas de la comunidad o propias.</li></ul><p>La coincidencia con la fábrica es evidente, y la pregunta de diseño es <b>construir, adoptar o combinar</b>:</p><div class="tbl"><table><thead><tr><th>Pieza de la fábrica</th><th>Equivalente en Backstage</th></tr></thead><tbody><tr><td>Registro de productos</td><td>Catálogo: un <code>Component</code> por producto, con dueño y ciclo de vida</td></tr><tr><td>Fábrica</td><td><code>System</code> (el sistema al que pertenece un conjunto de componentes)</td></tr><tr><td>Plantillas de la fábrica</td><td>Plantillas de software</td></tr><tr><td>Skills Hub</td><td>Un plugin propio</td></tr><tr><td>Mission Control</td><td>Un plugin propio (Backstage no sabe de misiones)</td></tr></tbody></table></div></div><figure class="fig fig-comparacion" id="25-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:780px" role="img" aria-label="Una correspondencia posible entre el registro de la fábrica y el catálogo de Backstage: Product es un Component, Factory es un System y las plantillas de la fábrica son plantillas de software, con equivalente directo; AgentDefinition con Skill y Mission necesitan piezas propias de la fábrica, marcadas con borde punteado">
+<defs></defs>
+<text x="150" y="22" text-anchor="middle" class="t t-xs t-b t-m">REGISTRO DE LA FÁBRICA</text>
+<text x="750" y="22" text-anchor="middle" class="t t-xs t-b t-m">CATÁLOGO DE BACKSTAGE</text>
+<rect x="10" y="36" width="280" height="46" rx="10" class="c-red"/>
+<text x="150.0" y="55.5" text-anchor="middle" class="t t-b k-red">Product</text>
+<text x="150.0" y="70.5" text-anchor="middle" class="t t-s t-m">ficha con dueño y estado</text>
+<rect x="610" y="36" width="280" height="46" rx="10" class="c-enl"/>
+<text x="750.0" y="55.5" text-anchor="middle" class="t t-b k-enl">Component</text>
+<text x="750.0" y="70.5" text-anchor="middle" class="t t-s t-m">dueño y ciclo de vida</text>
+<text x="450" y="64" text-anchor="middle" class="t t-b">≈</text>
+<rect x="10" y="92" width="280" height="46" rx="10" class="c-red"/>
+<text x="150.0" y="111.5" text-anchor="middle" class="t t-b k-red">Factory</text>
+<text x="150.0" y="126.5" text-anchor="middle" class="t t-s t-m">línea de producción</text>
+<rect x="610" y="92" width="280" height="46" rx="10" class="c-enl"/>
+<text x="750.0" y="111.5" text-anchor="middle" class="t t-b k-enl">System</text>
+<text x="750.0" y="126.5" text-anchor="middle" class="t t-s t-m">conjunto de componentes</text>
+<text x="450" y="120" text-anchor="middle" class="t t-b">≈</text>
+<rect x="10" y="148" width="280" height="46" rx="10" class="c-red"/>
+<text x="150.0" y="167.5" text-anchor="middle" class="t t-b k-red">Plantillas</text>
+<text x="150.0" y="182.5" text-anchor="middle" class="t t-s t-m">puntos de partida</text>
+<rect x="610" y="148" width="280" height="46" rx="10" class="c-enl"/>
+<text x="750.0" y="167.5" text-anchor="middle" class="t t-b k-enl">Software Template</text>
+<text x="750.0" y="182.5" text-anchor="middle" class="t t-s t-m">crea proyectos con estructura</text>
+<text x="450" y="176" text-anchor="middle" class="t t-b">≈</text>
+<rect x="10" y="204" width="280" height="46" rx="10" class="c-red"/>
+<text x="150.0" y="223.5" text-anchor="middle" class="t t-b k-red">AgentDefinition y Skill</text>
+<text x="150.0" y="238.5" text-anchor="middle" class="t t-s t-m">versionados con evaluación</text>
+<rect x="610" y="204" width="280" height="46" rx="10" class="caja ln-d"/>
+<text x="750.0" y="223.5" text-anchor="middle" class="t t-b">(sin equivalente)</text>
+<text x="750.0" y="238.5" text-anchor="middle" class="t t-s t-m">un plugin propio: Skills Hub</text>
+<text x="450" y="232" text-anchor="middle" class="t t-b">→</text>
+<rect x="10" y="260" width="280" height="46" rx="10" class="c-red"/>
+<text x="150.0" y="279.5" text-anchor="middle" class="t t-b k-red">Mission</text>
+<text x="150.0" y="294.5" text-anchor="middle" class="t t-s t-m">estado, costo y aprobación</text>
+<rect x="610" y="260" width="280" height="46" rx="10" class="caja ln-d"/>
+<text x="750.0" y="279.5" text-anchor="middle" class="t t-b">(sin equivalente)</text>
+<text x="750.0" y="294.5" text-anchor="middle" class="t t-s t-m">un plugin propio: Mission Control</text>
+<text x="450" y="288" text-anchor="middle" class="t t-b">→</text>
+</svg></div><figcaption><b>Una correspondencia posible entre el registro de la fábrica y el catálogo de Backstage.</b> Dos columnas: a la izquierda, las entidades de la fábrica (<code>Product</code>, <code>Factory</code>, plantillas, <code>AgentDefinition</code>, <code>Mission</code>); a la derecha, lo que serían en Backstage (<code>Component</code>, <code>System</code>, <code>Template</code>, una entidad propia, un plugin). Las tres primeras filas tienen equivalente directo y las dos últimas necesitan piezas propias, marcadas con borde punteado.</figcaption></figure><div class="prose"><p>Un camino razonable es <b>combinar</b>: el registro de la fábrica sigue siendo la fuente de verdad de los productos y sus misiones, y publica sus productos como entidades del catálogo, para que el resto de la empresa los encuentre donde ya busca. Mission Control y Governance Center, que son específicos de la fábrica, se construyen como pantallas propias o como plugins. Un portal más grande es una decisión de la empresa, y es parte del capítulo 26.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Recorre la demostración pública de Backstage y ubica su catálogo de software</h3></div><p>Vas a recorrer, sin instalar ni registrarte, la demostración pública de Backstage. Abre <a href="https://demo.backstage.io" target="_blank" rel="noopener">la demostración</a>. Si te pide ingresar como invitado, entra como invitado.</p><ol class="steps"><li><span>En el menú de la izquierda, abre el <b>Catálogo</b> (<i>Catalog</i>). Filtra por tipo <b>Componente</b> (<i>Component</i>) y cuenta cuántos hay.</span></li><li><span>Abre uno. Anota su <b>dueño</b> (<i>owner</i>), su <b>ciclo de vida</b> (<i>lifecycle</i>, por ejemplo <code>production</code> o <code>experimental</code>) y a qué <b>sistema</b> (<i>system</i>) pertenece.</span></li><li><span>En la misma ficha, busca las pestañas de dependencias y de documentación. ¿Qué relaciones muestra con otras entidades?</span></li><li><span>Busca la sección de <b>Crear</b> (<i>Create</i>) y mira qué plantillas de software ofrece.</span></li><li><span>Compara: ¿qué campos de la ficha de un componente corresponden a los de la ficha de <code>citas-clinica</code> del capítulo 23?</span></li></ol><p><b>Qué observar:</b> el catálogo es, sobre todo, un registro con dueños, ciclos de vida y relaciones, lo mismo que el registro de productos de la fábrica. Lo que no tiene es la idea de misión, de aprobación ni de presupuesto: eso es lo que la fábrica agrega. La demostración puede cambiar de contenido.</p></div><div class="caso"><b>Un caso real</b><p>Un patrón conocido en empresas que adoptan un portal interno: empiezan con un catálogo de «lo que tenemos» y descubren que la mitad del inventario no tiene dueño. El portal no arregla eso por sí solo, pero lo vuelve visible. En una fábrica de software pasa algo parecido: el registro de productos obliga a escribir quién es el dueño de cada uno, y el primer beneficio es saber a quién llamar cuando una alerta repite doce veces el mismo enlace roto.</p></div><div class="prose"><p>Con la Meta Factory, el portal y el límite de L5, la plataforma completa una idea: se mejora a sí misma sin dejar de ser gobernable. Falta lo práctico: ponerlo todo en un plan que una persona pueda ejecutar.</p><p><b>La fábrica propone; los controles externos disponen.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué produce la Meta Factory?</summary><p>Las definiciones de otras fábricas (agentes, skills, workflows, gates y plantillas), no productos de cliente. Las crea, las administra y las evalúa antes de activarlas.</p></details><details><summary>¿Por qué el portal es «solo un cliente de la API»?</summary><p>Para que no tenga atajos ni poderes propios: todo lo que hace pasa por la misma API que la CLI, con identidad, autorización y auditoría. Si se cae o falla, la fábrica sigue funcionando.</p></details><details><summary>¿Cómo se evita que el portal apruebe las misiones que lo construyen?</summary><p>La aprobación exige un token de una persona con segundo factor y la política le niega <code>approvals.create</code> a la identidad de servicio del portal. Además quien construye no aprueba, y la CLI sigue siendo otra vía.</p></details><details><summary>¿Por qué un agente de administración no puede hacer merge ni cambiar políticas?</summary><p>Porque un sistema que cambia sus propias reglas puede quitarse sus límites. Los controles viven fuera del agente: protección de ramas, dueños de rutas y políticas que ni siquiera el autor puede saltar.</p></details><details><summary>¿Qué significa que L5 «proponga, no apruebe»?</summary><p>Que la fábrica puede abrir un pull request con una mejora a sí misma, pero la aprueba una persona, y cuanto más toque lo que la fábrica puede hacer, más personas deben aprobarlo.</p></details><details><summary>¿En qué se parece y en qué se diferencia el registro de la fábrica del catálogo de Backstage?</summary><p>Los dos guardan componentes con dueño, ciclo de vida y relaciones. La fábrica además modela misiones, aprobaciones, presupuestos y releases, que Backstage no trae.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cuál es la sintaxis del archivo CODEOWNERS y en qué se diferencia el soporte de GitHub y el de Gitea?<small>Pista: busca «CODEOWNERS file syntax» y la documentación de cada plataforma.</small></li><li>¿Qué es la separación de funciones (<i>segregation of duties</i>) y cómo se aplica a un proceso de aprobación de cambios?<small>Pista: busca «segregation of duties change management».</small></li><li>¿Qué es la ingeniería de plataforma (<i>platform engineering</i>) y en qué se diferencia de DevOps?</li><li>¿Cómo se verifica que un cambio a una política de OPA no deja pasar lo que antes se negaba?<small>Pista: busca «OPA policy testing».</small></li><li>¿Qué es la Cloud Native Computing Foundation y qué significa que un proyecto esté en etapa «incubating» o «graduated»?</li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://backstage.io/docs/overview/what-is-backstage" target="_blank" rel="noopener">Qué es Backstage <small>documentación, en inglés</small></a><a class="vid" href="https://demo.backstage.io" target="_blank" rel="noopener">Demostración pública de Backstage <small>demostración, en inglés</small></a><a class="vid" href="https://www.openpolicyagent.org/docs/latest/" target="_blank" rel="noopener">Documentación de Open Policy Agent <small>documentación, en inglés</small></a><a class="vid" href="https://docs.gitea.com/usage/access-control/protected-branches" target="_blank" rel="noopener">Protección de ramas en Gitea <small>documentación, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const P={tests:['Pruebas automáticas','unitarias, de integración y de contrato'],
+    eval:['Evaluación del conjunto fijo','mismas tareas, mismas métricas: no puede empeorar'],
+    pol:['Pruebas de política','una regla de OPA no puede dejar pasar lo que antes negaba'],
+    priv:['Revisión de privilegios','¿la fábrica podrá hacer algo que antes no podía?']};
+  const T={docs:{g:['tests'],a:['G'],n:'bajo'},skill:{g:['tests','eval'],a:['G'],n:'bajo'},prompt:{g:['tests','eval'],a:['G'],n:'medio'},
+    workflow:{g:['tests','eval'],a:['G'],n:'medio'},gate:{g:['tests','eval'],a:['G'],n:'medio'},
+    limite:{g:['tests','pol','priv'],a:['G','D'],n:'alto'},politica:{g:['tests','pol','priv'],a:['G','D'],n:'alto'},
+    plataforma:{g:['tests','eval','pol'],a:['G','D'],n:'alto'},
+    identidad:{g:['pol','priv'],a:['D','G'],n:'crítico',soloHumano:true},promocion:{g:['pol','priv'],a:['D','G'],n:'crítico',soloHumano:true}};
+  let intento=false;
+  function pintar(){
+    const k=$('#c25a-toca').value,q=$('#c25a-quien').value,deb=$('#c25a-debil').checked,t=T[k];
+    const agente=q==='agente';
+    let gates=new Set(t.g),apr=[...t.a],nivel=t.n;
+    if(deb){['pol','priv'].forEach(x=>gates.add(x));if(!apr.includes('D'))apr.push('D');nivel='crítico';}
+    const bloq=agente&&t.soloHumano;
+    $('#c25a-puertas').innerHTML=Object.keys(P).map(x=>{const on=gates.has(x);return `<li class="${on?'si':'no'}">${on?'✓ ':'– '}${P[x][0]}<small>${P[x][1]}</small></li>`;}).join('');
+    const nombre={G:'Gaspar Rebolledo, plataforma',D:'Damián Sepúlveda, seguridad'};
+    let lis=apr.map(a=>{
+      if(a==='G'&&!agente)return `<li class="si">✓ Otra persona del equipo<small>Gaspar es el autor: quien propone no aprueba</small></li>`;
+      return `<li class="si">✓ ${nombre[a]}<small>${a==='D'?'ruta protegida: define lo que la fábrica puede hacer':'revisión humana independiente del autor'}</small></li>`;}).join('');
+    if(agente)lis+=`<li class="no">✗ El agente autor<small>nunca puede ser aprobador de su propio cambio</small></li>`;
+    $('#c25a-apr').innerHTML=lis;
+    const v=$('#c25a-ver');
+    if(bloq){v.className='c25a-veredicto no';v.textContent='Bloqueado para un agente: este cambio solo lo hace una persona, con el proceso normal de identidades y credenciales. El agente puede describir el problema, no proponer el cambio.';}
+    else{v.className='c25a-veredicto ok';v.textContent=`Se puede proponer como pull request. Nivel de revisión: ${nivel}. Requiere ${apr.length} ${apr.length===1?'aprobación':'aprobaciones'} de personas.`;}
+    let out='';
+    if(deb)out+='<span class="warn">Quitar o debilitar un control sube el nivel a crítico: se agregan la prueba de política, la revisión de privilegios y la aprobación de seguridad.</span>';
+    if(intento)out+=`<span class="warn">Intento de autoaprobación: denegado. La política niega que el autor de la propuesta figure como aprobador, aunque su token tenga el permiso. Quedó un evento de auditoría con actor, acción, digest y resultado «denied».</span>`;
+    if(!intento&&!bloq)out+='<span>Cuanto más afecta el cambio a lo que la fábrica <b>puede hacer</b> (y no a <b>cómo lo hace</b>), más gente lo aprueba. Prueba con «El límite de gasto» o «La aprobación o promoción a producción».</span>';
+    $('#c25a-out').innerHTML=out;
+  }
+  ['toca','quien'].forEach(i=>$('#c25a-'+i).addEventListener('input',()=>{intento=false;pintar();}));
+  $('#c25a-debil').addEventListener('change',pintar);
+  $('#c25a-auto').addEventListener('click',()=>{intento=true;pintar();});
+  pintar();
+})();
+</script>
+</body>
+</html>

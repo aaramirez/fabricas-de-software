@@ -4,7 +4,7 @@ La plataforma que convierte requerimientos en software probado, publicado y mant
 
 **Ver en línea:** https://aaramirez.github.io/fabricas-de-software/
 
-Este repositorio solo tiene el sitio generado. El curso está en preparación: la tabla de contenido ya está publicada para revisión.
+Este repositorio solo tiene el sitio generado. Curso completo: 26 capítulos con laboratorios interactivos, diagramas y prácticas. Cada capítulo se puede descargar en Markdown, y el curso completo está en `curso-completo.md` (índice para asistentes de IA en `llms.txt`).
 
 | # | Capítulo |
 |---|---|

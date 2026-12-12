@@ -38,7 +38,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section>
   <h2>Cómo usar este curso</h2>
   <div class="prose">
-    <p><b>Estado.</b> El curso está en preparación. La <a href="temario.html">tabla de contenido</a> ya tiene los 26 capítulos con sus secciones y sus laboratorios, y está en revisión.</p>
+    <p><b>Estado.</b> Curso completo: los 26 capítulos tienen sus laboratorios, diagramas y prácticas. Empieza por la <a href="temario.html">tabla de contenido</a> o por el primer capítulo.</p>
     <p><b>Para quién es.</b> Ingenieros y arquitectos que van a construir o dirigir una plataforma de desarrollo con agentes. Conviene programar en TypeScript o Python y conocer Git. El arnés de un agente por dentro está en Cómo construir un arnés; la llamada a un modelo y MCP, en Aplicaciones con IA; CI/CD y la operación, en DevOps.</p>
     <p><b>Cómo está hecho.</b> Una fábrica mínima crece capítulo a capítulo: empieza con un comando que llama a un modelo por una puerta central y termina creando, manteniendo y restaurando productos con aprobación humana, auditoría y costos medidos. Los laboratorios simulan la fábrica en la página: lanzas una misión, cambias una política, un presupuesto o un gate y ves qué agente actúa, qué se bloquea y qué versión queda publicada. Las prácticas corren directo en tu máquina con Node, Python y binarios de un solo archivo, sin Docker. Los productos del mercado aparecen como ejemplos, y las versiones se verifican antes de usarlas.</p>
   </div>
@@ -53,62 +53,62 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <details class="stage" id="parte-1" open><summary><h2><span class="pn">Parte 1</span> La idea de una fábrica</h2><span class="cuenta" data-etapa-cuenta="1"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="de-generar-codigo-a-fabricar"><span class="n">01</span><b>De generar código a fabricar software</b><p>Por qué la unidad de trabajo pasa del código al requerimiento, y qué separa una fábrica de un asistente.</p></div>
-    <div class="mod soon" data-id="modelo-de-dominio"><span class="n">02</span><b>El modelo de dominio: plataforma, fábrica, producto y misión</b><p>Las entidades que todo lo demás usa, sus relaciones y los estados de su ciclo de vida.</p></div>
-    <div class="mod soon" data-id="arquitectura-de-referencia"><span class="n">03</span><b>La arquitectura de referencia y el viaje de una misión</b><p>Las capas de la fábrica, qué guarda cada una y el recorrido de un pedido de punta a punta.</p></div>
+    <a class="mod" data-id="de-generar-codigo-a-fabricar" href="01-de-generar-codigo-a-fabricar.html"><span class="n">01</span><b>De generar código a fabricar software</b><p>Por qué la unidad de trabajo pasa del código al requerimiento, y qué separa una fábrica de un asistente.</p></a>
+    <a class="mod" data-id="modelo-de-dominio" href="02-modelo-de-dominio.html"><span class="n">02</span><b>El modelo de dominio: plataforma, fábrica, producto y misión</b><p>Las entidades que todo lo demás usa, sus relaciones y los estados de su ciclo de vida.</p></a>
+    <a class="mod" data-id="arquitectura-de-referencia" href="03-arquitectura-de-referencia.html"><span class="n">03</span><b>La arquitectura de referencia y el viaje de una misión</b><p>Las capas de la fábrica, qué guarda cada una y el recorrido de un pedido de punta a punta.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-2" open><summary><h2><span class="pn">Parte 2</span> Los cimientos de la plataforma</h2><span class="cuenta" data-etapa-cuenta="2"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="monorepo-y-entorno"><span class="n">04</span><b>El monorepo y el entorno local</b><p>La estructura del repositorio, las herramientas y la prueba de humo del primer sprint.</p></div>
-    <div class="mod soon" data-id="puerta-a-los-modelos"><span class="n">05</span><b>La puerta a los modelos (*model gateway*)</b><p>Todo pasa por una puerta: alias, proveedores, respaldo, presupuestos y registro de costos.</p></div>
-    <div class="mod soon" data-id="plano-de-control"><span class="n">06</span><b>El plano de control: la API de la fábrica</b><p>Productos y misiones por HTTP, idempotencia, la bandeja de salida y la línea de comandos.</p></div>
-    <div class="mod soon" data-id="registros"><span class="n">07</span><b>Los registros: productos, agentes, skills y herramientas</b><p>Todo se registra, se versiona y se configura; nada se codifica dentro del orquestador.</p></div>
+    <a class="mod" data-id="monorepo-y-entorno" href="04-monorepo-y-entorno.html"><span class="n">04</span><b>El monorepo y el entorno local</b><p>La estructura del repositorio, las herramientas y la prueba de humo del primer sprint.</p></a>
+    <a class="mod" data-id="puerta-a-los-modelos" href="05-puerta-a-los-modelos.html"><span class="n">05</span><b>La puerta a los modelos (model gateway)</b><p>Todo pasa por una puerta: alias, proveedores, respaldo, presupuestos y registro de costos.</p></a>
+    <a class="mod" data-id="plano-de-control" href="06-plano-de-control.html"><span class="n">06</span><b>El plano de control: la API de la fábrica</b><p>Productos y misiones por HTTP, idempotencia, la bandeja de salida y la línea de comandos.</p></a>
+    <a class="mod" data-id="registros" href="07-registros.html"><span class="n">07</span><b>Los registros: productos, agentes, skills y herramientas</b><p>Todo se registra, se versiona y se configura; nada se codifica dentro del orquestador.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-3" open><summary><h2><span class="pn">Parte 3</span> Ejecutar agentes con seguridad</h2><span class="cuenta" data-etapa-cuenta="3"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="runtime-del-agente"><span class="n">08</span><b>El runtime del agente y su adaptador</b><p>Un contrato propio delante de un agente de código del mercado, con salida estructurada y cancelación.</p></div>
-    <div class="mod soon" data-id="puerta-de-herramientas"><span class="n">09</span><b>La puerta de herramientas (*tool gateway*) y MCP</b><p>Herramientas mediadas, permisos mínimos, credenciales de corta duración y defensa contra instrucciones inyectadas.</p></div>
-    <div class="mod soon" data-id="sandboxes"><span class="n">10</span><b>Los sandboxes: dónde trabaja el agente</b><p>Aislamiento, límites y red denegada por defecto, para que nada corra suelto.</p></div>
-    <div class="mod soon" data-id="orquestacion-persistente"><span class="n">11</span><b>La orquestación persistente con Temporal</b><p>Workflows que sobreviven a caídas, actividades con efectos, reintentos y aprobaciones que esperan días.</p></div>
+    <a class="mod" data-id="runtime-del-agente" href="08-runtime-del-agente.html"><span class="n">08</span><b>El runtime del agente y su adaptador</b><p>Un contrato propio delante de un agente de código del mercado, con salida estructurada y cancelación.</p></a>
+    <a class="mod" data-id="puerta-de-herramientas" href="09-puerta-de-herramientas.html"><span class="n">09</span><b>La puerta de herramientas (tool gateway) y MCP</b><p>Herramientas mediadas, permisos mínimos, credenciales de corta duración y defensa contra instrucciones inyectadas.</p></a>
+    <a class="mod" data-id="sandboxes" href="10-sandboxes.html"><span class="n">10</span><b>Los sandboxes: dónde trabaja el agente</b><p>Aislamiento, límites y red denegada por defecto, para que nada corra suelto.</p></a>
+    <a class="mod" data-id="orquestacion-persistente" href="11-orquestacion-persistente.html"><span class="n">11</span><b>La orquestación persistente con Temporal</b><p>Workflows que sobreviven a caídas, actividades con efectos, reintentos y aprobaciones que esperan días.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-4" open><summary><h2><span class="pn">Parte 4</span> La primera línea: sitios estáticos</h2><span class="cuenta" data-etapa-cuenta="4"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="static-web-factory"><span class="n">12</span><b>La Static Web Factory: agentes, skills y plantillas</b><p>Una fábrica especializada que se registra sobre la plataforma sin cambiarla.</p></div>
-    <div class="mod soon" data-id="workflow-create"><span class="n">13</span><b>El workflow Create: de la solicitud al sitio en staging</b><p>Especificación, aprobación del alcance, diseño, construcción, revisión, PR y staging.</p></div>
-    <div class="mod soon" data-id="puertas-de-calidad"><span class="n">14</span><b>Las puertas de calidad (*quality gates*)</b><p>Lo que debe pasar todo cambio antes de publicarse, y quién lo verifica.</p></div>
-    <div class="mod soon" data-id="releases-y-rollback"><span class="n">15</span><b>Releases, despliegue y rollback</b><p>Artefactos por huella, releases inmutables, promoción atómica y restauración sin regenerar código.</p></div>
+    <a class="mod" data-id="static-web-factory" href="12-static-web-factory.html"><span class="n">12</span><b>La Static Web Factory: agentes, skills y plantillas</b><p>Una fábrica especializada que se registra sobre la plataforma sin cambiarla: su ficha, sus seis agentes, sus skills, su plantilla y la especificación como contrato.</p></a>
+    <a class="mod" data-id="workflow-create" href="13-workflow-create.html"><span class="n">13</span><b>El workflow Create: de la solicitud al sitio en staging</b><p>Especificación, aprobación del alcance, diseño, construcción en un sandbox, QA independiente, pull request, build reproducible, staging y promoción.</p></a>
+    <a class="mod" data-id="puertas-de-calidad" href="14-puertas-de-calidad.html"><span class="n">14</span><b>Las puertas de calidad (quality gates)</b><p>Build, enlaces, accesibilidad, Lighthouse, secretos y dependencias, revisión independiente del diff y línea de base con excepciones.</p></a>
+    <a class="mod" data-id="releases-y-rollback" href="15-releases-y-rollback.html"><span class="n">15</span><b>Releases, despliegue y rollback</b><p>Artefactos por huella, releases inmutables, un puntero atómico, promoción del mismo artefacto, pruebas de humo y restauración sin regenerar código.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-5" open><summary><h2><span class="pn">Parte 5</span> Mantener productos vivos</h2><span class="cuenta" data-etapa-cuenta="5"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="incorporar-un-producto"><span class="n">16</span><b>Onboard: incorporar y comprender un producto existente</b><p>Inventario sin modificar, línea de base de pruebas y la memoria permanente del producto.</p></div>
-    <div class="mod soon" data-id="cambiar-sin-romper"><span class="n">17</span><b>Update y Fix: cambiar sin romper</b><p>Reproducir, cambiar en una rama exclusiva, probar regresiones y convivir con misiones concurrentes.</p></div>
-    <div class="mod soon" data-id="mantenimiento-proactivo"><span class="n">18</span><b>El mantenimiento proactivo: eventos, dependencias y monitoreo</b><p>La fábrica detecta por sí misma enlaces rotos, dependencias viejas y caídas, y abre una sola misión.</p></div>
+    <a class="mod" data-id="incorporar-un-producto" href="16-incorporar-un-producto.html"><span class="n">16</span><b>Onboard: incorporar y comprender un producto existente</b><p>Inventario sin modificar, línea de base de pruebas y la memoria permanente del producto.</p></a>
+    <a class="mod" data-id="cambiar-sin-romper" href="17-cambiar-sin-romper.html"><span class="n">17</span><b>Update y Fix: cambiar sin romper</b><p>Reproducir, cambiar en una rama exclusiva, probar regresiones y convivir con misiones concurrentes.</p></a>
+    <a class="mod" data-id="mantenimiento-proactivo" href="18-mantenimiento-proactivo.html"><span class="n">18</span><b>El mantenimiento proactivo: eventos, dependencias y monitoreo</b><p>La fábrica detecta por sí misma enlaces rotos, dependencias viejas y caídas, y abre una sola misión.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-6" open><summary><h2><span class="pn">Parte 6</span> Gobierno, costo y medición</h2><span class="cuenta" data-etapa-cuenta="6"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="identidad-secretos-politicas"><span class="n">19</span><b>Identidad, secretos y políticas</b><p>Personas, agentes y servicios con identidades separadas, secretos fuera de los agentes y reglas como código.</p></div>
-    <div class="mod soon" data-id="observabilidad-y-finops"><span class="n">20</span><b>Observabilidad, auditoría y FinOps</b><p>Trazas de cada misión, registro de auditoría y cuánto cuesta cada cambio.</p></div>
-    <div class="mod soon" data-id="evaluar-la-fabrica"><span class="n">21</span><b>Evaluar la fábrica: pruebas de aceptación y métricas</b><p>Cómo saber si la fábrica funciona y si un cambio de modelo o de skill la mejora.</p></div>
+    <a class="mod" data-id="identidad-secretos-politicas" href="19-identidad-secretos-politicas.html"><span class="n">19</span><b>Identidad, secretos y políticas</b><p>Personas, agentes y servicios con identidades separadas, secretos fuera de los agentes y reglas como código.</p></a>
+    <a class="mod" data-id="observabilidad-y-finops" href="20-observabilidad-y-finops.html"><span class="n">20</span><b>Observabilidad, auditoría y FinOps</b><p>Trazas de cada misión, registro de auditoría, presupuestos y el costo por misión exitosa.</p></a>
+    <a class="mod" data-id="evaluar-la-fabrica" href="21-evaluar-la-fabrica.html"><span class="n">21</span><b>Evaluar la fábrica: pruebas de aceptación y métricas</b><p>Pruebas de aceptación, un conjunto fijo de tareas, cinco métricas honestas y reglas para cambiar de modelo con evidencia.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-7" open><summary><h2><span class="pn">Parte 7</span> Nuevas líneas: de sitios a aplicaciones</h2><span class="cuenta" data-etapa-cuenta="7"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="nueva-linea"><span class="n">22</span><b>Agregar una línea: sitios con CMS, formularios y APIs</b><p>Cómo crece una fábrica con un dominio nuevo sin tocar la plataforma.</p></div>
-    <div class="mod soon" data-id="web-app-factory"><span class="n">23</span><b>La Web App Factory: aplicaciones full-stack</b><p>Backend, base de datos, autenticación y entornos de vista previa en una línea de producción.</p></div>
-    <div class="mod soon" data-id="mobile-factory"><span class="n">24</span><b>La Mobile Factory: aplicaciones móviles</b><p>Lo que cambia cuando el producto se instala en un teléfono: compilación, firma, pruebas en dispositivos y tiendas.</p></div>
-    <div class="mod soon" data-id="meta-factory"><span class="n">25</span><b>La Meta Factory y la fábrica que se construye a sí misma</b><p>Administrar muchas fábricas y dejar que la fábrica construya su propio portal, sin elevar sus privilegios.</p></div>
-    <div class="mod soon" data-id="tu-fabrica-en-sprints"><span class="n">26</span><b>Proyecto final: tu fábrica en ocho sprints</b><p>El plan de implementación, las decisiones pendientes y las cinco misiones que prueban que funciona.</p></div>
+    <a class="mod" data-id="nueva-linea" href="22-nueva-linea.html"><span class="n">22</span><b>Agregar una línea: sitios con CMS, formularios y APIs</b><p>Una línea nueva es una fábrica nueva sobre la misma plataforma: CMS, formularios y una API pequeña, y cuándo no pasar a full-stack.</p></a>
+    <a class="mod" data-id="web-app-factory" href="23-web-app-factory.html"><span class="n">23</span><b>La Web App Factory: aplicaciones full-stack</b><p>Backend, base de datos, autenticación y entornos de vista previa en una línea de producción.</p></a>
+    <a class="mod" data-id="mobile-factory" href="24-mobile-factory.html"><span class="n">24</span><b>La Mobile Factory: aplicaciones móviles</b><p>Lo que cambia cuando el producto se instala en un teléfono: compilación, firma, pruebas en dispositivos y tiendas.</p></a>
+    <a class="mod" data-id="meta-factory" href="25-meta-factory.html"><span class="n">25</span><b>La Meta Factory y la fábrica que se construye a sí misma</b><p>Administrar muchas fábricas y dejar que la fábrica construya su propio portal, sin elevar sus privilegios.</p></a>
+    <a class="mod" data-id="tu-fabrica-en-sprints" href="26-tu-fabrica-en-sprints.html"><span class="n">26</span><b>Proyecto final: tu fábrica en ocho sprints</b><p>El plan de implementación, las decisiones pendientes y las cinco misiones que prueban que funciona.</p></a>
   </div>
 </details>
 

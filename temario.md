@@ -8,7 +8,7 @@ licencia: "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.es)
 
 # Tabla de contenido
 
-*Los 26 capítulos con sus secciones, sus laboratorios, sus prácticas y la pieza de la fábrica que agrega cada uno. Está en revisión: todavía puede cambiar.*
+*Los 26 capítulos con sus secciones, sus laboratorios, sus prácticas y la pieza de la fábrica que agrega cada uno.*
 
 > Versión en Markdown de la página, para leerla con un asistente de IA. Los laboratorios y diagramas interactivos están en https://aaramirez.github.io/fabricas-de-software/temario.html.
 
@@ -109,7 +109,7 @@ La estructura del repositorio, las herramientas y la prueba de humo del primer s
 
 **La pieza de la fábrica:** Un monorepo con prueba de humo desde el día uno.
 
-### 05. La puerta a los modelos (*model gateway*)
+### 05. La puerta a los modelos (model gateway)
 
 Todo pasa por una puerta: alias, proveedores, respaldo, presupuestos y registro de costos.
 
@@ -201,7 +201,7 @@ Un contrato propio delante de un agente de código del mercado, con salida estru
 
 **La pieza de la fábrica:** Un contrato de runtime que hace reemplazables a los agentes.
 
-### 09. La puerta de herramientas (*tool gateway*) y MCP
+### 09. La puerta de herramientas (tool gateway) y MCP
 
 Herramientas mediadas, permisos mínimos, credenciales de corta duración y defensa contra instrucciones inyectadas.
 
@@ -315,7 +315,7 @@ Especificación, aprobación del alcance, diseño, construcción, revisión, PR 
 
 **La pieza de la fábrica:** Un workflow de creación con aprobaciones en los puntos de riesgo.
 
-### 14. Las puertas de calidad (*quality gates*)
+### 14. Las puertas de calidad (quality gates)
 
 Lo que debe pasar todo cambio antes de publicarse, y quién lo verifica.
 

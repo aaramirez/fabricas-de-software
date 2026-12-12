@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orquestación persistente · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="orquestacion-persistente">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 26</span><h1>La orquestación persistente con Temporal</h1><p class="lede">Una misión dura minutos, a veces días: clona, construye, abre un PR (la solicitud de integrar una rama) y espera que una persona la apruebe. En ese tiempo se reinicia un servidor, falla una llamada y alguien tarda un fin de semana en contestar. El orquestador persistente es lo que hace que la misión siga donde estaba, sin repetir lo que ya hizo.</p><p class="descargas"><a href="11-orquestacion-persistente.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Workflow y actividad: código determinista y efectos externos</h2><div class="prose"><p>Una misión no es una llamada a una función: es una <b>secuencia larga de pasos con efectos</b> (preparar una rama, llamar a un agente, abrir un PR, publicar un release), con esperas en medio, y que debe terminar bien aunque se caiga una máquina. Si esa secuencia fuera un programa común, un reinicio del proceso a mitad de camino la perdería. Si fuera una tabla de estados en la base de datos con un temporizador, cada paso necesitaría código para saber por dónde iba, qué falló y qué reintentar. La <b>ejecución duradera</b> (<i>durable execution</i>) resuelve esto de otra manera: el programa se escribe como código normal y la plataforma guarda su progreso para reanudarlo en otra máquina.</p><p><b>Temporal</b> es la plataforma de ejecución duradera de código abierto que el diseño de la fábrica elige para esto, con su <b>SDK</b> (<i>Software Development Kit</i>, la biblioteca para programarlo) de TypeScript (https://docs.temporal.io/develop/typescript). Es un ejemplo del mercado, no el único: Restate, Inngest, DBOS, AWS Step Functions o Azure Durable Functions resuelven el mismo problema con otros compromisos. A diciembre de 2026, la práctica de este capítulo usa la <b>CLI</b> (<i>Command Line Interface</i>, la herramienta de línea de comandos) de Temporal 1.10, con el servidor 1.32, y el SDK de TypeScript 1.28.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el cuaderno de bitácora de un barco. Cada decisión y cada hecho se anota en orden: «zarpamos», «cambiamos de rumbo», «recibimos el aviso». Si el capitán se enferma y lo reemplaza otro, el nuevo lee la bitácora y sabe exactamente dónde está el barco, sin que nadie le cuente nada de memoria. Temporal es esa bitácora, y el worker es quien lee y escribe en ella.</p></div><div class="prose"><p>Temporal separa el trabajo en dos mundos con reglas distintas:</p><ul><li>Un <b>workflow</b> (<i>workflow</i>, «flujo de trabajo») es la función que decide <b>el orden</b>: «prepara la rama, después abre el PR, después espera la aprobación, después publica». Su código debe ser <b>determinista</b>: dado el mismo historial, toma siempre las mismas decisiones. Por eso no lee el reloj, no usa números al azar, no hace llamadas de red ni toca archivos. El SDK de TypeScript lo ejecuta en un entorno aislado, donde incluso <code>Date</code> y <code>Math.random</code> están sustituidos por versiones deterministas.</li><li>Una <b>actividad</b> (<i>activity</i>) es la función que hace <b>un efecto</b>: clonar, escribir un archivo, llamar a un agente, abrir un PR. Es código normal, sin restricciones, y puede fallar, tardar y repetirse. Cada una lleva su plazo y su política de reintentos.</li></ul><p>El <b>worker</b> (<i>worker</i>) es el proceso de la fábrica que ejecuta ambos: pide trabajo a una <b>cola de tareas</b> (<i>task queue</i>), que en el curso se llama <code>fabrica-misiones</code>, y devuelve los resultados al servicio de Temporal. El servicio es quien guarda el progreso.</p></div><figure class="fig fig-arquitectura" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:700px" role="img" aria-label="Dónde vive cada estado. El plano de control guarda el estado de negocio en PostgreSQL: productos, misiones, aprobaciones y la bandeja de salida. Un despachador inicia en Temporal el workflow mission-M-0001 con identificador determinista. Temporal guarda el estado de ejecución: la historia de eventos de cada workflow y las colas de tareas, entre ellas fabrica-misiones. Un worker de la fábrica sondea la cola y ejecuta dos cosas: el código del workflow, que es determinista y no tiene efectos, y las actividades, que sí los tienen: Git, el sandbox, el agente y el despliegue">
+  <defs>
+    <marker id="d111-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <g class="t t-s">
+    <rect x="17" y="40" width="210" height="130" rx="12" class="c-tra"/>
+    <text x="30" y="64" class="t-b k-tra">Plano de control</text>
+    <text x="30" y="84">Estado de negocio, en PostgreSQL:</text><text x="30" y="100" class="t-m">productos · misiones · aprobaciones</text><text x="30" y="116" class="t-m">bandeja de salida (outbox)</text>
+    <text x="30" y="144" class="t-b">«¿Qué pidieron y quién aprobó?»</text>
+    <line x1="227" y1="105" x2="318" y2="105" class="ln" style="stroke-width:2" marker-end="url(#d111-m)"/>
+    <text x="232" y="96" class="t-xs t-m">despachador</text><text x="232" y="122" class="t-xs t-m">inicia el</text><text x="232" y="136" class="t-xs t-m">workflow</text>
+    <rect x="320" y="40" width="225" height="130" rx="12" class="c-red"/>
+    <text x="333" y="64" class="t-b k-red">Temporal</text>
+    <text x="333" y="84">Estado de ejecución:</text><text x="333" y="100" class="t-m">historia de eventos por workflow</text><text x="333" y="116" class="t-m">colas: fabrica-misiones</text>
+    <text x="333" y="144" class="t-b">«¿Por dónde va y qué falta?»</text>
+    <line x1="545" y1="105" x2="608" y2="105" class="ln" style="stroke-width:2" marker-end="url(#d111-m)"/>
+    <line x1="608" y1="125" x2="547" y2="125" class="ln" style="stroke-width:2" marker-end="url(#d111-m)"/>
+    <text x="551" y="96" class="t-xs t-m">tareas</text><text x="551" y="141" class="t-xs t-m">resultados</text>
+    <rect x="610" y="40" width="233" height="130" rx="12" class="c-tra"/>
+    <text x="623" y="64" class="t-b k-tra">Worker de la fábrica</text>
+    <text x="623" y="84">Un proceso que sondea la cola</text><text x="623" y="100">y ejecuta, por turnos:</text>
+    <text x="623" y="124" class="t-b">el workflow</text><text x="623" y="140" class="t-m">y las actividades</text>
+  </g>
+  <text x="17" y="214" class="t t-xs t-b t-m">DENTRO DEL WORKER, DOS MUNDOS CON REGLAS DISTINTAS</text>
+  <g class="t t-s">
+    <rect x="17" y="228" width="400" height="150" rx="12" class="c-tra"/>
+    <text x="30" y="252" class="t-b k-tra">Código del workflow (flujos.ts)</text>
+    <text x="30" y="274">Decide el orden: preparar la rama,</text><text x="30" y="290">abrir el PR, esperar la aprobación,</text><text x="30" y="306">publicar.</text>
+    <text x="30" y="332" class="t-b">Determinista: sin reloj, azar, red ni archivos.</text>
+    <text x="30" y="348" class="t-m">Se puede volver a ejecutar desde la historia</text><text x="30" y="364" class="t-m">y llega siempre a las mismas decisiones.</text>
+    <rect x="443" y="228" width="400" height="150" rx="12" class="d-inet"/>
+    <text x="456" y="252" class="t-b k-inet">Actividades (actividades.ts)</text>
+    <text x="456" y="274">Hacen los efectos: clonar, escribir,</text><text x="456" y="290">llamar al agente, abrir el PR en Git,</text><text x="456" y="306">crear o destruir el sandbox.</text>
+    <text x="456" y="332" class="t-b">Pueden fallar, tardar y repetirse.</text>
+    <text x="456" y="348" class="t-m">Por eso llevan plazo, reintento y</text><text x="456" y="364" class="t-m">una clave de idempotencia.</text>
+    <line x1="417" y1="300" x2="441" y2="300" class="ln" style="stroke-width:2" marker-end="url(#d111-m)"/>
+  </g>
+  <rect x="17" y="396" width="826" height="34" rx="8" class="caja"/>
+  <text x="430" y="418" text-anchor="middle" class="t t-s t-b">El plano de control guarda el negocio; Temporal guarda la ejecución. Git sigue siendo la fuente de verdad del código.</text>
+</svg></div><figcaption><b>Dónde vive cada estado.</b> El plano de control guarda el estado de negocio (productos, misiones, aprobaciones) en PostgreSQL. Un despachador inicia el workflow en Temporal, que guarda el estado de ejecución (la historia de eventos y las colas). El worker sondea la cola y ejecuta dos mundos: el código del workflow, determinista y sin efectos, y las actividades, que sí los tienen. Abajo, el reparto de responsabilidades.</figcaption></figure><div class="prose"><p>Esa división de estado es la regla del diseño: <b>el plano de control conserva el estado de negocio y Temporal el de ejecución</b>. Si el plano de control quiere saber «¿qué misiones hay y quién aprobó?», pregunta a su base de datos. Si quiere saber «¿en qué paso va la misión M-0001?», pregunta a Temporal. Git sigue siendo la fuente de verdad del código, y los artefactos se identifican por su huella. Las operaciones externas viven en actividades, nunca en el workflow.</p><p>Este es el workflow de la misión que recorrerá la práctica, con cuatro pasos. Aún no lo corras: la práctica viene en la siguiente sección.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// flujos.ts: el workflow. Código determinista: nada de reloj, azar ni red aquí; todo eso va en actividades.</span>
+<span class="ln">import { proxyActivities, defineSignal, defineQuery, setHandler, condition } from "@temporalio/workflow";</span>
+<span class="ln">import type * as actividades from "./actividades.js";</span>
+<span class="ln"></span>
+<span class="ln">const { prepararRama, abrirPR, publicarRelease } = proxyActivities&lt;typeof actividades&gt;({</span>
+<span class="ln">  startToCloseTimeout: "40 seconds",</span>
+<span class="ln">  retry: { initialInterval: "1 second", maximumAttempts: 3 },</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">export const aprobar = defineSignal&lt;[string]&gt;("aprobar");</span>
+<span class="ln">export const estadoConsulta = defineQuery&lt;string&gt;("estado");</span>
+<span class="ln"></span>
+<span class="ln">export async function mision(misionId: string): Promise&lt;string&gt; {</span>
+<span class="ln">  let estado = "running";</span>
+<span class="ln">  let aprobadoPor: string | undefined;</span>
+<span class="ln">  setHandler(estadoConsulta, () =&gt; estado);</span>
+<span class="ln">  setHandler(aprobar, (quien) =&gt; { aprobadoPor = quien; });</span>
+<span class="ln"></span>
+<span class="ln">  const rama = await prepararRama(misionId);</span>
+<span class="ln">  const pr = await abrirPR(rama, `sitio-clinica-create-${misionId.slice(3)}`);</span>
+<span class="ln"></span>
+<span class="ln">  estado = "awaiting_approval";</span>
+<span class="ln">  await condition(() =&gt; aprobadoPor !== undefined);</span>
+<span class="ln"></span>
+<span class="ln">  estado = "running";</span>
+<span class="ln">  const release = await publicarRelease(misionId);</span>
+<span class="ln">  estado = "succeeded";</span>
+<span class="ln">  return `${misionId}: ${release}, PR ${pr}, aprobó ${aprobadoPor}`;</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 29 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en que parece una función ordinaria: cada <code>await</code> sobre una actividad es un paso con efectos que se ejecuta en el worker, y <code>condition</code> es una espera que puede durar días. Lo que no se ve es la magia: si el proceso muere en el segundo <code>await</code>, el workflow no empieza de cero.</p></div></section>
+<section><h2>Historia de eventos y reanudación tras reiniciar el worker</h2><div class="prose"><p>¿Cómo se reanuda un programa que murió a mitad de camino? Temporal no guarda la memoria del proceso: guarda la <b>historia de eventos</b> (<i>event history</i>), una lista ordenada de todo lo que le pasó al workflow: «empezó», «se programó la actividad <code>prepararRama</code>», «la actividad terminó con este resultado», «llegó la señal». Cada evento se escribe antes de que el workflow avance.</p><p>Cuando un worker nuevo recibe el trabajo, <b>reproduce</b> (<i>replay</i>) el código del workflow contra esa historia. Al llegar a <code>await prepararRama(...)</code>, el SDK no ejecuta la actividad otra vez: mira en la historia, ve que ya terminó con ese resultado y se lo da al código. Así, el worker llega exactamente al punto donde estaba la misión y continúa con lo que falta. Por eso el código del workflow debe ser determinista: la reproducción tiene que tomar las mismas decisiones que la ejecución original.</p></div><figure class="fig fig-flujo" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 500" style="min-width:700px" role="img" aria-label="Reanudación de una misión tras reiniciar el worker. Tres carriles: Worker A, Temporal y Worker B. El Worker A ejecuta la actividad prepararRama, Temporal registra en la historia que la actividad está programada, y el Worker A muere a mitad de la actividad. Temporal no recibe respuesta y, al vencer el plazo, da el intento por perdido y reintenta, sin escribir eventos nuevos mientras queden reintentos (los eventos internos van punteados). Cuando arranca el Worker B, lee la historia, reproduce el workflow sin repetir las actividades ya terminadas y ejecuta de nuevo prepararRama: solo entonces se escribe el evento de inicio de la actividad. La misión sigue desde donde estaba, sin que nadie la relance">
+  <defs>
+    <marker id="d112-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <g class="t">
+    <rect x="30" y="14" width="190" height="42" rx="10" class="c-tra"/><text x="125" y="40" text-anchor="middle" class="t-b k-tra">Worker A</text>
+    <rect x="335" y="14" width="190" height="42" rx="10" class="c-red"/><text x="430" y="40" text-anchor="middle" class="t-b k-red">Temporal (historia)</text>
+    <rect x="640" y="14" width="190" height="42" rx="10" class="c-tra"/><text x="735" y="40" text-anchor="middle" class="t-b k-tra">Worker B</text>
+  </g>
+  <line x1="125" y1="56" x2="125" y2="490" class="vida"/><line x1="430" y1="56" x2="430" y2="490" class="vida"/><line x1="735" y1="56" x2="735" y2="490" class="vida"/>
+  <g class="t t-s">
+    <rect x="445" y="68" width="260" height="22" rx="5" class="caja"/><text x="453" y="83" class="t-mono t-xs">1 WorkflowExecutionStarted</text>
+    <rect x="445" y="96" width="260" height="22" rx="5" class="caja"/><text x="453" y="111" class="t-mono t-xs">5 ActivityTaskScheduled prepararRama</text>
+    <line x1="428" y1="156" x2="127" y2="156" class="ln" style="stroke-width:1.8" marker-end="url(#d112-m)"/>
+    <text x="137" y="148" class="t-b">tarea: prepararRama (intento 1)</text>
+    <rect x="445" y="168" width="280" height="22" rx="5" class="caja ln-d"/><text x="453" y="183" class="t-mono t-xs t-m">ActivityTaskStarted (interno)</text>
+    <text x="137" y="196" class="t-m">trabaja...</text>
+  </g>
+  <g class="ln" style="stroke:var(--d-sis);stroke-width:4"><line x1="104" y1="222" x2="146" y2="252"/><line x1="146" y1="222" x2="104" y2="252"/></g>
+  <g class="t t-s">
+    <text x="156" y="242" class="k-sis t-b">el worker muere</text>
+    <text x="445" y="228" class="k-sis">pasa el plazo (StartToClose) y</text>
+    <text x="445" y="244" class="k-sis">nadie respondió: el intento fracasa</text>
+    <rect x="445" y="256" width="280" height="22" rx="5" class="d-sis ln-d"/><text x="453" y="271" class="t-mono t-xs">TimedOut → reintento (interno)</text>
+    <rect x="640" y="296" width="190" height="40" rx="8" class="c-tra"/><text x="735" y="313" text-anchor="middle" class="t-b k-tra">arranca el worker B</text><text x="735" y="328" text-anchor="middle" class="t-m">y sondea la cola</text>
+    <line x1="637" y1="360" x2="432" y2="360" class="ln" style="stroke-width:1.8" marker-end="url(#d112-m)"/>
+    <text x="445" y="352" class="t-b">pide la historia de mission-M-0001</text>
+    <line x1="432" y1="390" x2="637" y2="390" class="ln" style="stroke-width:1.8" marker-end="url(#d112-m)"/>
+    <text x="445" y="382" class="t-b">entrega los eventos</text>
+    <path d="M735 400 h 40 v 24 h -40" class="ln" style="stroke-width:1.5" marker-end="url(#d112-m)"/>
+    <text x="722" y="418" class="t-m" text-anchor="end">reproduce el código del workflow</text>
+    <text x="722" y="432" class="t-m" text-anchor="end">con esa historia</text>
+    <line x1="637" y1="448" x2="432" y2="448" class="ln" style="stroke-width:1.8" marker-end="url(#d112-m)"/>
+    <text x="445" y="440" class="t-b">y ejecuta prepararRama (intento 2)</text>
+    <rect x="445" y="456" width="280" height="22" rx="5" class="caja"/><text x="453" y="471" class="t-mono t-xs">6 ActivityTaskStarted (intento 2)</text>
+    <text x="17" y="494" class="t-m">Borde continuo: se escribe en la historia. Punteado: evento interno, no aparece en la historia mientras queden reintentos.</text>
+  </g>
+</svg></div><figcaption><b>La caída de un worker y la reanudación.</b> El tiempo corre hacia abajo entre tres carriles. El worker A empieza <code>prepararRama</code> y muere. Temporal no recibe respuesta y, al vencer el plazo, da por perdido el intento. Cuando el worker B arranca, pide la historia, reproduce el workflow sin repetir lo ya hecho y ejecuta de nuevo la actividad que se perdió. Los eventos con borde punteado son internos: mientras queden reintentos no se escriben en la historia, donde solo aparecen la actividad programada, el inicio del intento que cuenta y su resultado.</figcaption></figure><div class="prose"><p>Dos consecuencias que conviene entender bien:</p><ul><li><b>Lo que ya terminó no se repite; lo que estaba a medias, sí.</b> La actividad que se estaba ejecutando cuando murió el worker se reintenta desde el principio. Por eso las actividades deben ser seguras de repetir (la siguiente sección).</li><li><b>La historia crece.</b> Una misión larga con muchos pasos acumula eventos, y Temporal fija límites (a diciembre de 2026, el workflow se termina al pasar de 51.200 eventos y avisa desde los 10.240). Una misión normal queda muy por debajo; para procesos que no terminan nunca existe <b>Continue-As-New</b> (<i>continuar como nuevo</i>), que cierra la ejecución y empieza otra con el estado esencial.</li></ul><p>Para probarlo de verdad necesitas el servidor de desarrollo de Temporal: un binario de un solo archivo, sin Docker y sin cuenta.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Un workflow de TypeScript con dos actividades en el servidor de desarrollo de Temporal: detén el worker y vuelve a arrancarlo</h3></div><p>Vas a correr una versión pequeña de la misión M-0001: preparar una rama (25 segundos), abrir un PR, esperar una aprobación y publicar. Mientras <code>prepararRama</code> trabaja, vas a detener el worker de golpe, a volver a arrancarlo y a mirar cómo la misión sigue sola. Necesitas Node 22 o más nuevo y tres terminales abiertas. No hace falta cuenta ni Docker, y nada sale de tu máquina: las actividades solo escriben archivos en una carpeta <code>salida/</code>.</p><p><b>Terminal 1: el servidor.</b> Instala la CLI de Temporal (un binario) y arranca el servidor de desarrollo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Invoke-WebRequest -Uri "https://temporal.download/cli/archive/latest?platform=windows&amp;arch=amd64" -OutFile temporal.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Expand-Archive temporal.zip -DestinationPath temporal-cli</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:Path += ";$PWD\temporal-cli"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>temporal server start-dev</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>brew install temporal</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>temporal server start-dev</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>curl -sSf https://temporal.download/cli.sh | sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>export PATH="$PATH:$HOME/.temporalio/bin"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>temporal server start-dev</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Déjala corriendo. Tarda unos segundos; cuando termine, abre la interfaz en http://localhost:8233.</p><p><b>Terminal 2: el proyecto y el worker.</b> Crea la carpeta de trabajo y las dependencias (la instalación tarda un minuto o dos):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fabrica-practicas\cap11\src</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas\cap11</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap11/src</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap11</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npm init -y</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npm pkg set type=module</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npm install @temporalio/client @temporalio/worker @temporalio/workflow @temporalio/activity tsx</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Si <code>npm</code> avisa de paquetes con scripts de instalación sin aprobar, la práctica funciona igual. Crea en <code>src/</code> el archivo <code>flujos.ts</code> con el workflow de la sección anterior, y estos tres:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// src/actividades.ts: los efectos externos de la misión. Aquí sí se puede escribir, esperar y fallar.</span>
+<span class="ln">import { Context } from "@temporalio/activity";</span>
+<span class="ln">import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";</span>
+<span class="ln"></span>
+<span class="ln">mkdirSync("salida", { recursive: true });</span>
+<span class="ln">const bitacora = (texto: string) =&gt;</span>
+<span class="ln">  appendFileSync("salida/bitacora.log", `${new Date().toISOString().slice(11, 19)} ${texto}\n`);</span>
+<span class="ln">const dormir = (ms: number) =&gt; new Promise((r) =&gt; setTimeout(r, ms));</span>
+<span class="ln"></span>
+<span class="ln">export async function prepararRama(misionId: string): Promise&lt;string&gt; {</span>
+<span class="ln">  bitacora(`prepararRama ${misionId}: empieza`);</span>
+<span class="ln">  await dormir(25_000); // simula clonar el repositorio: tiempo para detener el worker</span>
+<span class="ln">  bitacora(`prepararRama ${misionId}: termina`);</span>
+<span class="ln">  return `mission/${misionId}`;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// Idempotente: la clave decide el nombre del archivo. Si el PR de esa clave ya existe, lo devuelve y no crea otro.</span>
+<span class="ln">export async function abrirPR(rama: string, claveIdempotencia: string): Promise&lt;string&gt; {</span>
+<span class="ln">  const intento = Context.current().info.attempt;</span>
+<span class="ln">  const idempotente = process.env.SIN_IDEMPOTENCIA !== "1"; // solo para el experimento de la práctica</span>
+<span class="ln">  const archivo = `salida/pr-${claveIdempotencia}${idempotente ? "" : `-intento${intento}`}.json`;</span>
+<span class="ln">  bitacora(`abrirPR intento ${intento} (${claveIdempotencia})`);</span>
+<span class="ln">  if (idempotente &amp;&amp; existsSync(archivo)) {</span>
+<span class="ln">    bitacora("abrirPR: el PR ya existía, se devuelve el mismo");</span>
+<span class="ln">    return JSON.parse(readFileSync(archivo, "utf8")).url;</span>
+<span class="ln">  }</span>
+<span class="ln">  const url = `http://127.0.0.1:3000/fabrica/sitio-clinica/pulls/${Date.now() % 1000}`;</span>
+<span class="ln">  writeFileSync(archivo, JSON.stringify({ rama, url }));</span>
+<span class="ln">  bitacora(`abrirPR: PR creado ${url}`);</span>
+<span class="ln">  // El PR ya existe, pero la respuesta se pierde: el workflow solo ve un fallo y reintenta.</span>
+<span class="ln">  if (intento === 1) throw new Error("se perdió la respuesta del servidor de Git");</span>
+<span class="ln">  return url;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">export async function publicarRelease(misionId: string): Promise&lt;string&gt; {</span>
+<span class="ln">  bitacora(`publicarRelease ${misionId}`);</span>
+<span class="ln">  return "r-0001";</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 38 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// src/worker.ts: el proceso que ejecuta workflows y actividades. Se puede detener y volver a arrancar.</span>
+<span class="ln">import { Worker, NativeConnection } from "@temporalio/worker";</span>
+<span class="ln">import { fileURLToPath } from "node:url";</span>
+<span class="ln">import * as actividades from "./actividades.js";</span>
+<span class="ln"></span>
+<span class="ln">const conexion = await NativeConnection.connect({ address: "127.0.0.1:7233" });</span>
+<span class="ln">const worker = await Worker.create({</span>
+<span class="ln">  connection: conexion,</span>
+<span class="ln">  taskQueue: "fabrica-misiones",</span>
+<span class="ln">  workflowsPath: fileURLToPath(new URL("./flujos.ts", import.meta.url)),</span>
+<span class="ln">  activities: actividades,</span>
+<span class="ln">});</span>
+<span class="ln">console.log("worker escuchando la cola fabrica-misiones");</span>
+<span class="ln">await worker.run();</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// src/cliente.ts: lanza la misión (o la consulta, o la aprueba) con un ID determinista: una misión, un workflow.</span>
+<span class="ln">import { Client, Connection } from "@temporalio/client";</span>
+<span class="ln">import { mision, aprobar, estadoConsulta } from "./flujos.js";</span>
+<span class="ln"></span>
+<span class="ln">const [orden = "iniciar", misionId = "M-0001"] = process.argv.slice(2);</span>
+<span class="ln">const cliente = new Client({ connection: await Connection.connect({ address: "127.0.0.1:7233" }) });</span>
+<span class="ln">const id = `mission-${misionId}`;</span>
+<span class="ln"></span>
+<span class="ln">if (orden === "iniciar") {</span>
+<span class="ln">  const h = await cliente.workflow.start(mision, { taskQueue: "fabrica-misiones", workflowId: id, args: [misionId] });</span>
+<span class="ln">  console.log("iniciada", h.workflowId, "run", h.firstExecutionRunId);</span>
+<span class="ln">} else if (orden === "estado") {</span>
+<span class="ln">  console.log(await cliente.workflow.getHandle(id).query(estadoConsulta));</span>
+<span class="ln">} else if (orden === "aprobar") {</span>
+<span class="ln">  await cliente.workflow.getHandle(id).signal(aprobar, "lucia.paredes");</span>
+<span class="ln">  console.log("señal enviada");</span>
+<span class="ln">} else if (orden === "resultado") {</span>
+<span class="ln">  console.log(await cliente.workflow.getHandle(id).result());</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Arranca el worker. La primera vez tarda unos 20 segundos en empaquetar el workflow; espera a que escriba «worker escuchando la cola fabrica-misiones»:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npx tsx src/worker.ts</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Terminal 3: la misión.</b> Desde la misma carpeta <code>fabrica-practicas/cap11</code>, lanza la misión M-0001 y mira la bitácora:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npx tsx src/cliente.ts iniciar M-0001</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-Content salida\bitacora.log -Wait</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>tail -f salida/bitacora.log</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En cuanto la bitácora diga <code>prepararRama M-0001: empieza</code>, <b>cierra de golpe la ventana de la terminal 2</b> (la del worker). No uses Ctrl+C: queremos simular una caída, no un cierre ordenado.</span></li><li><span>Abre una terminal nueva en la misma carpeta y vuelve a arrancar el worker con el mismo comando. Mira la bitácora y la interfaz de Temporal (http://localhost:8233, el workflow <code>mission-M-0001</code>).</span></li><li><span><b>Un ID, una misión.</b> Cuando la misión llegue a esperar la aprobación (aún sin aprobar), relanza el mismo comando y busca, en la pila de error que imprime, el nombre <code>WorkflowExecutionAlreadyStartedError</code>:</span></li></ol><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npx tsx src/cliente.ts iniciar M-0001</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="4" style="counter-reset:st 3"><li><span>Consulta el estado, aprueba la misión y mira el resultado:</span></li></ol><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npx tsx src/cliente.ts estado M-0001</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npx tsx src/cliente.ts aprobar M-0001</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npx tsx src/cliente.ts resultado M-0001</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="5" style="counter-reset:st 4"><li><span>Mira la historia completa con la CLI (en Windows, en una terminal donde hayas agregado <code>temporal-cli</code> al <code>Path</code>):</span></li></ol><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>temporal workflow show --workflow-id mission-M-0001</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="6" style="counter-reset:st 5"><li><span><b>Idempotencia.</b> Detén el worker, borra la carpeta <code>salida</code> y arráncalo otra vez sin la protección de idempotencia. Lanza una misión nueva y cuenta los archivos <code>pr-*</code> de <code>salida</code>:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>$env:SIN_IDEMPOTENCIA = "1"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npx tsx src/worker.ts</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>SIN_IDEMPOTENCIA=1 npx tsx src/worker.ts</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npx tsx src/cliente.ts iniciar M-0002</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la bitácora muestra <code>prepararRama</code> empezando <b>dos veces</b> (la segunda con el worker nuevo, unos 40 segundos después de la primera: el plazo de la actividad) y terminando una sola. La misión no se relanzó: el segundo worker retomó la misma. En la historia de <code>temporal workflow show</code> no hay un segundo evento de inicio del workflow, solo la actividad programada una vez, iniciada y completada. El estado queda en <code>awaiting_approval</code> hasta que llega la señal, y relanzar <code>iniciar M-0001</code> en ese tiempo no crea una segunda misión: Temporal rechaza el duplicado. En <code>abrirPR</code>, el intento 1 crea el PR y falla a propósito; con la clave de idempotencia, el intento 2 devuelve el mismo PR (un solo archivo <code>pr-*</code>); sin ella (paso 6) quedan <b>dos</b> PRs para la misma misión. Los tiempos varían unos segundos según tu máquina. El servidor de desarrollo guarda todo en memoria: al cerrarlo se pierde la historia, a menos que lo arranques con <code>--db-filename</code>.</p></div><div class="prose"><p>Ahora mira el mismo recorrido con la historia desplegada y cambia cuándo muere el worker, qué plazo tiene cada actividad y si el efecto es idempotente:</p></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Mata el worker a mitad de una misión y mira la historia reanudar sin duplicar el PR</h3></div><p class="hint">Elige en qué momento muere el worker, cuánto tarda en volver y el plazo de las actividades, y marca o desmarca la idempotencia de <code>abrirPR</code>. La tabla muestra la historia de eventos con los tiempos. Busca el caso en que se crean dos PRs, el plazo que hace fallar a la actividad aunque nada se caiga, y el que hace lenta la recuperación.</p><style>
+[id="11-lab-1"] .c11l1-hist{width:100%;border-collapse:collapse;font-size:.82rem}
+[id="11-lab-1"] .c11l1-hist th,[id="11-lab-1"] .c11l1-hist td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+[id="11-lab-1"] .c11l1-hist td:nth-child(1),[id="11-lab-1"] .c11l1-hist td:nth-child(2){font-family:var(--f-mono);white-space:nowrap}
+[id="11-lab-1"] .c11l1-hist td:nth-child(3){font-family:var(--f-mono);font-size:.78rem}
+[id="11-lab-1"] .c11l1-hist tr.warn td{background:var(--warm-soft);color:var(--warm)}
+[id="11-lab-1"] .c11l1-hist tr.ok td:nth-child(3){color:var(--good)}
+[id="11-lab-1"] .c11l1-hist tr.rep td{background:var(--accent-soft)}
+[id="11-lab-1"] .c11l1-hist tr.git td{background:var(--c-fis-s)}
+[id="11-lab-1"] .c11l1-hist tr.fin td{font-weight:700}
+[id="11-lab-1"] .c11l1-hist tr.int td{background:none;color:var(--muted);font-style:italic}
+[id="11-lab-1"] .c11l1-nota{font-size:.84rem;color:var(--muted);margin:6px 0 0}
+[id="11-lab-1"] .c11l1-tab{overflow-x:auto;max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+[id="11-lab-1"] .c11l1-chk{display:flex;align-items:center;gap:6px;font:600 .86rem var(--f-display)}
+</style>
+<div class="opciones">
+  <label>Cuándo muere el worker
+    <select id="c11l1-kill">
+      <option value="none">Nunca</option>
+      <option value="prep">A los 5 s, en medio de prepararRama</option>
+      <option value="pr">Justo después de crear el PR y antes de avisar</option>
+      <option value="wait">Mientras la misión espera la aprobación</option>
+    </select></label>
+  <label>Plazo de cada actividad (StartToClose)
+    <select id="c11l1-T"><option value="10">10 s</option><option value="40" selected>40 s</option><option value="60">60 s</option></select></label>
+</div>
+<div class="ctls">
+  <label class="ctl">El worker tarda en volver <output id="c11l1-vd"></output><input type="range" id="c11l1-d" min="3" max="60" step="1" value="8"></label>
+  <label class="c11l1-chk"><input type="checkbox" id="c11l1-idem" checked> abrirPR es idempotente (usa la clave de la misión)</label>
+</div>
+<div class="readout texto" id="c11l1-out" aria-live="polite"></div>
+<div class="c11l1-tab"><table class="c11l1-hist"><thead><tr><th>#</th><th>t (s)</th><th>Evento</th><th>Detalle</th></tr></thead><tbody id="c11l1-body"></tbody></table></div>
+<p class="c11l1-nota">Las filas en cursiva, con un punto en lugar de número, son eventos internos: mientras queden reintentos Temporal no los escribe en la historia. Con <code>temporal workflow show</code> verías solo la actividad programada una vez, el inicio del intento que cuenta y su resultado.</p></div></section>
+<section><h2>Reintentos, plazos y efectos idempotentes</h2><div class="prose"><p>Una actividad se ejecuta en el mundo real, y el mundo real falla: el servidor de Git no responde, el modelo tarda, la red parpadea. Temporal ofrece dos herramientas para manejarlo, y se diseñan juntas.</p><p><b>Los plazos</b> (<i>timeouts</i>) limitan cuánto puede tardar la actividad. Los tres más importantes:</p><ul><li><b><code>StartToClose</code></b>: cuánto puede durar <b>un intento</b>, desde que un worker lo recoge hasta que responde. Es el que detecta que un worker murió: si pasa el plazo sin respuesta, el intento se da por perdido y se reintenta. Hay que fijar este o el tercero.</li><li><b><code>ScheduleToStart</code></b>: cuánto puede esperar en la cola antes de que un worker la tome. Sirve para detectar que no hay workers.</li><li><b><code>ScheduleToClose</code></b>: el total, de todos los intentos y las esperas, desde que se programó.</li></ul><p>Una actividad larga puede además enviar <b>latidos</b> (<i>heartbeats</i>): avisos periódicos de que sigue viva. Si deja de latir, Temporal la da por perdida sin esperar el plazo completo, y por esa vía la actividad se entera de que la cancelaron. Para un agente que trabaja 15 minutos, los latidos son preferibles a un <code>StartToClose</code> enorme.</p><p><b>Los reintentos</b> (<i>retries</i>) los gobierna una política: el intervalo inicial, el coeficiente de crecimiento, el intervalo máximo y el número máximo de intentos. Por omisión, una actividad se reintenta <b>sin límite</b>, con 1 segundo de espera inicial que se duplica en cada intento hasta un tope de 100 segundos, según la documentación. En la fábrica se limita (el desarrollador tiene 3 intentos, el mismo límite que su definición de agente) y se distinguen dos clases de fallo: los <b>transitorios</b> (red, servidor ocupado), que se reintentan, y los <b>no reintentables</b> (un argumento inválido, un presupuesto agotado), que no tiene sentido repetir y se marcan así con un error de aplicación no reintentable.</p></div><figure class="fig fig-flujo" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:700px" role="img" aria-label="Reintentos y plazos de una actividad. Arriba, una línea de tiempo de la actividad abrirPR: el intento 1 falla a los 0 segundos, el sistema espera 1 segundo, el intento 2 falla, espera 2 segundos y el intento 3 tiene éxito; la política tiene intervalo inicial de 1 segundo, coeficiente 2 y tope de 3 intentos. En el medio, los plazos: de la programación al inicio, del inicio al fin, y el total desde que se programa hasta que termina. Abajo, la clave de idempotencia: un reintento con la misma clave encuentra el PR ya creado y no abre otro">
+  <text x="17" y="22" class="t t-xs t-b t-m">REINTENTOS CON ESPERA CRECIENTE (INTERVALO 1 S, COEFICIENTE 2, TOPE 3 INTENTOS)</text>
+  <line x1="40" y1="90" x2="830" y2="90" class="ln"/>
+  <g class="t t-s">
+    <rect x="40" y="66" width="110" height="24" rx="5" class="d-sis"/><text x="95" y="82" text-anchor="middle" class="k-sis t-b">intento 1 · falla</text>
+    <rect x="150" y="72" width="70" height="12" rx="3" class="caja"/><text x="185" y="106" text-anchor="middle" class="t-m">espera 1 s</text>
+    <rect x="220" y="66" width="110" height="24" rx="5" class="d-sis"/><text x="275" y="82" text-anchor="middle" class="k-sis t-b">intento 2 · falla</text>
+    <rect x="330" y="72" width="140" height="12" rx="3" class="caja"/><text x="400" y="106" text-anchor="middle" class="t-m">espera 2 s</text>
+    <rect x="470" y="66" width="130" height="24" rx="5" class="caja"/><text x="535" y="82" text-anchor="middle" class="t-b">intento 3 · éxito</text>
+    <text x="620" y="82" class="t-m">el workflow sigue con el resultado</text>
+    <text x="40" y="130" class="t-m">Si el intento 3 también fallara, la actividad falla del todo y el workflow decide: compensar, reintentar más tarde o pedir ayuda.</text>
+  </g>
+  <text x="17" y="168" class="t t-xs t-b t-m">LOS PLAZOS DE UNA ACTIVIDAD, SOBRE UNA MISMA LÍNEA DE TIEMPO</text>
+  <g class="t t-s">
+    <rect x="40" y="184" width="130" height="22" rx="5" class="caja"/><text x="105" y="199" text-anchor="middle" class="t-b">en la cola</text>
+    <rect x="170" y="184" width="330" height="22" rx="5" class="c-tra"/><text x="335" y="199" text-anchor="middle" class="t-b">ejecutándose en un worker</text>
+    <text x="40" y="228" class="t-b">ScheduleToStart</text><text x="40" y="242" class="t-m">cuánto puede esperar en la cola</text>
+    <text x="200" y="228" class="t-b" dx="130">StartToClose</text><text x="330" y="242" class="t-m">cuánto puede durar un intento</text>
+    <line x1="40" y1="262" x2="500" y2="262" class="ln" style="stroke-width:2"/>
+    <text x="40" y="280" class="t-b">ScheduleToClose</text><text x="150" y="280" class="t-m">el total de todos los intentos y esperas, desde que se programa</text>
+    <rect x="520" y="184" width="310" height="106" rx="10" class="caja"/>
+    <text x="532" y="204" class="t-b">Latido (heartbeat)</text>
+    <text x="532" y="222">Una actividad larga avisa que sigue viva.</text><text x="532" y="238">Si no late a tiempo, se da por perdida</text><text x="532" y="254">sin esperar el plazo completo, y por el</text><text x="532" y="270">latido recibe también la cancelación.</text>
+  </g>
+  <text x="17" y="324" class="t t-xs t-b t-m">UN REINTENTO NO PUEDE REPETIR EL EFECTO</text>
+  <g class="t t-s">
+    <rect x="17" y="338" width="230" height="84" rx="10" class="c-tra"/><text x="30" y="358" class="t-b k-tra">abrirPR, intento 1</text><text x="30" y="376">crea el PR con la clave</text><text x="30" y="392" class="t-mono t-xs">sitio-clinica-create-001</text><text x="30" y="410" class="t-m">y el worker cae antes de avisar</text>
+    <line x1="247" y1="380" x2="318" y2="380" class="ln" style="stroke-width:2" marker-end="url(#d113-m)"/>
+    <rect x="320" y="338" width="230" height="84" rx="10" class="c-red"/><text x="333" y="358" class="t-b k-red">Git: un solo PR</text><text x="333" y="376">la clave ya existe;</text><text x="333" y="392">devuelve el PR creado</text><text x="333" y="410" class="t-m">en vez de abrir otro</text>
+    <line x1="550" y1="380" x2="618" y2="380" class="ln" style="stroke-width:2" marker-end="url(#d113-m)"/>
+    <rect x="620" y="338" width="223" height="84" rx="10" class="c-tra"/><text x="633" y="358" class="t-b k-tra">abrirPR, intento 2</text><text x="633" y="376">misma clave, mismo PR:</text><text x="633" y="392">el resultado es el mismo</text><text x="633" y="410" class="t-m">aunque se repita</text>
+  </g>
+  <defs><marker id="d113-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+</svg></div><figcaption><b>Reintentos, plazos e idempotencia.</b> Arriba, una actividad que falla dos veces y tiene éxito en el tercer intento, con las esperas crecientes entre intentos. En el medio, los plazos sobre una misma línea de tiempo y el latido. Abajo, el caso central: el primer intento crea el PR y se pierde la respuesta; el reintento, con la misma clave, encuentra el PR y devuelve el mismo, en vez de abrir otro.</figcaption></figure><div class="prose"><p>Los reintentos traen un problema de fondo: <b>el intento fallido pudo haber hecho su efecto</b>. Un PR se abrió, pero el worker murió antes de avisar; un mensaje se envió, pero la respuesta se perdió. Reintentar sin más duplica el efecto. La solución es hacer la actividad <b>idempotente</b> (<i>idempotent</i>): ejecutarla dos veces tiene el mismo resultado que ejecutarla una. La técnica general es la <b>clave de idempotencia</b> (<i>idempotency key</i>): un identificador estable del «qué» que se quiere lograr, que acompaña al pedido, de modo que el sistema que lo recibe reconoce el repetido y devuelve el resultado anterior.</p><p>En la fábrica la clave sale de datos que no cambian entre intentos: el identificador de la misión y el del paso. Para <code>abrirPR</code> es <code>sitio-clinica-create-001</code> (en la práctica todas las misiones usan <code>create</code>; la de M-0002 en el resto del curso es <code>sitio-clinica-servicios-001</code>) o, en general, el ID del workflow más el de la actividad. El plano de control ya usa la misma idea para crear misiones (la clave de ejemplo <code>sitio-clinica-servicios-001</code> del capítulo 6). Cada actividad con efecto externo debe hacerse idempotente de alguna de estas maneras:</p><ul><li><b>Buscar antes de crear</b> (como en la práctica): consultar si ya existe el PR de esa rama.</li><li><b>Una clave que el sistema destino respeta</b>: muchas <b>API</b> (<i>Application Programming Interface</i>, la interfaz con que un programa le pide cosas a otro) aceptan una cabecera de idempotencia.</li><li><b>Un efecto naturalmente repetible</b>: «poner el puntero <code>actual</code> en <code>r-0003</code>» da el mismo resultado las veces que se haga.</li></ul><p>El laboratorio anterior ya lo mostró: con la idempotencia desmarcada, el reintento del PR deja dos.</p></div></section>
+<section><h2>ID determinista: una misión, un workflow</h2><div class="prose"><p>Hay una segunda fuente de duplicados, anterior a las actividades: que <b>la misma misión</b> se inicie dos veces. El plano de control crea la misión y su evento de inicio en una sola transacción (el patrón <i>outbox</i> del capítulo 6), y un <b>despachador</b> lee esa bandeja y arranca el workflow en Temporal. El despachador es un proceso que también puede caerse y repetir su trabajo: puede intentar iniciar la misma misión dos veces.</p><p>La defensa es el <b>identificador de workflow</b> (<i>workflow ID</i>). Temporal garantiza que a la vez hay como mucho <b>una ejecución en marcha</b> con un ID dado en un espacio de nombres. Si el ID se deriva de la misión (<code>mission-M-0001</code>), un segundo intento de iniciar la misma misión falla con un error de «ya iniciado», y el despachador lo toma como éxito: la misión ya está corriendo.</p><p>En la práctica lo pruebas en el paso 3: el cliente inicia con <code>workflowId: "mission-M-0001"</code>, y si lanzas <code>iniciar M-0001</code> otra vez mientras la misión corre, el segundo intento se rechaza con <code>WorkflowExecutionAlreadyStartedError</code> (repetir <code>temporal workflow start</code> desde la CLI con el mismo ID, en cambio, devuelve la misma ejecución sin error, como viste en el capítulo 4). Dos reglas lo completan:</p><ul><li><b>Política de reutilización del ID</b> (<i>reuse policy</i>): decide si, <b>una vez terminada</b> la misión, se puede iniciar otro workflow con el mismo ID. Por omisión se permite; para una misión que no debe repetirse (publicar <code>r-0001</code>), conviene rechazar el duplicado.</li><li><b>Política de conflicto del ID</b> (<i>conflict policy</i>): decide qué pasa si el ID está <b>en uso por una ejecución viva</b>: fallar (el valor por omisión), usar la existente o terminar la vieja.</li></ul><p>El mismo truco sirve para <b>serializar</b>. El diseño pide serializar las promociones por entorno (dos misiones sobre el mismo producto no deben publicar a la vez). Un workflow de promoción con ID <code>promocion-sitio-clinica-production</code> es una cola de uno: solo una ejecución a la vez, y las demás esperan o fallan según la política.</p><p>Otra forma de duplicar es que el <b>cliente</b> repita el pedido (el reintento de un <code>POST</code> (la petición HTTP que crea algo) que devolvió un tiempo de espera). Para eso el plano de control exige la clave de idempotencia al crear la misión: la misma clave devuelve la misma misión, que apunta al mismo workflow. Son dos capas, y se necesitan las dos: la clave evita misiones duplicadas; el ID evita workflows duplicados para una misma misión.</p></div></section>
+<section><h2>Señales y consultas: la aprobación humana que espera</h2><div class="prose"><p>El workflow de la fábrica tiene que <b>esperar a una persona</b>: Lucía Paredes debe aprobar el alcance antes de construir y el paso a producción antes de publicar. Esa persona puede tardar una hora o un fin de semana. En el código es una línea: <code>await condition(() =&gt; aprobadoPor !== undefined)</code>.</p><p>¿Cómo llega la aprobación al workflow? Con una <b>señal</b> (<i>signal</i>): un mensaje que un cliente envía a un workflow en marcha, que Temporal escribe en su historia y que el workflow recibe con un manejador. En el ejemplo, <code>aprobar("lucia.paredes")</code> activa el manejador, que guarda quién aprobó, y la condición se cumple. Lo opuesto es la <b>consulta</b> (<i>query</i>): una pregunta de solo lectura al workflow, que responde con su estado actual sin cambiarlo y sin escribir en la historia. El portal la usa para mostrar <code>awaiting_approval</code>. Existe también la <b>actualización</b> (<i>update</i>), que combina las dos cosas: cambia el estado, puede validar la entrada y devuelve un resultado a quien la envió.</p></div><figure class="fig fig-esquema" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:700px" role="img" aria-label="Señales y consultas. El workflow de la misión M-0001 está esperando en el estado awaiting_approval. Desde el portal o la línea de comandos, un cliente envía la señal aprobar con quién aprueba; la señal se guarda en la historia y el workflow continúa y publica. En paralelo, cualquier cliente puede hacer la consulta estado, que lee el estado actual sin cambiarlo ni escribir en la historia. Abajo, tres reglas: la aprobación debe ligarse al alcance y la huella concretos, la espera no consume recursos, y una señal a un workflow que no existe falla a menos que se use signalWithStart">
+  <defs>
+    <marker id="d114-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <g class="t t-s">
+    <rect x="17" y="30" width="200" height="70" rx="10" class="d-casa"/><text x="117" y="54" text-anchor="middle" class="t-b k-casa">Portal o CLI</text><text x="117" y="72" text-anchor="middle">Lucía Paredes aprueba</text><text x="117" y="87" text-anchor="middle" class="t-m">el alcance de la misión</text>
+    <rect x="17" y="130" width="200" height="70" rx="10" class="c-red"/><text x="117" y="154" text-anchor="middle" class="t-b k-red">Cualquier cliente</text><text x="117" y="172" text-anchor="middle">pregunta por la misión</text><text x="117" y="187" text-anchor="middle" class="t-m">(portal, monitor)</text>
+    <line x1="217" y1="65" x2="372" y2="95" class="ln" style="stroke:var(--d-casa);stroke-width:2.4" marker-end="url(#d114-m)"/>
+    <text x="226" y="44" class="t-b k-casa">señal: aprobar("lucia.paredes")</text><text x="226" y="58" class="t-m">escribe en la historia</text>
+    <line x1="217" y1="165" x2="372" y2="140" class="ln ln-d" style="stroke-width:2" marker-end="url(#d114-m)"/>
+    <text x="226" y="190" class="t-b">consulta: estado</text><text x="226" y="204" class="t-m">solo lee, no cambia nada</text>
+    <rect x="375" y="60" width="468" height="140" rx="12" class="c-tra"/>
+    <text x="390" y="84" class="t-b k-tra">Workflow mission-M-0001</text>
+    <rect x="390" y="96" width="438" height="26" rx="6" class="caja"/><text x="402" y="113" class="t-mono t-xs">await prepararRama · await abrirPR</text>
+    <rect x="390" y="128" width="438" height="26" rx="6" class="c-fis"/><text x="402" y="145" class="t-mono t-xs t-b">estado = awaiting_approval · await condition(() =&gt; aprobadoPor)</text>
+    <rect x="390" y="160" width="438" height="26" rx="6" class="caja"/><text x="402" y="177" class="t-mono t-xs">await publicarRelease → succeeded</text>
+  </g>
+  <g class="t t-s">
+    <rect x="17" y="234" width="270" height="146" rx="10" class="caja"/>
+    <text x="30" y="256" class="t-b">1. Aprueba algo concreto</text>
+    <text x="30" y="274">La señal lleva el alcance y la huella</text><text x="30" y="290">de lo aprobado, no un «sí» suelto.</text><text x="30" y="312" class="t-m">Si el alcance cambia después,</text><text x="30" y="328" class="t-m">la aprobación ya no vale.</text><text x="30" y="352" class="t-m t-xs">Approval: actor · alcance · huella · fecha</text>
+    <rect x="295" y="234" width="270" height="146" rx="10" class="caja"/>
+    <text x="308" y="256" class="t-b">2. Esperar es casi gratis</text>
+    <text x="308" y="274">No hay hilo ni proceso dormido: el</text><text x="308" y="290">workflow en espera es una fila en la</text><text x="308" y="306">historia. Puede esperar días o semanas,</text><text x="308" y="322">y sobrevive a reinicios del worker.</text>
+    <rect x="573" y="234" width="270" height="146" rx="10" class="caja"/>
+    <text x="586" y="256" class="t-b">3. La señal temprana</text>
+    <text x="586" y="274">Una señal a una misión que aún no</text><text x="586" y="290">existe falla. Si puede llegar antes,</text><text x="586" y="306">usa signalWithStart: arranca el</text><text x="586" y="322">workflow si hace falta y le entrega</text><text x="586" y="338">la señal en el mismo pedido.</text>
+  </g>
+</svg></div><figcaption><b>Una aprobación que espera.</b> El workflow de la misión M-0001 espera con <code>condition</code>. Desde el portal o la CLI llega la señal <code>aprobar</code>, que queda en la historia, y el workflow continúa. En paralelo, cualquier cliente puede consultar el estado sin alterar nada. Abajo, tres reglas: aprobar algo concreto, esperar es casi gratis y la señal que llega antes de tiempo.</figcaption></figure><div class="prose"><p>Tres detalles que separan un diseño correcto de uno frágil:</p><ul><li><b>Esperar no cuesta casi nada.</b> No hay un hilo dormido ni un proceso vivo: el workflow en espera es una entrada en la historia. Puede esperar semanas y sobrevivir a que se reinicie todo.</li><li><b>La aprobación debe ser de algo concreto.</b> El diseño guarda una <code>Approval</code> con el actor, el alcance y la <b>huella</b> de lo aprobado. Una señal que solo dijera «sí» podría aplicarse a un alcance que cambió después. La señal lleva el identificador de la aprobación, y la actividad que publica verifica en el plano de control que corresponde a la huella actual.</li><li><b>El plazo importa.</b> Una espera sin límite es una misión fantasma. <code>condition</code> acepta un tiempo máximo y devuelve si se cumplió o venció, así el workflow puede decidir: recordar, escalar o cancelar y compensar.</li></ul><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// esperar la aprobación, con plazo de 72 horas</span>
+<span class="ln">const aprobada = await condition(() =&gt; aprobadoPor !== undefined, "72 hours");</span>
+<span class="ln">if (!aprobada) {</span>
+<span class="ln">  estado = "cancelled";</span>
+<span class="ln">  await cerrarPR(pr);   // compensación: la sección siguiente</span>
+<span class="ln">  return `${misionId}: cancelada por falta de aprobación`;</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay un caso de borde clásico: la señal que llega <b>antes</b> de que la misión exista. Enviar una señal a un workflow que no ha iniciado falla, y la aprobación se pierde en silencio si nadie revisa el error. Si eso es posible en tu diseño, usa <b><code>signalWithStart</code></b>: un solo pedido que inicia el workflow si hace falta y le entrega la señal. Pruébalo con los tiempos de la aprobación:</p></div><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Una aprobación que espera: envía la señal tarde, temprano o nunca</h3></div><p class="hint">Elige cuándo llega la señal «aprobar», el plazo de la aprobación y qué hace el workflow al vencer. Activa o no <code>signalWithStart</code> y simula la caída del worker. La línea de tiempo muestra la espera y los eventos. Busca el caso en que la aprobación se pierde sin que nadie lo note, y qué ocurre con una señal que llega después de la cancelación.</p><style>
+[id="11-lab-2"] .c11l2-eje{position:relative;height:54px;margin:6px 0 26px;border-bottom:2px solid var(--line)}
+[id="11-lab-2"] .c11l2-banda{position:absolute;top:18px;height:16px;border-radius:4px}
+[id="11-lab-2"] .c11l2-marca{position:absolute;top:2px;width:2px;height:40px}
+[id="11-lab-2"] .c11l2-marca span{position:absolute;top:-2px;left:4px;white-space:nowrap;font:600 .68rem var(--f-display)}
+[id="11-lab-2"] .c11l2-marca.abajo span{top:34px}
+[id="11-lab-2"] .c11l2-esc{position:absolute;top:56px;font:500 .66rem var(--f-mono);color:var(--muted);transform:translateX(-50%)}
+[id="11-lab-2"] .c11l2-lista{margin:0;padding-left:1.2rem;display:grid;gap:3px;font-size:.88rem}
+[id="11-lab-2"] .c11l2-chk{display:flex;flex-wrap:wrap;gap:6px 20px;font:600 .86rem var(--f-display)}
+[id="11-lab-2"] .c11l2-chk label{display:flex;align-items:center;gap:6px}
+</style>
+<div class="opciones">
+  <label>Cuándo llega la señal «aprobar»
+    <select id="c11l2-cuando">
+      <option value="antes">Antes de que exista la misión</option>
+      <option value="mientras">Mientras el agente trabaja (a los 2 min)</option>
+      <option value="2h" selected>2 horas después</option>
+      <option value="30h">30 horas después</option>
+      <option value="5d">5 días después</option>
+      <option value="nunca">Nunca</option>
+    </select></label>
+  <label>Plazo de la aprobación
+    <select id="c11l2-plazo"><option value="0">Sin plazo</option><option value="24">24 horas</option><option value="72">72 horas</option></select></label>
+  <label>Si el plazo vence
+    <select id="c11l2-venc"><option value="cancelar">Cancelar la misión y compensar</option><option value="recordar">Recordarle a Lucía cada 24 h y seguir esperando</option></select></label>
+</div>
+<div class="c11l2-chk">
+  <label><input type="checkbox" id="c11l2-sws"> El portal usa signalWithStart</label>
+  <label><input type="checkbox" id="c11l2-caido"> El worker está caído cuando llega la señal (vuelve 6 h después)</label>
+</div>
+<div class="readout texto" id="c11l2-out" aria-live="polite"></div>
+<div class="c11l2-eje" id="c11l2-eje" role="img" aria-label="Línea de tiempo de la misión en siete días"></div>
+<ol class="c11l2-lista" id="c11l2-lista"></ol></div></section>
+<section><h2>Cancelación ordenada y compensaciones</h2><div class="prose"><p>A veces una misión debe detenerse a la mitad: la persona se arrepintió, se agotó el presupuesto, el requerimiento cambió. Una cancelación brusca deja basura afuera: una rama sin dueño, un PR abierto, un sandbox encendido. La cancelación de una misión es un proceso <b>ordenado</b>.</p><p>Temporal distingue dos formas de detener un workflow. La <b>cancelación</b> (<i>cancellation</i>) es una petición cortés: el workflow recibe una excepción de cancelación en el punto donde estaba esperando y puede <b>limpiar</b> antes de terminar. La <b>terminación</b> (<i>termination</i>) lo mata sin avisar, sin permitirle limpiar; se reserva para workflows atascados. La fábrica usa la primera, desde <code>POST /v1/missions/:id/cancel</code>, que <b>pide</b> cancelar y no garantiza que ya esté cancelado cuando responde.</p><p>La limpieza se llama <b>compensación</b> (<i>compensation</i>): una acción que deshace el efecto de un paso ya cumplido. Cada paso con efecto tiene la suya, y se ejecutan en <b>orden inverso</b> al de los pasos: lo último que se hizo es lo primero que se deshace. Es el patrón conocido como <b>saga</b>.</p></div><figure class="fig fig-flujo" id="11-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:700px" role="img" aria-label="Cancelación ordenada y compensaciones. Arriba, el camino feliz de una misión en cuatro pasos con efectos: crear el sandbox, preparar la rama, abrir el pull request y publicar. Si el cliente cancela la misión, el workflow recibe una cancelación y, en lugar de terminar de golpe, ejecuta las compensaciones en orden inverso: cerrar el pull request, borrar la rama y destruir el sandbox, dentro de un alcance que no se puede cancelar. Lo que ya está publicado no se compensa con código: se restaura con una misión de rollback">
+  <defs>
+    <marker id="d115-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d115-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+  </defs>
+  <text x="17" y="22" class="t t-xs t-b t-m">EL CAMINO NORMAL: CADA PASO DEJA ALGO AFUERA</text>
+  <g class="t t-s">
+    <rect x="17" y="36" width="190" height="64" rx="10" class="caja"/><text x="112" y="60" text-anchor="middle" class="t-b">① crear el sandbox</text><text x="112" y="78" text-anchor="middle" class="t-m">deja: un espacio</text>
+    <rect x="233" y="36" width="190" height="64" rx="10" class="caja"/><text x="328" y="60" text-anchor="middle" class="t-b">② preparar la rama</text><text x="328" y="78" text-anchor="middle" class="t-m">deja: mission/M-0002</text>
+    <rect x="449" y="36" width="190" height="64" rx="10" class="caja"/><text x="544" y="60" text-anchor="middle" class="t-b">③ abrir el PR</text><text x="544" y="78" text-anchor="middle" class="t-m">deja: un PR abierto</text>
+    <rect x="665" y="36" width="178" height="64" rx="10" class="caja"/><text x="754" y="60" text-anchor="middle" class="t-b">④ publicar</text><text x="754" y="78" text-anchor="middle" class="t-m">deja: un release</text>
+    <line x1="207" y1="68" x2="231" y2="68" class="ln" style="stroke-width:2" marker-end="url(#d115-m)"/>
+    <line x1="423" y1="68" x2="447" y2="68" class="ln" style="stroke-width:2" marker-end="url(#d115-m)"/>
+    <line x1="639" y1="68" x2="663" y2="68" class="ln" style="stroke-width:2" marker-end="url(#d115-m)"/>
+  </g>
+  <g class="t t-s">
+    <rect x="283" y="130" width="300" height="34" rx="8" class="d-sis"/><text x="433" y="152" text-anchor="middle" class="t-b k-sis">⚠ el cliente cancela aquí, con el PR abierto</text>
+    <line x1="544" y1="100" x2="500" y2="128" style="stroke:var(--d-sis);stroke-width:2.4;fill:none" marker-end="url(#d115-s)"/>
+  </g>
+  <text x="17" y="206" class="t t-xs t-b k-sis">LAS COMPENSACIONES, EN ORDEN INVERSO, EN UN ALCANCE QUE NO SE PUEDE CANCELAR</text>
+  <g class="t t-s">
+    <rect x="17" y="220" width="250" height="64" rx="10" class="d-sis"/><text x="142" y="244" text-anchor="middle" class="t-b k-sis">③b cerrar el PR</text><text x="142" y="262" text-anchor="middle" class="t-m">con un comentario del motivo</text>
+    <rect x="305" y="220" width="250" height="64" rx="10" class="d-sis"/><text x="430" y="244" text-anchor="middle" class="t-b k-sis">②b borrar la rama</text><text x="430" y="262" text-anchor="middle" class="t-m">solo si es de la misión</text>
+    <rect x="593" y="220" width="250" height="64" rx="10" class="d-sis"/><text x="718" y="244" text-anchor="middle" class="t-b k-sis">①b destruir el sandbox</text><text x="718" y="262" text-anchor="middle" class="t-m">siempre, aunque falle lo anterior</text>
+    <line x1="267" y1="252" x2="303" y2="252" class="ln" style="stroke:var(--d-sis);stroke-width:2" marker-end="url(#d115-s)"/>
+    <line x1="555" y1="252" x2="591" y2="252" class="ln" style="stroke:var(--d-sis);stroke-width:2" marker-end="url(#d115-s)"/>
+  </g>
+  <g class="t t-s">
+    <rect x="17" y="312" width="406" height="108" rx="12" class="caja"/>
+    <text x="30" y="334" class="t-b">Reglas de una compensación</text>
+    <text x="30" y="354">• Es una actividad más: con plazo, reintentos e</text><text x="30" y="370">  idempotencia (cerrar un PR ya cerrado no falla).</text>
+    <text x="30" y="388">• Se registra en el orden inverso al de los pasos.</text><text x="30" y="404">• Corre aunque el workflow haya sido cancelado.</text>
+    <rect x="437" y="312" width="406" height="108" rx="12" class="c-fis"/>
+    <text x="450" y="334" class="t-b k-fis">Lo publicado no se compensa con código</text>
+    <text x="450" y="354">Si el paso ④ ya ocurrió, «deshacer» es un cambio de</text><text x="450" y="370">puntero hacia un release anterior: una misión de</text><text x="450" y="386">rollback con su aprobación, como M-0005. No se</text><text x="450" y="402">borra el release ni se regenera código.</text>
+  </g>
+</svg></div><figcaption><b>Cancelar con compensaciones.</b> Arriba, los cuatro pasos de una misión y lo que cada uno deja afuera. Si el cliente cancela con el PR abierto, el workflow ejecuta las compensaciones en orden inverso: cerrar el PR, borrar la rama y destruir el sandbox, dentro de un alcance que no se puede cancelar. Abajo, las reglas de una compensación y la excepción: lo ya publicado se restaura con una misión de rollback.</figcaption></figure><div class="prose"><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import { CancellationScope, isCancellation } from "@temporalio/workflow";</span>
+<span class="ln"></span>
+<span class="ln">try {</span>
+<span class="ln">  const pr = await abrirPR(rama, clave);</span>
+<span class="ln">  await condition(() =&gt; aprobadoPor !== undefined);</span>
+<span class="ln">  await publicarRelease(misionId);</span>
+<span class="ln">} catch (err) {</span>
+<span class="ln">  if (isCancellation(err)) {</span>
+<span class="ln">    // La cancelación ya llegó: la limpieza corre en un alcance que no se puede cancelar.</span>
+<span class="ln">    await CancellationScope.nonCancellable(async () =&gt; {</span>
+<span class="ln">      await cerrarPR(clave);</span>
+<span class="ln">      await borrarRama(rama);</span>
+<span class="ln">      await destruirSandbox(misionId);</span>
+<span class="ln">    });</span>
+<span class="ln">  }</span>
+<span class="ln">  throw err;</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cuatro reglas para que las compensaciones funcionen:</p><ol class="steps"><li><span><b>Son actividades</b>, con su plazo, sus reintentos y su idempotencia. Cerrar un PR ya cerrado no debe fallar.</span></li><li><span><b>Corren aunque el workflow esté cancelado</b>, por eso el alcance no cancelable: sin él, la propia cancelación detendría la limpieza.</span></li><li><span><b>Una actividad en curso solo se entera de la cancelación si manda latidos.</b> Una actividad larga que no late termina su intento antes de enterarse.</span></li><li><span><b>Lo publicado no se compensa con código.</b> Si el release ya llegó a producción, «deshacer» es otra misión (M-0005, el rollback) que cambia el puntero con su propia aprobación. Cancelar la primera no revierte el efecto.</span></li></ol><p>El caso de la fábrica «agotar el presupuesto y cancelar sin publicar cambios» sigue exactamente este camino: la misión se cancela, se compensan los efectos y no se publica nada.</p></div></section>
+<section><h2>Versionar workflows sin romper los que están en marcha</h2><div class="prose"><p>Las misiones duran días. Si cambias el código del workflow en esa ventana (por ejemplo, para agregar un paso de revisión de accesibilidad), las misiones que ya empezaron tienen una historia que <b>no coincide</b> con el código nuevo. Al reproducirla, el workflow nuevo encuentra que, en el punto donde la historia dice «siguió con esperar la aprobación», el código dice «ahora revisa la accesibilidad». Temporal lo detecta y falla con un <b>error de no determinismo</b> (<i>nondeterminism error</i>). Es el costo de la reproducción: el código nuevo debe poder explicar la historia vieja.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una receta que ya se está cocinando en varias cocinas a la vez. Si cambias la receta a mitad del día, los cocineros que van por el paso 5 no pueden empezar a seguir la versión nueva sin más: les faltaría un ingrediente del paso 3 que la nueva pide. Hace falta una nota que diga «a quien ya pasó el paso 3, no se le aplica».</p></div><div class="prose"><p>Hay dos estrategias, que se pueden combinar:</p><p><b>Parchear el código con <code>patched()</code>.</b> La función <code>patched("identificador")</code> devuelve <code>true</code> para las ejecuciones <b>nuevas</b> (que registran una marca en la historia) y para las que ya tienen la marca, y <code>false</code> para las que empezaron antes y no la tienen. El código nuevo se protege así, y las dos ramas conviven. El proceso tiene tres pasos: <b>parchear</b> (agregar el cambio detrás de <code>patched</code>), <b>esperar</b> (que terminen todas las misiones del código viejo, lo que se ve con una consulta de visibilidad en Temporal) y <b>retirar</b> (marcar el parche con <code>deprecatePatch</code> y, después, quitar la rama vieja).</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">await abrirPR(rama, clave);</span>
+<span class="ln">if (patched("revision-accesibilidad")) {</span>
+<span class="ln">  await revisarAccesibilidad(rama);   // paso nuevo: solo para misiones nuevas</span>
+<span class="ln">}</span>
+<span class="ln">await esperarAprobacion();</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-esquema" id="11-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:700px" role="img" aria-label="Versionar un workflow sin romper los que están en marcha. Dos ejecuciones conviven tras un despliegue: la misión M-0007, que empezó con el código viejo y ya pasó por abrir el PR, y la misión M-0008, que empieza con el código nuevo. El código nuevo agrega un paso, revisarAccesibilidad, protegido por una marca con patched. La ejecución vieja, cuando se reproduce su historia, no encuentra la marca y sigue el camino viejo sin el paso nuevo; la ejecución nueva registra la marca y ejecuta el paso. Cuando ya no hay ejecuciones viejas, se retira la rama vieja con deprecatePatch">
+  <defs>
+    <marker id="d116-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="17" y="14" width="826" height="116" rx="12" class="caja"/>
+  <text x="30" y="36" class="t t-s t-b">El código nuevo del workflow (desplegado un martes)</text>
+  <g class="t t-s t-mono">
+    <text x="30" y="58">await abrirPR(rama);</text>
+    <text x="30" y="76" class="k-tra t-b">if (patched("revision-accesibilidad")) {</text>
+    <text x="30" y="94" class="k-tra t-b">  await revisarAccesibilidad(rama);   // paso nuevo</text>
+    <text x="30" y="112" class="k-tra t-b">}</text>
+    <text x="560" y="58" class="t-m">await esperarAprobacion();</text>
+  </g>
+  <g class="t t-s">
+    <text x="17" y="160" class="t-xs t-b t-m">DOS MISIONES CONVIVEN TRAS EL DESPLIEGUE</text>
+    <text x="17" y="190" class="t-b">M-0007</text><text x="17" y="204" class="t-m">empezó antes</text>
+    <rect x="110" y="176" width="150" height="30" rx="6" class="caja"/><text x="185" y="196" text-anchor="middle">prepararRama</text>
+    <rect x="270" y="176" width="130" height="30" rx="6" class="caja"/><text x="335" y="196" text-anchor="middle">abrirPR</text>
+    <line x1="400" y1="191" x2="430" y2="191" class="ln" style="stroke-width:2" marker-end="url(#d116-m)"/>
+    <rect x="432" y="176" width="190" height="30" rx="6" class="c-fis"/><text x="527" y="196" text-anchor="middle">esperarAprobacion</text>
+    <text x="640" y="190" class="t-m">al reproducirse, no encuentra la marca:</text><text x="640" y="204" class="t-m">sigue el camino viejo, sin el paso nuevo</text>
+    <text x="17" y="258" class="t-b">M-0008</text><text x="17" y="272" class="t-m">empieza después</text>
+    <rect x="110" y="244" width="150" height="30" rx="6" class="caja"/><text x="185" y="264" text-anchor="middle">prepararRama</text>
+    <rect x="270" y="244" width="110" height="30" rx="6" class="caja"/><text x="325" y="264" text-anchor="middle">abrirPR</text>
+    <rect x="390" y="244" width="190" height="30" rx="6" class="c-tra"/><text x="485" y="264" text-anchor="middle">revisarAccesibilidad</text>
+    <line x1="580" y1="259" x2="600" y2="259" class="ln" style="stroke-width:2" marker-end="url(#d116-m)"/>
+    <text x="640" y="258" class="t-m">registra la marca y ejecuta el paso nuevo;</text><text x="640" y="272" class="t-m">luego espera la aprobación</text>
+  </g>
+  <g class="t t-s">
+    <rect x="17" y="304" width="270" height="100" rx="10" class="caja"/>
+    <text x="30" y="326" class="t-b">1. Parchear</text><text x="30" y="344">Agrega el cambio detrás de</text><text x="30" y="360" class="t-mono t-xs">patched("id")</text><text x="30" y="378" class="t-m">y despliega. Las dos ramas</text><text x="30" y="394" class="t-m">conviven.</text>
+    <rect x="295" y="304" width="270" height="100" rx="10" class="caja"/>
+    <text x="308" y="326" class="t-b">2. Esperar</text><text x="308" y="344">Deja que terminen todas las</text><text x="308" y="360">misiones que empezaron con el</text><text x="308" y="378" class="t-m">código viejo. Se ven en Temporal</text><text x="308" y="394" class="t-m">con una consulta de visibilidad.</text>
+    <rect x="573" y="304" width="270" height="100" rx="10" class="caja"/>
+    <text x="586" y="326" class="t-b">3. Retirar</text><text x="586" y="344">Con ninguna ejecución vieja,</text><text x="586" y="360">cambia a</text><text x="586" y="376" class="t-mono t-xs">deprecatePatch("id")</text><text x="586" y="394" class="t-m">y luego quita la rama vieja.</text>
+  </g>
+</svg></div><figcaption><b>Dos versiones conviven.</b> Tras el despliegue, la misión M-0007 (empezó antes) sigue el camino viejo al reproducirse, porque su historia no tiene la marca, y la M-0008 (empieza después) registra la marca y ejecuta el paso nuevo. Abajo, los tres pasos del cambio: parchear, esperar y retirar.</figcaption></figure><div class="prose"><p><b>Versionar los workers.</b> En lugar de ramas dentro del código, se despliegan <b>versiones de workers</b> (<i>Worker Versioning</i>): cada versión del código corre en workers etiquetados, y las misiones en marcha quedan <b>ancladas</b> (<i>pinned</i>) a la versión con la que empezaron, mientras las nuevas usan la última. No hace falta <code>patched</code> para los cambios incompatibles; el costo es operar dos versiones a la vez. Es el camino para cambios grandes, y <code>patched</code> para ajustes pequeños (<a href="https://docs.temporal.io/develop/typescript/workflows/versioning" target="_blank" rel="noopener">documentación de versionado</a>).</p><p>Y una red de seguridad antes de desplegar: el SDK permite <b>reproducir historias reales contra el código nuevo</b> (<code>Worker.runReplayHistory</code>) en una prueba. Si alguna historia exportada de una misión vieja rompe, el cambio no pasa. En la fábrica esa prueba pertenece al conjunto de pruebas del monorepo.</p><p>El orquestador es la última pieza de la plataforma. Con la puerta a los modelos (capítulo 5), el plano de control (6), los registros (7), el runtime del agente (8), la puerta de herramientas (9), los sandboxes (10) y este capítulo, la fábrica puede ejecutar una misión de punta a punta sin perderla por el camino. Lo que falta es una <b>línea de producción</b> que use todo esto: la Static Web Factory del siguiente capítulo.</p><p><b>Workflows reanudables con efectos idempotentes.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué va en el workflow y qué va en una actividad?</summary><p>En el workflow va la decisión del orden de los pasos, con código determinista (sin reloj, azar, red ni archivos). En las actividades van los efectos: clonar, escribir, llamar al agente, abrir el PR.</p></details><details><summary>¿Cómo sabe un worker nuevo por dónde iba la misión si el anterior murió?</summary><p>Pide a Temporal la historia de eventos y reproduce el código del workflow contra ella. Lo que ya terminó se toma de la historia sin ejecutarlo otra vez, y continúa con lo que falta.</p></details><details><summary>La actividad <code>abrirPR</code> creó el PR y el worker murió antes de avisar. ¿Qué pasa y cómo se evita el duplicado?</summary><p>Temporal reintenta la actividad al vencer el plazo. Si no es idempotente, abre otro PR. Se evita con una clave de idempotencia estable (misión y paso) que lleve a buscar el PR existente o a que el destino reconozca el repetido.</p></details><details><summary>¿Por qué el ID del workflow se deriva de la misión (<code>mission-M-0001</code>)?</summary><p>Porque Temporal admite una sola ejecución viva por ID: si el despachador intenta iniciar la misma misión dos veces, el segundo intento falla con «ya iniciado» y no hay dos workflows para una misión.</p></details><details><summary>¿Para qué sirve <code>signalWithStart</code>?</summary><p>Para enviar una señal a un workflow que quizá no exista todavía: inicia el workflow si hace falta y le entrega la señal en el mismo pedido, así una aprobación temprana no se pierde.</p></details><details><summary>¿Qué diferencia hay entre cancelar y terminar un workflow, y por qué la fábrica cancela?</summary><p>La cancelación es una petición que el workflow puede atender limpiando (compensaciones en orden inverso); la terminación lo mata sin dejarlo limpiar. La fábrica cancela para no dejar ramas, PRs ni sandboxes huérfanos.</p></details><details><summary>¿Qué hace <code>patched()</code> y cuándo se retira el parche?</summary><p>Protege un cambio de código: da <code>true</code> a las ejecuciones nuevas y a las que ya tienen la marca, y <code>false</code> a las que empezaron antes. Se retira, con <code>deprecatePatch</code> y luego quitando la rama vieja, cuando ya no quedan ejecuciones viejas.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la ejecución duradera (<i>durable execution</i>) y en qué se diferencia de una cola de mensajes con reintentos?<small>Pista: busca «durable execution vs message queue».</small></li><li>¿Qué es una transacción distribuida con confirmación en dos fases (<i>two-phase commit</i>, 2PC) y por qué una saga la evita?<small>Pista: busca «two-phase commit vs saga pattern».</small></li><li>¿Qué es un espacio de nombres (<i>namespace</i>) en Temporal y para qué se separa en varios?<small>Pista: busca «Temporal namespace isolation».</small></li><li>¿Qué es <i>event sourcing</i> y qué ventajas y costos trae frente a guardar solo el estado actual?<small>Pista: busca «event sourcing pattern».</small></li><li>¿Cómo funciona el <i>backoff</i> exponencial con <i>jitter</i> y por qué ayuda cuando muchos clientes reintentan a la vez?<small>Pista: busca «exponential backoff jitter».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.temporal.io/workflows" target="_blank" rel="noopener">Temporal: workflows <small>documentación, en inglés</small></a><a class="vid" href="https://docs.temporal.io/encyclopedia/event-history" target="_blank" rel="noopener">Temporal: historia de eventos <small>documentación, en inglés</small></a><a class="vid" href="https://docs.temporal.io/develop/typescript" target="_blank" rel="noopener">Temporal: SDK de TypeScript <small>documentación, en inglés</small></a><a class="vid" href="https://docs.temporal.io/develop/typescript/workflows/versioning" target="_blank" rel="noopener">Temporal: versionado en TypeScript <small>documentación, en inglés</small></a><a class="vid" href="https://docs.temporal.io/cli" target="_blank" rel="noopener">Temporal: CLI <small>documentación, en inglés</small></a><a class="vid" href="https://docs.temporal.io/workflow-execution/workflowid-runid" target="_blank" rel="noopener">Temporal: identificador de workflow <small>documentación, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  function sim(kill,T,D,idem){
+    const DUR={prep:25,pr:1,pub:1},SIG=60;
+    let killT=null,upT=null;
+    const ev=[];const add=(t,tipo,det,cls)=>ev.push({t,tipo,det,cls:cls||'',i:ev.length});
+    let prs=0,existe=false,intentosTot=0,intentosExtra=0;
+    const down=t=>killT!==null&&t>=killT&&t<upT;
+    add(0,'WorkflowExecutionStarted','mission-M-0001 · cola fabrica-misiones');
+    if(kill==='prep'){killT=5;upT=5+D;}
+    function act(nombre,ready,dur,creaPR){
+      add(ready,'ActivityTaskScheduled',nombre);
+      let t=ready,back=1;
+      for(let n=1;n<=3;n++){
+        intentosTot++;if(n>1)intentosExtra++;
+        let start=t;if(down(start))start=upT;
+        add(start,'ActivityTaskStarted',`${nombre} · intento ${n}`);const st=ev[ev.length-1];
+        const fin=start+dur;
+        const lost=killT!==null&&killT>start&&killT<fin;
+        if(creaPR&&!(killT!==null&&killT>start&&killT<start+0.5)){
+          if(idem&&existe)add(start+0.5,'Git','devuelve el PR que ya existe para la clave: no abre otro','git');
+          else{prs++;existe=true;add(start+0.5,'Git',`PR #${prs} creado`+(prs>1?' (¡duplicado!)':''),prs>1?'warn':'git');}
+        }
+        if(!lost&&dur<=T){add(fin,'ActivityTaskCompleted',nombre,'ok');return{ok:true,end:fin};}
+        const fail=start+T;const fin3=n===3;
+        const marca=e=>{e.cls=(e.cls+' int').trim();e.det+=' · interno: no se escribe en la historia';};
+        if(!fin3)marca(st);
+        add(fail,'ActivityTaskTimedOut',`StartToClose de ${T} s`+(lost?' · el worker murió y nadie respondió':` · el trabajo dura ${dur} s y el plazo es menor`),'warn');
+        if(!fin3)marca(ev[ev.length-1]);
+        if(n===3){add(fail,'ActivityTaskFailed',`${nombre}: se agotaron los 3 intentos`,'warn');return{ok:false,end:fail};}
+        t=fail+back;add(t,'ActivityTaskScheduled',`${nombre} · reintento tras esperar ${back} s`);marca(ev[ev.length-1]);back*=2;
+      }
+    }
+    let r=act('prepararRama',0,DUR.prep,false),pr=null,fin=null;
+    if(r.ok){
+      if(kill==='pr'){killT=r.end+0.7;upT=killT+D;}
+      pr=act('abrirPR',r.end,DUR.pr,true);
+    }
+    let estado='failed',total=r.end;
+    if(r.ok&&pr&&pr.ok){
+      if(kill==='wait'){killT=pr.end+8;upT=killT+D;}
+      add(pr.end,'WorkflowTaskCompleted','estado = awaiting_approval · espera la señal "aprobar"');
+      add(SIG,'WorkflowExecutionSignaled','aprobar("lucia.paredes")');
+      let ready=SIG;if(down(ready))ready=upT;
+      const pub=act('publicarRelease',ready,DUR.pub,false);
+      if(pub.ok){estado='succeeded';total=pub.end;add(pub.end,'WorkflowExecutionCompleted','release r-0001','ok fin');}
+      else{total=pub.end;add(pub.end,'WorkflowExecutionFailed','publicarRelease falló','warn fin');}
+    }else{
+      total=(pr&&pr.end)||r.end;add(total,'WorkflowExecutionFailed',r.ok?'abrirPR falló':'prepararRama falló','warn fin');
+    }
+    if(killT!==null){
+      add(killT,'(worker)','el worker muere','warn');
+      const antes=ev.filter(e=>(e.tipo.startsWith('Activity')||e.tipo.startsWith('Workflow'))&&e.t<=upT&&!e.cls.includes('int')).length;
+      add(upT,'(worker)',`arranca el worker nuevo y reproduce la historia (${antes} eventos): no repite lo que ya terminó`,'rep');
+    }
+    ev.sort((a,b)=>a.t-b.t||a.i-b.i);
+    return{ev,prs,estado,total,extra:intentosExtra,killT,upT};
+  }
+  function pintar(){
+    const kill=$('#c11l1-kill').value,T=+$('#c11l1-T').value,D=+$('#c11l1-d').value,idem=$('#c11l1-idem').checked;
+    $('#c11l1-vd').textContent=D+' s';
+    const s=sim(kill,T,D,idem);
+    let n=0;
+    $('#c11l1-body').innerHTML=s.ev.map(e=>{const num=e.tipo.startsWith('(')||e.tipo==='Git'||e.cls.includes('int')?'·':++n;
+      return `<tr class="${e.cls}"><td>${num}</td><td>${e.t.toLocaleString('es',{maximumFractionDigits:1})}</td><td>${e.tipo}</td><td>${e.det}</td></tr>`;}).join('');
+    let m=`<span class="big">${s.estado==='succeeded'?'La misión terminó (succeeded) a los '+s.total.toLocaleString('es',{maximumFractionDigits:1})+' s':'La misión falló (failed) a los '+s.total.toLocaleString('es',{maximumFractionDigits:1})+' s'}</span>`;
+    m+=`<span>PRs creados en Git: <b>${s.prs}</b> · reintentos de actividades: <b>${s.extra}</b></span>`;
+    if(s.prs>1)m+='<span class="warn">Hay dos PRs abiertos para la misma misión. La actividad se repitió y, sin clave de idempotencia, repitió también su efecto. Marca la casilla de idempotencia y vuelve a probar.</span>';
+    else if(s.estado==='failed')m+=`<span class="warn">Con un plazo de ${T} s la actividad prepararRama (que dura 25 s) nunca llega a terminar: cada intento vence antes. El plazo tiene que ser mayor que lo que dura el trabajo.</span>`;
+    else if(kill!=='none'&&s.prs===1)m+='<span class="ok">El worker murió y la misión siguió sola: Temporal esperó, reprogramó la actividad perdida y un worker nuevo la retomó. Un solo PR, sin que nadie relance nada.</span>';
+    else m+='<span>Sin caídas, la misión recorre sus actividades una vez. Prueba matar el worker en cada momento.</span>';
+    if(kill==='prep'||kill==='pr')m+=`<span>Cuanto mayor el plazo (${T} s), más espera la fábrica antes de dar por perdido el intento: con 60 s la recuperación es lenta; con un plazo corto, rápida.</span>`;
+    if(kill==='wait')m+='<span>Esperar no depende de ningún proceso vivo: la caída durante la espera no se nota, y la aprobación (a los 60 s) se atiende cuando vuelve un worker.</span>';
+    $('#c11l1-out').innerHTML=m;
+  }
+  ['change','input'].forEach(ev=>document.querySelectorAll('#c11l1-kill,#c11l1-T,#c11l1-d,#c11l1-idem').forEach(e=>e.addEventListener(ev,pintar)));
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const W0=0.05,FIN=168; // la espera empieza a los 3 min; el eje llega a 7 días
+  const H={antes:-1,mientras:2/60,'2h':2,'30h':30,'5d':120,nunca:Infinity};
+  const fh=h=>h<1?Math.round(h*60)+' min':h<48?(+h.toFixed(1)).toLocaleString('es')+' h':(+(h/24).toFixed(1)).toLocaleString('es')+' días';
+  function pintar(){
+    const cu=$('#c11l2-cuando').value,plazo=+$('#c11l2-plazo').value,venc=$('#c11l2-venc').value,sws=$('#c11l2-sws').checked,caido=$('#c11l2-caido').checked;
+    let sig=H[cu],eventos=[],bandas=[],marcas=[],estado,expl;
+    eventos.push(['0','La misión M-0001 empieza y el workflow se registra con el ID mission-M-0001']);
+    marcas.push([0,'inicio','var(--ink)']);
+    eventos.push([fh(W0),'abrirPR termina; el estado pasa a awaiting_approval y el workflow espera la señal']);
+    let senalPerdida=false;
+    if(cu==='antes'){
+      if(sws){eventos.unshift(['antes','signalWithStart: arranca la misión y le entrega la señal en el mismo pedido']);sig=0;}
+      else{senalPerdida=true;eventos.unshift(['antes','La señal falla: no existe ningún workflow con ese ID. La aprobación se pierde y nadie lo nota en el portal']);sig=Infinity;}
+    }
+    const limite=plazo?W0+plazo:Infinity;
+    let fin=null,cancel=false;
+    if(sig<=W0){ // llega mientras trabaja o antes: ya está registrada
+      if(cu==='mientras')eventos.push([fh(sig),'La señal llega: queda en la historia y el manejador guarda aprobadoPor']);
+      eventos.push([fh(W0),'La condición ya es verdadera: no espera y sigue con publicarRelease']);
+      fin=W0+(caido?6:0.02);
+    }else if(sig<limite){
+      eventos.push([fh(sig),'Llega la señal "aprobar": el workflow despierta y sigue']);
+      marcas.push([sig,'aprobar','var(--good)']);
+      fin=sig+(caido?6:0.02);
+      if(caido)eventos.push([fh(sig),'No hay worker: la señal queda en la historia hasta que vuelva uno (6 h después)']);
+    }else{
+      if(venc==='cancelar'){
+        cancel=true;fin=limite;
+        eventos.push([fh(limite-W0)+' de espera','Vence el plazo: el workflow cancela la misión y compensa (cierra el PR, borra la rama, destruye el sandbox)']);
+        marcas.push([limite,'vence','var(--warm)']);
+        if(sig!==Infinity){eventos.push([fh(sig),'Llega la señal tarde: la misión ya terminó y la señal se rechaza. Hay que crear una misión nueva']);marcas.push([sig,'aprobar tarde','var(--muted)']);}
+      }else{
+        const rec=Math.floor(((sig===Infinity?FIN:sig)-W0)/24);
+        eventos.push([fh(24+W0),`Cada 24 h se le recuerda a Lucía (${rec} recordatorio${rec===1?'':'s'} hasta ${sig===Infinity?'el fin del eje':'la aprobación'})`]);
+        if(sig!==Infinity){eventos.push([fh(sig),'Llega la señal: el workflow despierta y sigue']);marcas.push([sig,'aprobar','var(--good)']);fin=sig+(caido?6:0.02);}
+      }
+    }
+    if(sig===Infinity&&!cancel){eventos.push(['sin fin','La señal nunca llega: la misión queda en awaiting_approval. No gasta recursos, pero tampoco avanza ni se cierra.']);}
+    if(fin!==null&&!cancel){eventos.push([fh(fin),'publicarRelease: release r-0001 publicado; la misión termina (succeeded)']);}
+    // estado final
+    if(cancel){estado='cancelled';expl='La misión se canceló sola al vencer el plazo y sus efectos quedaron compensados. La aprobación tardía no puede revivirla.';}
+    else if(fin!==null){estado='succeeded';expl=cu==='mientras'||cu==='antes'&&sws?'La señal temprana no se pierde: queda en la historia y el workflow la encuentra al llegar a la espera.':'La aprobación llegó dentro del plazo y la misión continuó donde estaba.';}
+    else{estado='awaiting_approval';expl=senalPerdida?'La señal se perdió porque llegó antes de que existiera la misión. Con signalWithStart no habría ocurrido.':'Sin señal y sin plazo, la espera es indefinida. Un plazo con cancelación evita misiones fantasma.';}
+    // eje
+    const pos=h=>Math.min(100,Math.max(0,h/FIN*100));
+    let html='';
+    const wEnd=cancel?limite:(fin!==null?Math.min(sig,FIN):FIN);
+    if(W0<wEnd&&!(sig<=W0))html+=`<div class="c11l2-banda" style="left:${pos(W0)}%;width:${Math.max(.6,pos(wEnd)-pos(W0))}%;background:var(--c-fis-s);border:1px solid var(--c-fis)" title="espera de la aprobación"></div>`;
+    html+=marcas.map(([h,t,c],i)=>`<div class="c11l2-marca ${i%2?'abajo':''}" style="left:${pos(h)}%;background:${c}"><span style="color:${c}">${t}</span></div>`).join('');
+    html+=[0,24,48,72,96,120,144,168].map(h=>`<span class="c11l2-esc" style="left:${pos(h)}%${h===168?';transform:translateX(-100%)':''}">${h===0?'0':h/24+' d'}</span>`).join('');
+    $('#c11l2-eje').innerHTML=html;
+    $('#c11l2-lista').innerHTML=eventos.map(([t,d])=>`<li><b>${t}</b> · ${d}</li>`).join('');
+    const cls=estado==='succeeded'?'ok':estado==='cancelled'?'warn':'warn';
+    $('#c11l2-out').innerHTML=`<span class="big">Estado final: <span class="${cls}">${estado}</span></span><span>${expl}</span>`;
+  }
+  document.querySelectorAll('#c11l2-cuando,#c11l2-plazo,#c11l2-venc,#c11l2-sws,#c11l2-caido').forEach(e=>e.addEventListener('change',pintar));
+  pintar();
+})();
+</script>
+</body>
+</html>

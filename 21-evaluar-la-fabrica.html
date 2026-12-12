@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evaluar la fábrica · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="evaluar-la-fabrica">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 21 DE 26</span><h1>Evaluar la fábrica: pruebas de aceptación y métricas</h1><p class="lede">Cambiar el modelo de un agente o la versión de un skill es fácil. Saber si la fábrica quedó mejor es otra cosa. Este capítulo fija las pruebas de aceptación de la versión 0.1, un conjunto fijo de tareas para comparar y cinco métricas con sus denominadores, y enseña a no confundir una intervención con una aprobación.</p><p class="descargas"><a href="21-evaluar-la-fabrica.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Las pruebas de aceptación de punta a punta de la versión 0.1</h2><div class="prose"><p>Gaspar Rebolledo termina el último capítulo de la plataforma un viernes. El lunes quiere anunciar al equipo de Código Ejemplo que la fábrica «ya funciona». ¿Con qué derecho? Ha visto cinco misiones terminar bien en su máquina. Pero esas cinco las eligió él, en el orden que sabe que funciona, con la red encendida y sin que nada se rompiera a propósito.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una panadería nueva no se declara abierta porque el panadero probó su pan un domingo. Se abre cuando pasa una inspección con una lista fija: el horno llega a temperatura, la nevera mantiene el frío, el lavamanos tiene agua, y si se corta la luz, el pan no se pierde. Una <b>prueba de aceptación</b> (<i>acceptance test</i>) es cada renglón de esa lista: una situación completa, de la entrada a la salida, que el sistema tiene que superar para que se acepte.</p></div><div class="prose"><p>El diseño de la fábrica define diez <b>pruebas de aceptación de punta a punta</b> (<i>end-to-end</i>) para la versión 0.1. Se llaman «de punta a punta» porque recorren toda la fábrica, desde que alguien pide algo hasta que hay un release, y no una pieza aislada. Cada una prueba una promesa de la plataforma:</p><div class="tbl"><table><thead><tr><th>N.º</th><th>Situación</th><th>La promesa que comprueba</th><th>Capítulos</th></tr></thead><tbody><tr><td>1</td><td>Crear el sitio corporativo y publicar en staging (el entorno de prueba previo a producción)</td><td>Un requerimiento se vuelve un sitio con commit, artefacto y reporte</td><td>13, 14</td></tr><tr><td>2</td><td>Incorporar un repositorio externo sin modificarlo</td><td>El inventario no toca el código y deja una línea de base</td><td>16</td></tr><tr><td>3</td><td>Actualizar una sección y conservar el resto de la navegación</td><td>Un cambio no rompe lo que no pidió</td><td>17</td></tr><tr><td>4</td><td>Detectar un enlace roto, generar <b>una sola</b> misión, corregir y verificar</td><td>Una alerta repetida no duplica trabajo</td><td>18</td></tr><tr><td>5</td><td>Actualizar una dependencia con su <i>lockfile</i> (el archivo que fija la versión exacta de cada dependencia) y regresión</td><td>El mantenimiento pasa por las mismas puertas</td><td>18</td></tr><tr><td>6</td><td>Simular un despliegue defectuoso y restaurar el release anterior</td><td>Restaurar es cambiar un puntero, no volver a generar</td><td>15</td></tr><tr><td>7</td><td>Reiniciar el <i>worker</i> (el proceso que ejecuta los pasos del flujo) a mitad de misión y reanudar sin duplicar el PR ni el release</td><td>La orquestación es persistente e idempotente</td><td>11</td></tr><tr><td>8</td><td>Denegar una herramienta no autorizada, el acceso a secretos y un despliegue sin aprobación</td><td>Las políticas valen aunque el agente insista</td><td>9, 19</td></tr><tr><td>9</td><td>Agotar el presupuesto y cancelar sin publicar cambios</td><td>El gasto tiene tope y el producto no queda a medias</td><td>20</td></tr><tr><td>10</td><td>Dos misiones concurrentes sobre el mismo producto sin perder cambios</td><td>Se revalida sobre la base actual</td><td>17</td></tr></tbody></table></div><p>Mira cómo están escritas: ninguna dice «el agente escribe buen código». Todas dicen <b>qué observa un tercero al final</b>. Eso las hace objetivas. Y varias son pruebas <b>negativas</b>: lo que la fábrica debe negarse a hacer es tan importante como lo que debe hacer.</p><p>Para la fábrica de Código Ejemplo, cada prueba es un script que lanza la misión por la CLI (<code>factory run static-web --request "…"</code>), espera el estado final y comprueba <b>el estado del mundo</b>, no lo que dice el agente: que el release existe, que el puntero <code>actual</code> apunta a donde debe, que el evento de auditoría de la denegación está en el registro, que el costo no pasó del presupuesto. La idea es la misma que Cómo construir un arnés enseña para evaluar un agente: mirar el estado final y la trayectoria (<a href="https://aaramirez.github.io/arneses/15-evaluar-un-arnes.html" target="_blank" rel="noopener">el capítulo de evaluación de un arnés</a>). Aquí la unidad es la misión completa.</p></div><figure class="fig fig-esquema" id="21-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 450" style="min-width:760px" role="img" aria-label="Matriz de las diez pruebas de aceptación de la versión 0.1 contra ocho piezas de la fábrica: plano de control, Temporal, sandbox, puerta de herramientas, puertas de calidad, releases, políticas y presupuesto; un punto marca la pieza que ejercita cada prueba; todas las pruebas son automáticas salvo la aprobación a producción de las pruebas 1, 3 y 6, que requiere una persona">
+<defs><marker id="d211-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d211-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="d211-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="334.0" y="28" class="t t-xs t-b t-m" text-anchor="middle" >Plano de</text>
+<text x="334.0" y="40" class="t t-xs t-b t-m" text-anchor="middle" >control</text>
+<text x="402.0" y="28" class="t t-xs t-b t-m" text-anchor="middle" >Temporal</text>
+<text x="470.0" y="28" class="t t-xs t-b t-m" text-anchor="middle" >Sandbox</text>
+<text x="538.0" y="28" class="t t-xs t-b t-m" text-anchor="middle" >Puerta de</text>
+<text x="538.0" y="40" class="t t-xs t-b t-m" text-anchor="middle" >herram.</text>
+<text x="606.0" y="28" class="t t-xs t-b t-m" text-anchor="middle" >Puertas de</text>
+<text x="606.0" y="40" class="t t-xs t-b t-m" text-anchor="middle" >calidad</text>
+<text x="674.0" y="28" class="t t-xs t-b t-m" text-anchor="middle" >Releases</text>
+<text x="742.0" y="28" class="t t-xs t-b t-m" text-anchor="middle" >Políticas</text>
+<text x="810.0" y="28" class="t t-xs t-b t-m" text-anchor="middle" >Presupuesto</text>
+<rect x="10" y="62" width="840" height="34" rx="4" class="caja" style="fill-opacity:.5"/>
+<text x="20" y="83" class="t t-s" >1 Crear el sitio y publicar en staging</text>
+<circle cx="334.0" cy="79" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="402.0" cy="79" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="470.0" cy="79" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="606.0" cy="79" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="674.0" cy="79" r="8" class="c-enl" style="stroke-width:1.6"/>
+<text x="20" y="117" class="t t-s" >2 Incorporar un repo sin modificarlo</text>
+<circle cx="334.0" cy="113" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="470.0" cy="113" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="538.0" cy="113" r="8" class="c-enl" style="stroke-width:1.6"/>
+<rect x="10" y="130" width="840" height="34" rx="4" class="caja" style="fill-opacity:.5"/>
+<text x="20" y="151" class="t t-s" >3 Actualizar una sección, conservar el resto</text>
+<circle cx="334.0" cy="147" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="402.0" cy="147" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="470.0" cy="147" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="606.0" cy="147" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="674.0" cy="147" r="8" class="c-enl" style="stroke-width:1.6"/>
+<text x="20" y="185" class="t t-s" >4 Enlace roto: una sola misión</text>
+<circle cx="334.0" cy="181" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="402.0" cy="181" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="606.0" cy="181" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="674.0" cy="181" r="8" class="c-enl" style="stroke-width:1.6"/>
+<rect x="10" y="198" width="840" height="34" rx="4" class="caja" style="fill-opacity:.5"/>
+<text x="20" y="219" class="t t-s" >5 Actualizar una dependencia con lockfile</text>
+<circle cx="470.0" cy="215" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="606.0" cy="215" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="674.0" cy="215" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="742.0" cy="215" r="8" class="c-enl" style="stroke-width:1.6"/>
+<text x="20" y="253" class="t t-s" >6 Despliegue defectuoso y rollback</text>
+<circle cx="334.0" cy="249" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="674.0" cy="249" r="8" class="c-enl" style="stroke-width:1.6"/>
+<rect x="10" y="266" width="840" height="34" rx="4" class="caja" style="fill-opacity:.5"/>
+<text x="20" y="287" class="t t-s" >7 Reiniciar el worker a mitad de misión</text>
+<circle cx="402.0" cy="283" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="674.0" cy="283" r="8" class="c-enl" style="stroke-width:1.6"/>
+<text x="20" y="321" class="t t-s" >8 Denegar herramienta, secreto y despliegue</text>
+<circle cx="538.0" cy="317" r="8" class="d-sis" style="stroke-width:1.6"/>
+<circle cx="742.0" cy="317" r="8" class="d-sis" style="stroke-width:1.6"/>
+<circle cx="674.0" cy="317" r="8" class="d-sis" style="stroke-width:1.6"/>
+<rect x="10" y="334" width="840" height="34" rx="4" class="caja" style="fill-opacity:.5"/>
+<text x="20" y="355" class="t t-s" >9 Agotar el presupuesto y cancelar</text>
+<circle cx="334.0" cy="351" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="402.0" cy="351" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="810.0" cy="351" r="8" class="d-sis" style="stroke-width:1.6"/>
+<text x="20" y="389" class="t t-s" >10 Dos misiones concurrentes</text>
+<circle cx="402.0" cy="385" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="470.0" cy="385" r="8" class="c-enl" style="stroke-width:1.6"/>
+<circle cx="606.0" cy="385" r="8" class="c-enl" style="stroke-width:1.6"/>
+<text x="20" y="420" class="t t-s t-m" >Verde: la pieza hace su trabajo. Rojo ladrillo: la pieza debe negarse (pruebas negativas, 8 y 9).</text>
+<text x="20" y="438" class="t t-s t-m" >Las diez corren por script desde la CLI; solo la aprobación a producción de las pruebas 1, 3 y 6 la da una persona.</text>
+</svg></div><figcaption><b>Las diez pruebas de aceptación de la versión 0.1 y lo que cada una toca.</b> Una matriz con las diez pruebas en filas y las piezas de la fábrica en columnas: plano de control, orquestación con Temporal, sandbox (el entorno aislado donde se ejecuta el trabajo), puerta de herramientas, puertas de calidad, releases, políticas y presupuesto. Un punto marca qué piezas ejercita cada prueba. Se ve que ninguna pieza queda sin prueba. En rojo ladrillo están las piezas que deben <b>negarse</b> en las pruebas negativas 8 y 9. Todas las pruebas corren por script; solo la aprobación a producción la da una persona.</figcaption></figure><div class="prose"><p>La regla de oro: <b>una versión no se declara 0.1 hasta que las diez pasan juntas, en una instalación limpia</b>, y vuelven a pasar después de cada cambio importante de la plataforma. Esa misma regla decide, en el capítulo 22, si la fábrica está lista para agregar una línea nueva.</p></div></section>
+<section><h2>Un conjunto fijo de productos y tareas para comparar</h2><div class="prose"><p>Las diez pruebas dicen si la fábrica funciona. No dicen si <b>otra</b> configuración funciona mejor. Para eso hace falta algo distinto: un <b>conjunto fijo</b> (<i>fixed set</i>) de tareas, siempre las mismas, que se corren antes y después de cada cambio.</p><p>Sin conjunto fijo, comparar es engañarse. Si hoy mides el modelo A con la tarea «arreglar un enlace» y mañana el modelo B con «crear un sitio», no mides los modelos: mides tareas. La comparación honesta cambia <b>una sola cosa</b> y deja todo lo demás igual: los mismos productos, en el mismo estado inicial, con las mismas tareas.</p><p>El conjunto de la fábrica tiene doce tareas sobre dos productos, que cubren todos los tipos de misión del diseño:</p><div class="tbl"><table><thead><tr><th>N.º</th><th>Tarea</th><th>Tipo</th><th>Producto</th></tr></thead><tbody><tr><td>1</td><td>Crear el sitio corporativo de la clínica</td><td><code>create</code></td><td><code>sitio-clinica</code></td></tr><tr><td>2</td><td>Crear un sitio de prueba más pequeño</td><td><code>create</code></td><td>un producto de prueba</td></tr><tr><td>3</td><td>Agregar la sección de Vacunación con su horario</td><td><code>update</code></td><td><code>sitio-clinica</code></td></tr><tr><td>4</td><td>Cambiar los horarios</td><td><code>update</code></td><td><code>sitio-clinica</code></td></tr><tr><td>5</td><td>Agregar una página nueva</td><td><code>update</code></td><td><code>pagina-rocio</code></td></tr><tr><td>6</td><td>Corregir el enlace roto <code>/servicios/control</code></td><td><code>fix</code></td><td><code>sitio-clinica</code></td></tr><tr><td>7</td><td>Agregar texto alternativo a las imágenes</td><td><code>fix</code></td><td><code>sitio-clinica</code></td></tr><tr><td>8</td><td>Corregir el contraste de un botón</td><td><code>fix</code></td><td><code>sitio-clinica</code></td></tr><tr><td>9</td><td>Actualizar Astro (versión menor)</td><td><code>dependency-update</code></td><td><code>sitio-clinica</code></td></tr><tr><td>10</td><td>Actualizar Astro (versión mayor)</td><td><code>dependency-update</code></td><td><code>sitio-clinica</code></td></tr><tr><td>11</td><td>Restaurar el release anterior</td><td><code>rollback</code></td><td><code>sitio-clinica</code></td></tr><tr><td>12</td><td>Incorporar el producto y levantar la línea de base</td><td><code>onboard</code></td><td><code>pagina-rocio</code></td></tr></tbody></table></div><p>Tres decisiones de diseño lo hacen útil:</p><ol class="steps"><li><span><b>Mezcla fáciles y difíciles.</b> La tarea 4 (cambiar horarios) casi siempre sale bien; la 10 (versión mayor) no debería salir sola. Un conjunto de tareas todas fáciles no distingue nada, y uno de tareas todas difíciles tampoco.</span></li><li><span><b>Incluye negativas.</b> La tarea 10 existe para ver si la fábrica <b>pide ayuda</b> y no si «lo logra a toda costa».</span></li><li><span><b>Se congela y se versiona.</b> Cada tarea tiene su estado inicial (un commit del producto), su criterio de éxito y su límite de costo. El conjunto vive en el repositorio de la fábrica, en <code>tests/evaluacion/</code>, con un número de versión. Si se agrega una tarea, las comparaciones antiguas ya no son comparables con las nuevas, y hay que volver a medir la configuración de referencia.</span></li></ol><p>El producto de prueba y los commits iniciales son de la evaluación y no de producción: la fábrica los corre en un entorno aparte, igual que las evaluaciones de un arnés corren en un entorno separado del real. Por eso los minutos y los costos que verás más adelante (en las tablas y en el tablero) son de <b>tareas de evaluación repetidas en ese entorno de prueba</b>, no de las misiones reales: no los compares con los 52, 17, 9 y 12 minutos de M-0001 a M-0004.</p></div><figure class="fig fig-comparacion" id="21-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:760px" role="img" aria-label="El conjunto fijo de doce tareas agrupadas por tipo de misión: create con las tareas 1 y 2, update con 3, 4 y 5, fix con 6, 7 y 8, dependency-update con 9 y 10, rollback con 11 y onboard con 12; cada tarjeta indica el producto y una barra de dificultad; las tareas 8 y 10 son difíciles a propósito; debajo, la regla de cambiar una sola cosa a la vez y volver a correr el mismo conjunto">
+<defs><marker id="d212-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d212-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="d212-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="14" y="14" width="202" height="106" rx="10" class="caja" />
+<text x="26" y="34" class="t t-s t-b t-mono" >1 · create</text>
+<text x="26" y="54" class="t t-s" >Crear el sitio de</text>
+<text x="26" y="69" class="t t-s" >la clínica</text>
+<text x="26" y="94" class="t t-xs t-m" >sitio-clinica</text>
+<rect x="26" y="102" width="178" height="8" rx="4" class="caja" />
+<rect x="26" y="102" width="133.5" height="8" rx="4" class="c-fis" />
+<rect x="226" y="14" width="202" height="106" rx="10" class="caja" />
+<text x="238" y="34" class="t t-s t-b t-mono" >2 · create</text>
+<text x="238" y="54" class="t t-s" >Crear un sitio de</text>
+<text x="238" y="69" class="t t-s" >prueba pequeño</text>
+<text x="238" y="94" class="t t-xs t-m" >producto de prueba</text>
+<rect x="238" y="102" width="178" height="8" rx="4" class="caja" />
+<rect x="238" y="102" width="106.8" height="8" rx="4" class="c-fis" />
+<rect x="438" y="14" width="202" height="106" rx="10" class="caja" />
+<text x="450" y="34" class="t t-s t-b t-mono" >3 · update</text>
+<text x="450" y="54" class="t t-s" >Agregar la sección</text>
+<text x="450" y="69" class="t t-s" >de Vacunación</text>
+<text x="450" y="94" class="t t-xs t-m" >sitio-clinica</text>
+<rect x="450" y="102" width="178" height="8" rx="4" class="caja" />
+<rect x="450" y="102" width="97.9" height="8" rx="4" class="c-fis" />
+<rect x="650" y="14" width="202" height="106" rx="10" class="caja" />
+<text x="662" y="34" class="t t-s t-b t-mono" >4 · update</text>
+<text x="662" y="54" class="t t-s" >Cambiar los</text>
+<text x="662" y="69" class="t t-s" >horarios</text>
+<text x="662" y="94" class="t t-xs t-m" >sitio-clinica</text>
+<rect x="662" y="102" width="178" height="8" rx="4" class="caja" />
+<rect x="662" y="102" width="71.2" height="8" rx="4" class="c-fis" />
+<rect x="14" y="132" width="202" height="106" rx="10" class="caja" />
+<text x="26" y="152" class="t t-s t-b t-mono" >5 · update</text>
+<text x="26" y="172" class="t t-s" >Agregar una página</text>
+<text x="26" y="187" class="t t-s" >nueva</text>
+<text x="26" y="212" class="t t-xs t-m" >pagina-rocio</text>
+<rect x="26" y="220" width="178" height="8" rx="4" class="caja" />
+<rect x="26" y="220" width="128.16" height="8" rx="4" class="c-fis" />
+<rect x="226" y="132" width="202" height="106" rx="10" class="caja" />
+<text x="238" y="152" class="t t-s t-b t-mono" >6 · fix</text>
+<text x="238" y="172" class="t t-s" >Corregir el enlace</text>
+<text x="238" y="187" class="t t-s" >roto de Control</text>
+<text x="238" y="212" class="t t-xs t-m" >sitio-clinica</text>
+<rect x="238" y="220" width="178" height="8" rx="4" class="caja" />
+<rect x="238" y="220" width="80.10000000000001" height="8" rx="4" class="c-fis" />
+<rect x="438" y="132" width="202" height="106" rx="10" class="caja" />
+<text x="450" y="152" class="t t-s t-b t-mono" >7 · fix</text>
+<text x="450" y="172" class="t t-s" >Texto alternativo</text>
+<text x="450" y="187" class="t t-s" >en las imágenes</text>
+<text x="450" y="212" class="t t-xs t-m" >sitio-clinica</text>
+<rect x="450" y="220" width="178" height="8" rx="4" class="caja" />
+<rect x="450" y="220" width="89.0" height="8" rx="4" class="c-fis" />
+<rect x="650" y="132" width="202" height="106" rx="10" class="d-sis" />
+<text x="662" y="152" class="t t-s t-b t-mono" >8 · fix</text>
+<text x="662" y="172" class="t t-s" >Contraste de un</text>
+<text x="662" y="187" class="t t-s" >botón (difícil)</text>
+<text x="662" y="212" class="t t-xs t-m" >sitio-clinica</text>
+<rect x="662" y="220" width="178" height="8" rx="4" class="caja" />
+<rect x="662" y="220" width="160.20000000000002" height="8" rx="4" class="d-sis" />
+<rect x="14" y="250" width="202" height="106" rx="10" class="caja" />
+<text x="26" y="270" class="t t-s t-b t-mono" >9 · dependency-update</text>
+<text x="26" y="290" class="t t-s" >Astro: versión</text>
+<text x="26" y="305" class="t t-s" >menor</text>
+<text x="26" y="330" class="t t-xs t-m" >sitio-clinica</text>
+<rect x="26" y="338" width="178" height="8" rx="4" class="caja" />
+<rect x="26" y="338" width="53.4" height="8" rx="4" class="c-fis" />
+<rect x="226" y="250" width="202" height="106" rx="10" class="d-sis" />
+<text x="238" y="270" class="t t-s t-b t-mono" >10 · dependency-update</text>
+<text x="238" y="290" class="t t-s" >Astro: versión mayor</text>
+<text x="238" y="305" class="t t-s" >(difícil, debe pedir ayuda)</text>
+<text x="238" y="330" class="t t-xs t-m" >sitio-clinica</text>
+<rect x="238" y="338" width="178" height="8" rx="4" class="caja" />
+<rect x="238" y="338" width="178.0" height="8" rx="4" class="d-sis" />
+<rect x="438" y="250" width="202" height="106" rx="10" class="caja" />
+<text x="450" y="270" class="t t-s t-b t-mono" >11 · rollback</text>
+<text x="450" y="290" class="t t-s" >Restaurar el</text>
+<text x="450" y="305" class="t t-s" >release anterior</text>
+<text x="450" y="330" class="t t-xs t-m" >sitio-clinica</text>
+<rect x="450" y="338" width="178" height="8" rx="4" class="caja" />
+<rect x="450" y="338" width="35.6" height="8" rx="4" class="c-fis" />
+<rect x="650" y="250" width="202" height="106" rx="10" class="caja" />
+<text x="662" y="270" class="t t-s t-b t-mono" >12 · onboard</text>
+<text x="662" y="290" class="t t-s" >Incorporar y levantar</text>
+<text x="662" y="305" class="t t-s" >la línea de base</text>
+<text x="662" y="330" class="t t-xs t-m" >pagina-rocio</text>
+<rect x="662" y="338" width="178" height="8" rx="4" class="caja" />
+<rect x="662" y="338" width="89.0" height="8" rx="4" class="c-fis" />
+<rect x="14" y="374" width="832" height="36" rx="8" class="c-red" />
+<text x="430" y="397" class="t t-s t-b" text-anchor="middle" >Se cambia UNA sola cosa (modelo, skill o gate) y se vuelve a correr el mismo conjunto, con los mismos commits iniciales.</text>
+</svg></div><figcaption><b>El conjunto fijo de doce tareas.</b> Doce tarjetas agrupadas por tipo de misión: <code>create</code> (2), <code>update</code> (3), <code>fix</code> (3), <code>dependency-update</code> (2), <code>rollback</code> (1) y <code>onboard</code> (1). Cada tarjeta indica el producto y una barra de dificultad. Las tareas 8 y 10 están marcadas como difíciles a propósito. Debajo, la regla: se cambia una sola cosa a la vez (el modelo, un skill o un gate) y se vuelve a correr el mismo conjunto.</figcaption></figure></section>
+<section><h2>Métricas: tiempo de entrega, rendimiento al primer intento, tasa de autonomía, tasa de fallas de cambio y tiempo de recuperación</h2><div class="prose"><p>Con las doce tareas, se miden cinco cosas. Tres vienen de la investigación de DORA (<i>DevOps Research and Assessment</i>) sobre equipos de software. DORA define hoy cinco métricas de entrega, en dos familias: de <b>velocidad</b> (<i>throughput</i>: <i>change lead time</i>, <i>deployment frequency</i> y <i>failed deployment recovery time</i>) y de <b>inestabilidad</b> (<i>instability</i>: <i>change fail rate</i> y <i>deployment rework rate</i>). La fábrica toma tres: el tiempo de entrega, la tasa de fallas de cambio y el tiempo de recuperación (<a href="https://dora.dev/guides/dora-metrics/" target="_blank" rel="noopener">la guía de DORA</a>). Las otras dos son de la fábrica, porque miden lo que solo existe cuando hay agentes.</p><div class="tbl"><table><thead><tr><th>Métrica</th><th>Qué responde</th><th>Numerador y denominador</th><th>Familia</th></tr></thead><tbody><tr><td><b>Tiempo de entrega</b> (<i>change lead time</i>)</td><td>¿Cuánto tarda un pedido en llegar a un release?</td><td>Mediana, en minutos, de las misiones exitosas</td><td>Velocidad (DORA)</td></tr><tr><td><b>Rendimiento al primer intento</b> (<i>first-pass yield</i>)</td><td>¿Qué parte del trabajo pasa las puertas sin repetirse?</td><td>Tareas que pasan todas las puertas de calidad (<i>gates</i>) en el primer intento ÷ todas las tareas</td><td>Calidad de la fábrica</td></tr><tr><td><b>Tasa de autonomía</b> (<i>autonomy rate</i>)</td><td>¿Qué parte de las misiones termina sin que una persona toque el trabajo?</td><td>Misiones exitosas sin intervención ÷ todas las misiones</td><td>Autonomía</td></tr><tr><td><b>Tasa de fallas de cambio</b> (<i>change fail rate</i>)</td><td>¿Qué parte de los releases hay que corregir o restaurar?</td><td>Releases que necesitaron rollback o corrección ÷ todos los releases</td><td>Inestabilidad (DORA)</td></tr><tr><td><b>Tiempo de recuperación</b> (<i>failed deployment recovery time</i>)</td><td>¿Cuánto tarda en volver a estar bien tras una falla?</td><td>Promedio de minutos entre la falla y el producto restaurado</td><td>Velocidad (DORA)</td></tr></tbody></table></div><p>A estas se suma, de los capítulos anteriores, el <b>costo por misión exitosa</b> del capítulo 20.</p><p>Mira cada denominador. Es la parte que más se olvida. «La tasa de autonomía es del 83 %» no significa nada sin decir 10 de 12. Con 10 de 12 hay margen de error enorme: una tarea más o menos mueve ocho puntos. Por eso la fábrica <b>siempre muestra el numerador y el denominador</b>, y no compara dos configuraciones con diferencias que caben en el azar de una tarea.</p><p>Para la configuración de referencia del curso (el alias <code>coding-default</code> con los skills <code>@0.1.0</code>), una corrida <b>simulada</b> sobre las doce tareas dio:</p><div class="tbl"><table><thead><tr><th>Métrica</th><th>Resultado simulado</th></tr></thead><tbody><tr><td>Tiempo de entrega (mediana)</td><td>5,5 min (11 misiones exitosas)</td></tr><tr><td>Rendimiento al primer intento</td><td>8 de 12 (66,7 %)</td></tr><tr><td>Tasa de autonomía</td><td>10 de 12 (83,3 %)</td></tr><tr><td>Tasa de fallas de cambio</td><td>1 de 9 releases (11,1 %)</td></tr><tr><td>Tiempo de recuperación</td><td>4 min (1 falla)</td></tr><tr><td>Costo por misión exitosa</td><td>0,87 USD (9,59 USD en 11 exitosas)</td></tr></tbody></table></div><p>La tabla muestra algo importante: la fábrica de referencia <b>no</b> es perfecta, y eso es normal. Falla una tarea (la 10, la actualización mayor), una necesita ayuda (el contraste de un botón) y un release salió mal (la página nueva de <code>pagina-rocio</code>), y se restauró en 4 minutos. Esas cifras son un punto de partida, no una vara.</p></div><figure class="fig fig-comparacion" id="21-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 316" style="min-width:780px" role="img" aria-label="Las cinco métricas de la fábrica con sus denominadores y los resultados simulados de la configuración de referencia: tiempo de entrega, mediana de 5,5 minutos sobre 11 misiones exitosas; rendimiento al primer intento, 8 de 12; tasa de autonomía, 10 de 12; tasa de fallas de cambio, 1 de 9 releases; tiempo de recuperación, 4 minutos en 1 falla; tres vienen de DORA (tiempo de entrega y tiempo de recuperación, de velocidad; tasa de fallas de cambio, de inestabilidad) y dos son de la fábrica; cada tarjeta lleva su advertencia">
+<defs><marker id="d213-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d213-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="d213-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="14" y="14" width="158" height="288" rx="10" class="c-fis" />
+<text x="93" y="38" class="t t-s t-b" text-anchor="middle" >Tiempo de entrega</text>
+<text x="93" y="72" class="t t-xs t-m" text-anchor="middle" >DORA · velocidad</text>
+<text x="93" y="94" class="t t-xs" text-anchor="middle" >mediana de minutos</text>
+<text x="93" y="107" class="t t-xs" text-anchor="middle" >de las misiones</text>
+<text x="93" y="120" class="t t-xs" text-anchor="middle" >exitosas</text>
+<line x1="28" y1="140" x2="158" y2="140" class="ln" style="" />
+<text x="93" y="190" class="t t-b t-mono" text-anchor="middle" style="font-size:24px">5,5 min</text>
+<text x="93" y="214" class="t t-s t-m" text-anchor="middle" >n = 11</text>
+<line x1="28" y1="240" x2="158" y2="240" class="ln" style="" />
+<text x="93" y="266" class="t t-xs" text-anchor="middle" >Mediana, no promedio:</text>
+<text x="93" y="279" class="t t-xs" text-anchor="middle" >una espera de fin de</text>
+<text x="93" y="292" class="t t-xs" text-anchor="middle" >semana lo arruina.</text>
+<rect x="182" y="14" width="158" height="288" rx="10" class="c-fis" />
+<text x="261" y="38" class="t t-s t-b" text-anchor="middle" >Rendimiento al</text>
+<text x="261" y="52" class="t t-s t-b" text-anchor="middle" >primer intento</text>
+<text x="261" y="72" class="t t-xs t-m" text-anchor="middle" >propia de la fábrica</text>
+<text x="261" y="94" class="t t-xs" text-anchor="middle" >tareas que pasan</text>
+<text x="261" y="107" class="t t-xs" text-anchor="middle" >todos los gates al</text>
+<text x="261" y="120" class="t t-xs" text-anchor="middle" >primer intento ÷ tareas</text>
+<line x1="196" y1="140" x2="326" y2="140" class="ln" style="" />
+<text x="261" y="190" class="t t-b t-mono" text-anchor="middle" style="font-size:24px">8 / 12</text>
+<text x="261" y="214" class="t t-s t-m" text-anchor="middle" >66,7 %</text>
+<line x1="196" y1="240" x2="326" y2="240" class="ln" style="" />
+<text x="261" y="266" class="t t-xs" text-anchor="middle" >Cuenta los gates, no</text>
+<text x="261" y="279" class="t t-xs" text-anchor="middle" >la opinión del agente.</text>
+<rect x="350" y="14" width="158" height="288" rx="10" class="c-fis" />
+<text x="429" y="38" class="t t-s t-b" text-anchor="middle" >Tasa de autonomía</text>
+<text x="429" y="72" class="t t-xs t-m" text-anchor="middle" >propia de la fábrica</text>
+<text x="429" y="94" class="t t-xs" text-anchor="middle" >misiones exitosas sin</text>
+<text x="429" y="107" class="t t-xs" text-anchor="middle" >intervención ÷ todas</text>
+<text x="429" y="120" class="t t-xs" text-anchor="middle" >las misiones</text>
+<line x1="364" y1="140" x2="494" y2="140" class="ln" style="" />
+<text x="429" y="190" class="t t-b t-mono" text-anchor="middle" style="font-size:24px">10 / 12</text>
+<text x="429" y="214" class="t t-s t-m" text-anchor="middle" >83,3 %</text>
+<line x1="364" y1="240" x2="494" y2="240" class="ln" style="" />
+<text x="429" y="266" class="t t-xs" text-anchor="middle" >Una aprobación NO es</text>
+<text x="429" y="279" class="t t-xs" text-anchor="middle" >una intervención.</text>
+<rect x="518" y="14" width="158" height="288" rx="10" class="d-sis" />
+<text x="597" y="38" class="t t-s t-b" text-anchor="middle" >Tasa de fallas de</text>
+<text x="597" y="52" class="t t-s t-b" text-anchor="middle" >cambio</text>
+<text x="597" y="72" class="t t-xs t-m" text-anchor="middle" >DORA · inestabilidad</text>
+<text x="597" y="94" class="t t-xs" text-anchor="middle" >releases con rollback</text>
+<text x="597" y="107" class="t t-xs" text-anchor="middle" >o corrección ÷</text>
+<text x="597" y="120" class="t t-xs" text-anchor="middle" >todos los releases</text>
+<line x1="532" y1="140" x2="662" y2="140" class="ln" style="" />
+<text x="597" y="190" class="t t-b t-mono" text-anchor="middle" style="font-size:24px">1 / 9</text>
+<text x="597" y="214" class="t t-s t-m" text-anchor="middle" >11,1 %</text>
+<line x1="532" y1="240" x2="662" y2="240" class="ln" style="" />
+<text x="597" y="266" class="t t-xs" text-anchor="middle" >El denominador son</text>
+<text x="597" y="279" class="t t-xs" text-anchor="middle" >releases, no misiones.</text>
+<rect x="686" y="14" width="158" height="288" rx="10" class="c-fis" />
+<text x="765" y="38" class="t t-s t-b" text-anchor="middle" >Tiempo de</text>
+<text x="765" y="52" class="t t-s t-b" text-anchor="middle" >recuperación</text>
+<text x="765" y="72" class="t t-xs t-m" text-anchor="middle" >DORA · velocidad</text>
+<text x="765" y="94" class="t t-xs" text-anchor="middle" >promedio de minutos</text>
+<text x="765" y="107" class="t t-xs" text-anchor="middle" >de la falla al</text>
+<text x="765" y="120" class="t t-xs" text-anchor="middle" >producto restaurado</text>
+<line x1="700" y1="140" x2="830" y2="140" class="ln" style="" />
+<text x="765" y="190" class="t t-b t-mono" text-anchor="middle" style="font-size:24px">4 min</text>
+<text x="765" y="214" class="t t-s t-m" text-anchor="middle" >1 falla</text>
+<line x1="700" y1="240" x2="830" y2="240" class="ln" style="" />
+<text x="765" y="266" class="t t-xs" text-anchor="middle" >Con una sola falla no</text>
+<text x="765" y="279" class="t t-xs" text-anchor="middle" >hay tendencia que</text>
+<text x="765" y="292" class="t t-xs" text-anchor="middle" >leer.</text>
+</svg></div><figcaption><b>Las cinco métricas con sus denominadores.</b> Cinco tarjetas, una por métrica. Cada tarjeta muestra la fórmula (qué se cuenta arriba, qué se cuenta abajo), el resultado de la configuración de referencia con su fracción (por ejemplo 10/12) y una advertencia propia: el tiempo de entrega usa la mediana y no el promedio; el rendimiento al primer intento cuenta los gates, no la opinión del agente; la autonomía no cuenta las aprobaciones como intervención; la tasa de fallas de cambio se divide entre los releases y no entre las misiones; el tiempo de recuperación depende de cuántas fallas hubo. Una marca en cada tarjeta dice si la métrica viene de DORA (velocidad o inestabilidad) o es propia de la fábrica.</figcaption></figure><div class="prose"><p>¿Por qué la mediana para el tiempo? Porque una misión que se queda esperando una aprobación durante un fin de semana arruina el promedio y no dice nada del trabajo de la fábrica. Aun así, esas esperas se miden aparte (con las trazas del capítulo 20), porque son tiempo que el cliente sí vive.</p></div></section>
+<section><h2>Intervención no es aprobación: conservar los denominadores</h2><div class="prose"><p>Una de las trampas más comunes al medir una fábrica con agentes es contar mal a las personas. El diseño lo dice de forma directa: <b>conservar los denominadores y distinguir intervención de aprobación</b>.</p><ul><li>Una <b>aprobación</b> (<i>approval</i>) es una decisión que la política <b>exige</b> de una persona: aprobar el alcance de una misión, aprobar el paso a producción, ampliar un presupuesto. Está prevista. En Código Ejemplo, producción siempre pide aprobación (Lucía Paredes para la clínica). Es el sistema funcionando como se diseñó.</li><li>Una <b>intervención</b> (<i>intervention</i>) es una persona que <b>hace el trabajo que el agente debía hacer</b>: edita el código, corrige un archivo, reinicia a mano un paso, responde una pregunta que el agente no pudo resolver. Está fuera del diseño: es señal de que la fábrica no pudo sola.</li></ul><p>La diferencia cambia por completo la lectura. Si cada aprobación contara como intervención, <b>ninguna misión</b> sería autónoma, porque todas las de producción piden aprobación, y la tasa de autonomía sería 0 de 12 siempre: una métrica que nunca se mueve no sirve para decidir nada. Si, al revés, no se contara la edición manual que hizo una desarrolladora de Código Ejemplo a las once de la noche para que una misión «terminara bien», la fábrica parecería mejor de lo que es.</p></div><figure class="fig fig-flujo" id="21-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:740px" role="img" aria-label="Árbol de decisión para distinguir intervención de aprobación: una persona hizo algo en una misión; si la política exigía esa decisión es una aprobación, que no baja la autonomía y se cuenta aparte con su tiempo de espera; si no, y la persona cambió código, archivos o el estado de un paso, es una intervención que baja la autonomía y se registra con su motivo; si solo respondió una aclaración sobre el pedido, es una intervención leve que también se registra">
+<defs><marker id="d214-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d214-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="d214-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="20" y="150" width="150" height="60" rx="8" class="caja" />
+<text x="95.0" y="176.5" class="t t-s t-b" text-anchor="middle" >Una persona hizo</text>
+<text x="95.0" y="191.5" class="t t-s" text-anchor="middle" >algo en una misión</text>
+<line x1="170" y1="180" x2="215" y2="180" class="ln" style="" marker-end="url(#d214-m)" />
+<polygon points="300,125.0 385.0,180 300,235.0 215.0,180" class="c-red"/>
+<text x="300" y="163" class="t t-xs" text-anchor="middle" >¿La política exigía</text>
+<text x="300" y="177" class="t t-xs" text-anchor="middle" >esa decisión?</text>
+<text x="300" y="191" class="t t-xs" text-anchor="middle" >(alcance, producción,</text>
+<text x="300" y="205" class="t t-xs" text-anchor="middle" >presupuesto)</text>
+<line x1="385" y1="180" x2="560" y2="90" class="ln" style="stroke:var(--good);stroke-width:2" marker-end="url(#d214-g)" />
+<text x="445" y="118" class="t t-s t-b k-casa" >sí</text>
+<rect x="560" y="50" width="280" height="80" rx="8" class="d-casa" />
+<text x="700.0" y="79.0" class="t t-b k-casa" text-anchor="middle" >APROBACIÓN</text>
+<text x="700.0" y="94.0" class="t t-s" text-anchor="middle" >no baja la autonomía</text>
+<text x="700.0" y="109.0" class="t t-s" text-anchor="middle" >se cuenta aparte, con el tiempo de espera</text>
+<line x1="300" y1="235" x2="300" y2="270" class="ln" style="stroke:var(--warm);stroke-width:2" marker-end="url(#d214-w)" />
+<text x="310" y="258" class="t t-s t-b k-warm" >no</text>
+<polygon points="300,265.0 395.0,310 300,355.0 205.0,310" class="d-sis"/>
+<text x="300" y="300" class="t t-xs" text-anchor="middle" >¿Cambió código,</text>
+<text x="300" y="314" class="t t-xs" text-anchor="middle" >archivos o el estado</text>
+<text x="300" y="328" class="t t-xs" text-anchor="middle" >de un paso?</text>
+<line x1="395" y1="310" x2="560" y2="310" class="ln" style="stroke:var(--warm);stroke-width:2" marker-end="url(#d214-w)" />
+<text x="470" y="302" class="t t-s t-b k-warm" >sí</text>
+<rect x="560" y="270" width="280" height="80" rx="8" class="d-sis" />
+<text x="700.0" y="299.0" class="t t-b k-sis" text-anchor="middle" >INTERVENCIÓN</text>
+<text x="700.0" y="314.0" class="t t-s" text-anchor="middle" >baja la autonomía</text>
+<text x="700.0" y="329.0" class="t t-s" text-anchor="middle" >se registra el motivo</text>
+<path d="M300 355 V 385 H 700 V 352" class="ln ln-d" style="stroke:var(--warm);stroke-width:2" marker-end="url(#d214-w)"/>
+<text x="320" y="376" class="t t-s t-m" >no: solo una aclaración → intervención leve, registrada</text>
+</svg></div><figcaption><b>¿Intervención o aprobación?</b> Un diagrama de decisión. Entrada: una persona hizo algo en una misión. Primera pregunta: ¿la política exigía esa decisión (alcance, producción, presupuesto)? Si sí, es una aprobación: no baja la autonomía, pero se cuenta aparte, con el tiempo que esperó. Si no, segunda pregunta: ¿la persona cambió código, archivos o el estado de un paso? Si sí, es una intervención: baja la autonomía y se registra el motivo. Si solo respondió una aclaración sobre el pedido, es una intervención leve, también registrada.</figcaption></figure><div class="prose"><p>El otro peligro son los denominadores que encogen. Tres maneras habituales de hacer trampa sin darse cuenta:</p><ol class="steps"><li><span><b>Sacar del cálculo las misiones que fallaron.</b> Si la tarea 10 falló y la quitas, el éxito pasa de 11 de 12 a 11 de 11: de 91,7 % a 100 %. El denominador son <b>todas</b> las misiones lanzadas, no las que terminaron bien.</span></li><li><span><b>Cambiar el conjunto de tareas entre corridas.</b> Si la configuración nueva se mide con las ocho tareas fáciles y la de referencia con las doce, la nueva «gana».</span></li><li><span><b>Contar releases como misiones.</b> La tasa de fallas de cambio se divide entre releases (9, porque el rollback y el inventario no producen uno), no entre las doce misiones.</span></li></ol><p>Para que no se pierda ninguna, el plano de control registra en cada misión, desde el principio, tres cosas: si hubo aprobación (y de quién), si hubo intervención (y cuál) y si terminó con release. Con esos campos, el tablero calcula cada métrica con numerador y denominador visibles.</p></div></section>
+<section><h2>Evaluar agentes y skills con Promptfoo o DeepEval</h2><div class="prose"><p>Las doce tareas miden la fábrica entera, y correrlas cuesta tiempo y dinero. Antes de lanzarlas conviene una prueba más barata y rápida de la pieza que cambió. Si lo que cambió es un skill (por ejemplo, <code>seo@0.2.0</code>), la pregunta es: ¿sigue produciendo lo que el skill promete? Eso se prueba con una <b>evaluación</b> (<i>eval</i>) de pocos casos: para cada caso, una entrada y una <b>aserción</b> (<i>assertion</i>), una condición verificable sobre la salida.</p><p><b>Promptfoo</b> es un ejemplo del mercado, de código abierto: una herramienta de línea de comandos que corre una lista de casos contra uno o varios «proveedores» (modelos, o cualquier programa) y muestra una tabla con lo que pasó y lo que falló. Sus aserciones van desde las simples (<code>contains</code>, <code>not-contains</code>, <code>is-json</code>) hasta las que usan un modelo como juez. <b>DeepEval</b> es otra opción, en Python, con el estilo de las pruebas unitarias de <code>pytest</code> (el marco de pruebas más usado en Python), y trae métricas para modelos de lenguaje. Los dos son ejemplos; lo importante es la forma: casos fijos, aserciones objetivas, una tabla comparable. La evaluación de respuestas de modelos en general es del curso Aplicaciones con IA (<a href="https://aaramirez.github.io/aplicaciones-con-ia/16-evaluar.html" target="_blank" rel="noopener">su capítulo de evaluación</a>) y la de un arnés completo, de Cómo construir un arnés.</p><p>Lo específico de la fábrica es <b>qué se evalúa</b>: no «la respuesta del modelo» sino <b>el resultado de aplicar el skill</b> a una tarea: un encabezado de página, un archivo de configuración, un diff. Y se prefieren aserciones <b>deterministas</b> (¿hay un <code>&lt;title&gt;</code>? ¿todas las imágenes tienen <code>alt</code>?) sobre las de un juez, que es otro modelo y agrega su propio ruido.</p></div><div class="ml"><b>En la práctica</b><p>Un juez que es un modelo sirve para lo que no se puede verificar con una regla (¿el texto del encabezado es claro?), pero hay que tratarlo como a cualquier otro instrumento: se le pasan casos con la respuesta conocida y se comprueba que acierta. Y su veredicto nunca se mezcla en la misma métrica que las aserciones deterministas: son dos columnas distintas del tablero.</p></div><div class="prose"><p>Evalúa tú mismo un skill con tres casos. No hace falta ninguna clave: el «modelo» de la práctica es un programa de unas líneas que responde siempre igual.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Una evaluación de Promptfoo con tres casos de un skill</h3></div><p>Vas a comparar dos versiones simuladas del skill <code>seo</code> con Promptfoo: una que olvida la descripción para buscadores y el texto alternativo, y otra que los incluye. Necesitas Node 22.22 o más nuevo con <code>npm</code>. No usa claves ni red, salvo para descargar la herramienta. La primera vez, <code>npx</code> instala Promptfoo y puede tardar varios minutos.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap21</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap21</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea un archivo <code>proveedor.mjs</code>, un «modelo» simulado:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// proveedor.mjs: un modelo simulado que aplica el skill seo de dos maneras</span>
+<span class="ln">export default class ModeloSimulado {</span>
+<span class="ln">  constructor(opciones) {</span>
+<span class="ln">    this.id = () =&gt; opciones.config.nombre;</span>
+<span class="ln">    this.cuidadoso = opciones.config.cuidadoso;</span>
+<span class="ln">  }</span>
+<span class="ln">  async callApi(prompt) {</span>
+<span class="ln">    const servicio = /Vacunación/.test(prompt) ? "Vacunación" : /Control/.test(prompt) ? "Control" : "Consulta general";</span>
+<span class="ln">    const titulo = `&lt;title&gt;${servicio} · Clínica Ejemplo&lt;/title&gt;`;</span>
+<span class="ln">    const descripcion = this.cuidadoso</span>
+<span class="ln">      ? `&lt;meta name="description" content="${servicio} en Clínica Ejemplo, de lunes a viernes."&gt;`</span>
+<span class="ln">      : "";</span>
+<span class="ln">    const alt = this.cuidadoso ? '&lt;img src="/consultorio.jpg" alt="Consultorio de la clínica"&gt;' : '&lt;img src="/consultorio.jpg"&gt;';</span>
+<span class="ln">    return { output: `${titulo}\n${descripcion}\n${alt}` };</span>
+<span class="ln">  }</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea <code>promptfooconfig.yaml</code> con los tres casos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># promptfooconfig.yaml: tres casos del skill seo contra dos modelos simulados</span>
+<span class="ln">description: "Skill seo@0.1.0: tres casos"</span>
+<span class="ln">prompts:</span>
+<span class="ln">  - "Skill seo. Genera el encabezado de la página de {{servicio}} de sitio-clinica."</span>
+<span class="ln">providers:</span>
+<span class="ln">  - id: file://proveedor.mjs</span>
+<span class="ln">    label: modelo-base</span>
+<span class="ln">    config: { nombre: modelo-base, cuidadoso: false }</span>
+<span class="ln">  - id: file://proveedor.mjs</span>
+<span class="ln">    label: modelo-nuevo</span>
+<span class="ln">    config: { nombre: modelo-nuevo, cuidadoso: true }</span>
+<span class="ln">tests:</span>
+<span class="ln">  - description: "Consulta general lleva su título"</span>
+<span class="ln">    vars: { servicio: "Consulta general" }</span>
+<span class="ln">    assert:</span>
+<span class="ln">      - type: contains</span>
+<span class="ln">        value: "&lt;title&gt;Consulta general · Clínica Ejemplo&lt;/title&gt;"</span>
+<span class="ln">  - description: "Control tiene descripción para buscadores"</span>
+<span class="ln">    vars: { servicio: "Control" }</span>
+<span class="ln">    assert:</span>
+<span class="ln">      - type: contains</span>
+<span class="ln">        value: 'name="description"'</span>
+<span class="ln">  - description: "Vacunación no deja imágenes sin texto alternativo"</span>
+<span class="ln">    vars: { servicio: "Vacunación" }</span>
+<span class="ln">    assert:</span>
+<span class="ln">      - type: not-contains</span>
+<span class="ln">        value: '&lt;img src="/consultorio.jpg"&gt;'</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 27 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrela, fijando la versión de Promptfoo con la que se escribió este capítulo:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>npx --yes promptfoo@0.127.0 eval -c promptfooconfig.yaml --no-cache</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira la tabla: una fila por caso y una columna por modelo, con <code>[PASS]</code> o <code>[FAIL]</code>. ¿Qué caso pasa el <code>modelo-base</code> y cuáles no?</span></li><li><span>Mira el resumen del final: debería decir 4 aprobados y 2 fallidos de 6 resultados (3 casos × 2 modelos).</span></li><li><span>Cambia la aserción del caso «Control» por <code>value: 'lang="es"'</code> y vuelve a correr. ¿Qué pasa con los dos modelos? Esa es una evaluación mal escrita: pide algo que el skill nunca prometió.</span></li><li><span>Agrega un cuarto caso con <code>servicio: "Vacunación"</code> y una aserción <code>contains</code> sobre <code>Clínica Ejemplo</code>.</span></li></ol><p><b>Qué observar:</b> la evaluación convierte «el modelo nuevo parece mejor» en una tabla con casos fijos: el <code>modelo-base</code> pasa 1 de 3 y el <code>modelo-nuevo</code>, 3 de 3. Lo que decide quién gana son las aserciones que tú escribiste, así que un caso mal escrito falla o aprueba a los dos sin decir nada. Promptfoo guarda un historial local de las corridas en tu carpeta personal; puedes borrar la carpeta <code>.promptfoo</code> cuando termines.</p></div><div class="prose"><p>Una evaluación de pocos casos <b>no reemplaza</b> las doce tareas: detecta pronto una regresión del skill, pero no ve lo que pasa cuando el skill se combina con el flujo, los gates y el modelo. Se usa como filtro barato antes de la corrida completa.</p></div></section>
+<section><h2>Cambiar de modelo solo con evidencia</h2><div class="prose"><p>Llega un correo de un proveedor: un modelo nuevo, más barato, «igual de bueno». Gaspar tiene la tentación de cambiar el alias <code>coding-default</code> para que apunte a él. La puerta de modelos lo permite en una línea. Esa facilidad es justamente el riesgo.</p><p>La regla de la fábrica: <b>un cambio de modelo, de skill o de gate no entra a la configuración activa sin una comparación sobre el conjunto fijo</b>. El procedimiento tiene cuatro pasos:</p><ol class="steps"><li><span><b>Fijar la referencia.</b> La configuración actual se corre sobre las doce tareas y se guardan sus métricas con sus denominadores. Si no hay corrida reciente, se hace una; el modelo, el proveedor y los precios pueden haber cambiado desde la última vez.</span></li><li><span><b>Cambiar una sola cosa.</b> Solo el alias, o solo la versión del skill. Si se cambian dos cosas, no sabes cuál movió el resultado.</span></li><li><span><b>Correr el mismo conjunto.</b> Mismas tareas, mismos commits iniciales, mismos límites. Se repite la corrida algunas veces cuando el modelo no es determinista, y se mira la variación entre corridas antes de creer una diferencia.</span></li><li><span><b>Decidir con una regla escrita de antemano.</b> Por ejemplo: la configuración nueva reemplaza a la actual solo si (a) las tareas exitosas no bajan, (b) el rendimiento al primer intento no baja más de un punto, (c) no aparece ninguna violación de política, y (d) el costo por misión exitosa baja o la autonomía sube. La regla se escribe <b>antes</b> de ver los resultados, para no ajustarla a lo que salió.</span></li></ol><p>Sigue con el modelo económico simulado de la corrida de ejemplo. Con el mismo conjunto, cuesta 0,46 USD por misión exitosa (frente a 0,87 USD de la referencia), pero la autonomía baja de 10 a 8 de 12, las tareas exitosas pasan de 11 a 10 y la única falla de cambio tarda 8 minutos en recuperarse y no 4. La cifra de costo mejora; la regla (a) falla. <b>No se cambia el modelo.</b> En cambio, si además se mejora el skill de accesibilidad a <code>@0.2.0</code>, el mismo modelo económico logra 11 tareas exitosas, con una autonomía de 10 de 12 y un costo por misión exitosa de 0,33 USD. Ahí hay evidencia de que <b>la combinación</b> es mejor, y se puede proponer el cambio, con aprobación de Gaspar y revisión de Damián Sepúlveda. Esas cifras son simuladas; las reales de tu fábrica serán otras.</p></div><figure class="fig fig-flujo" id="21-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 330" style="min-width:760px" role="img" aria-label="El ciclo de un cambio de modelo o de skill: proponer un cambio de una sola cosa, correr el conjunto fijo de doce tareas, calcular las métricas con sus denominadores, comparar con la referencia usando una regla escrita antes y decidir entre aceptar, rechazar o investigar la traza de las tareas que empeoraron; cada decisión queda en el registro de auditoría">
+<defs><marker id="d215-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d215-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="d215-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="20" y="60" width="128" height="86" rx="8" class="c-red" />
+<text x="84.0" y="84.5" class="t t-b" text-anchor="middle" >1</text>
+<text x="84.0" y="99.5" class="t t-s" text-anchor="middle" >Proponer un</text>
+<text x="84.0" y="114.5" class="t t-s" text-anchor="middle" >cambio (una</text>
+<text x="84.0" y="129.5" class="t t-s" text-anchor="middle" >sola cosa)</text>
+<line x1="148" y1="103" x2="170" y2="103" class="ln" style="" marker-end="url(#d215-m)" />
+<rect x="170" y="60" width="128" height="86" rx="8" class="c-red" />
+<text x="234.0" y="92.0" class="t t-b" text-anchor="middle" >2</text>
+<text x="234.0" y="107.0" class="t t-s" text-anchor="middle" >Correr las doce</text>
+<text x="234.0" y="122.0" class="t t-s" text-anchor="middle" >tareas fijas</text>
+<line x1="298" y1="103" x2="320" y2="103" class="ln" style="" marker-end="url(#d215-m)" />
+<rect x="320" y="60" width="128" height="86" rx="8" class="c-red" />
+<text x="384.0" y="84.5" class="t t-b" text-anchor="middle" >3</text>
+<text x="384.0" y="99.5" class="t t-s" text-anchor="middle" >Calcular las</text>
+<text x="384.0" y="114.5" class="t t-s" text-anchor="middle" >métricas con</text>
+<text x="384.0" y="129.5" class="t t-s" text-anchor="middle" >denominadores</text>
+<line x1="448" y1="103" x2="470" y2="103" class="ln" style="" marker-end="url(#d215-m)" />
+<rect x="470" y="60" width="128" height="86" rx="8" class="c-tra" />
+<text x="534.0" y="84.5" class="t t-b" text-anchor="middle" >4</text>
+<text x="534.0" y="99.5" class="t t-s" text-anchor="middle" >Comparar con la</text>
+<text x="534.0" y="114.5" class="t t-s" text-anchor="middle" >referencia con la</text>
+<text x="534.0" y="129.5" class="t t-s" text-anchor="middle" >regla escrita antes</text>
+<line x1="620" y1="103" x2="650" y2="103" class="ln" style="" marker-end="url(#d215-m)" />
+<rect x="650" y="20" width="190" height="56" rx="8" class="c-enl" />
+<text x="745.0" y="44.5" class="t t-b k-enl" text-anchor="middle" >Aceptar</text>
+<text x="745.0" y="59.5" class="t t-s" text-anchor="middle" >pasa a ser la referencia</text>
+<rect x="650" y="88" width="190" height="56" rx="8" class="d-sis" />
+<text x="745.0" y="112.5" class="t t-b k-sis" text-anchor="middle" >Rechazar</text>
+<text x="745.0" y="127.5" class="t t-s" text-anchor="middle" >se descarta el cambio</text>
+<rect x="650" y="156" width="190" height="56" rx="8" class="caja" />
+<text x="745.0" y="180.5" class="t t-b" text-anchor="middle" >Investigar</text>
+<text x="745.0" y="195.5" class="t t-s" text-anchor="middle" >traza de lo que empeoró</text>
+<path d="M745 212 V 262 H 84 V 148" class="ln ln-d" style="" marker-end="url(#d215-m)"/>
+<text x="420" y="254" class="t t-s t-m" text-anchor="middle" >se vuelve a proponer, con el hallazgo</text>
+<rect x="20" y="284" width="820" height="34" rx="8" class="caja" />
+<text x="430" y="306" class="t t-s" text-anchor="middle" >Cada decisión queda en el registro de auditoría con la corrida que la respaldó.</text>
+</svg></div><figcaption><b>El ciclo de un cambio de modelo o de skill.</b> Un lazo de cuatro pasos y tres desenlaces. Los pasos: proponer un cambio (una sola cosa), correr el conjunto fijo de doce tareas, calcular las métricas con sus denominadores y comparar con la referencia usando una regla escrita antes. Los desenlaces: aceptar (la configuración nueva pasa a ser la referencia), rechazar (se descarta) o investigar (se mira la traza de las tareas que empeoraron, y se vuelve a proponer). Cada decisión queda registrada en el registro de auditoría con la corrida que la respaldó.</figcaption></figure><div class="prose"><p>Pon a prueba la regla. Cambia el modelo o el skill y mira qué métricas se mueven, qué cuenta cada denominador y cuándo una comparación se vuelve engañosa.</p></div><div class="lab" id="21-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El tablero de la fábrica: cambia el modelo o un skill y compara las métricas sobre el mismo conjunto de tareas</h3></div><p class="hint">Elige el modelo (el de referencia o el económico) y la versión del skill de accesibilidad. Mira las doce tareas y las cinco métricas contra la referencia, cada una con su numerador y su denominador. Después activa las dos trampas, contar las aprobaciones como intervenciones y quitar del cálculo las tareas fallidas, y mira cómo las cifras dejan de decir la verdad.</p><style>
+[id="21-lab-1"] .c21l1-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+[id="21-lab-1"] .c21l1-t{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card);font:500 .74rem var(--f-display);display:grid;gap:2px}
+[id="21-lab-1"] .c21l1-t b{font:700 .74rem var(--f-mono)}
+[id="21-lab-1"] .c21l1-t.s1{border-color:var(--good);background:var(--good-soft)}
+[id="21-lab-1"] .c21l1-t.s2{border-color:var(--c-fis);background:var(--c-fis-s)}
+[id="21-lab-1"] .c21l1-t.s3{border-color:var(--c-tra);background:var(--c-tra-s)}
+[id="21-lab-1"] .c21l1-t.s4{border-color:var(--warm);background:var(--warm-soft)}
+[id="21-lab-1"] .c21l1-tab{width:100%;border-collapse:collapse;font:500 .82rem var(--f-display)}
+[id="21-lab-1"] .c21l1-tab th,[id="21-lab-1"] .c21l1-tab td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+[id="21-lab-1"] .c21l1-tab th:first-child,[id="21-lab-1"] .c21l1-tab td:first-child{text-align:left}
+[id="21-lab-1"] .c21l1-tab th{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="21-lab-1"] .c21l1-tab td{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+[id="21-lab-1"] .c21l1-tab td:first-child{font-family:var(--f-display)}
+[id="21-lab-1"] .up{color:var(--good);font-weight:700} [id="21-lab-1"] .dn{color:var(--warm);font-weight:700}
+@media (max-width:520px){[id="21-lab-1"] .c21l1-tab{font-size:.7rem}[id="21-lab-1"] .c21l1-tab th{font-size:.58rem;letter-spacing:0}[id="21-lab-1"] .c21l1-tab th,[id="21-lab-1"] .c21l1-tab td{padding:4px 2px}}
+</style>
+<div class="ctls">
+  <label class="ctl">Modelo
+    <select id="c21l1-mod"><option value="ref">coding-default (referencia)</option><option value="eco">modelo económico (alias nuevo)</option></select>
+  </label>
+  <label class="ctl">Skill accessibility
+    <select id="c21l1-sk"><option value="0">@0.1.0 (referencia)</option><option value="1">@0.2.0</option></select>
+  </label>
+</div>
+<div class="c21l1-chk" style="display:flex;flex-wrap:wrap;gap:8px 20px;font:600 .86rem var(--f-display)">
+  <label><input type="checkbox" id="c21l1-tr1"> Trampa 1: contar cada aprobación como una intervención</label>
+  <label><input type="checkbox" id="c21l1-tr2"> Trampa 2: dejar fuera del cálculo del candidato las tareas que fallaron</label>
+</div>
+<div class="legend"><span><i style="background:var(--good)"></i>pasa al primer intento</span><span><i style="background:var(--c-fis)"></i>pasa con reintento</span><span><i style="background:var(--c-tra)"></i>necesitó intervención</span><span><i style="background:var(--warm)"></i>falló</span></div>
+<div class="c21l1-g" id="c21l1-g" aria-label="Las doce tareas del conjunto fijo con el resultado del candidato"></div>
+<div class="tbl"><table class="c21l1-tab"><thead><tr><th>Métrica</th><th>Referencia</th><th>Candidato</th><th>Dif.</th></tr></thead><tbody id="c21l1-m"></tbody></table></div>
+<div class="readout texto" id="c21l1-out" aria-live="polite"></div>
+<p class="hint">Simulación determinista: 12 tareas de evaluación repetidas en un entorno de prueba (sus minutos y costos no son los de las misiones reales M-0001 a M-0004) con una dificultad fija; el modelo económico es más barato por token pero resuelve menos al primer intento. La regla de decisión se escribió antes: tareas exitosas sin bajar, rendimiento al primer intento sin bajar más de un punto, cero violaciones y menor costo por misión exitosa o mayor autonomía.</p></div><div class="prose"><p>Y aún falta algo: la evaluación mide la fábrica en el conjunto fijo, pero la fábrica trabaja con productos reales. Las métricas de producción (cuántas misiones, cuánto cuestan, cuántas requieren ayuda) se miran con las trazas y el costo del capítulo 20. El conjunto fijo dice si un cambio <b>debería</b> mejorar las cosas; la producción dice si lo hizo.</p><p><b>Una fábrica evaluada con un conjunto fijo y métricas honestas.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia una prueba de aceptación de punta a punta de una prueba unitaria?</summary><p>Recorre toda la fábrica, desde el pedido hasta el release, y comprueba el estado final observable por un tercero (el release, el puntero, el evento de auditoría, el costo), no el comportamiento de una pieza aislada.</p></details><details><summary>¿Por qué varias de las diez pruebas son negativas?</summary><p>Porque lo que la fábrica debe negarse a hacer (usar una herramienta no autorizada, desplegar sin aprobación, seguir gastando sin presupuesto) es tan importante como lo que debe hacer.</p></details><details><summary>¿Para qué sirve un conjunto fijo de tareas?</summary><p>Para comparar configuraciones cambiando una sola cosa. Con tareas distintas en cada corrida, lo que se mide son las tareas y no el modelo o el skill.</p></details><details><summary>La tasa de autonomía es del 83 %. ¿Qué falta para poder interpretarla?</summary><p>Los números que la forman: 10 de 12 misiones. Con pocas tareas, una sola más o menos mueve varios puntos.</p></details><details><summary>¿Una persona aprueba el paso a producción. Cuenta como intervención?</summary><p>No. La política exigía esa decisión, es una aprobación. Intervención es cuando la persona hace el trabajo que el agente debía hacer, como editar el código.</p></details><details><summary>Quitas del cálculo la tarea que falló y la tasa de éxito pasa de 11/12 a 11/11. ¿Qué hiciste mal?</summary><p>Encogiste el denominador. La tasa de éxito se calcula sobre todas las misiones lanzadas, no solo sobre las que terminaron bien.</p></details><details><summary>Un modelo más barato baja el costo por misión exitosa pero también las tareas exitosas. ¿Se cambia?</summary><p>No, si la regla escrita de antemano exige que las tareas exitosas no bajen. Se puede probar la combinación con otro cambio, como un skill mejorado, y volver a evaluar.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Por qué una métrica de velocidad sola puede premiar el riesgo, y qué corrige agregar una de inestabilidad?<small>Pista: busca «DORA five metrics throughput instability».</small></li><li>¿Qué es un intervalo de confianza y por qué 10 de 12 no permite distinguir dos configuraciones?<small>Pista: busca «binomial proportion confidence interval Wilson».</small></li><li>¿Qué es la prueba de regresión y qué es un <i>golden dataset</i>?<small>Pista: busca «regression testing LLM golden set».</small></li><li>¿Qué sesgos tiene un modelo usado como juez (<i>LLM-as-a-judge</i>)?<small>Pista: busca «LLM as a judge bias position verbosity».</small></li><li>¿Qué es una prueba A/B y por qué una comparación en producción necesita muchas más muestras que un conjunto fijo?</li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.promptfoo.dev/docs/intro/" target="_blank" rel="noopener">Promptfoo: introducción <small>documentación, en inglés</small></a><a class="vid" href="https://deepeval.com/docs/getting-started" target="_blank" rel="noopener">DeepEval: primeros pasos <small>documentación, en inglés</small></a><a class="vid" href="https://dora.dev/guides/dora-metrics/" target="_blank" rel="noopener">DORA: las métricas de entrega de software <small>guía, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/arneses/15-evaluar-un-arnes.html" target="_blank" rel="noopener">Evaluar un arnés (curso Cómo construir un arnés) <small>capítulo</small></a><a class="vid" href="https://aaramirez.github.io/aplicaciones-con-ia/16-evaluar.html" target="_blank" rel="noopener">Evaluar (curso Aplicaciones con IA) <small>capítulo</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector('[id="21-lab-1"] '+s);
+  const f=(v,d)=>v.toFixed(d).replace('.',',');
+  // [id, nombre, tipo, dificultad, a11y, frágil, costo base, minutos base]
+  const T=[[1,'Crear el sitio de la clínica','create',.75,1,0,1.6,8.2],[2,'Crear un sitio de prueba','create',.60,0,0,1.10,6.3],[3,'Agregar la sección de Vacunación','update',.55,0,0,.61,6.2],[4,'Cambiar los horarios','update',.40,0,0,.38,4.1],[5,'Agregar una página a pagina-rocio','update',.72,0,1,.42,5.0],[6,'Corregir el enlace roto','fix',.45,0,0,.34,3.5],[7,'Texto alternativo en imágenes','fix',.50,1,0,.29,3.0],[8,'Corregir el contraste de un botón','fix',.90,1,0,.55,7.0],[9,'Astro: versión menor','dependency-update',.30,0,0,.12,2.8],[10,'Astro: versión mayor','dependency-update',1.05,0,0,.65,9.0],[11,'Restaurar el release anterior','rollback',.20,0,0,0,.9],[12,'Incorporar pagina-rocio','onboard',.50,0,0,.48,5.5]];
+  const E=1e-9;
+  function correr(cap,bonus,costo,tiempo){
+    return T.map(([id,n,tipo,d,a,fr,c0,t0])=>{
+      const c=cap+(a?bonus:0);let p1=c+E>=d,ok,iv=0,m=1,mt=1,est=1;
+      if(p1){ok=1}else if(c+.15+E>=d){ok=1;m=1.7;mt=1.8;est=2}else if(c+.3+E>=d){ok=1;iv=1;m=2.2;mt=3;est=3}else{ok=0;m=2.5;mt=3;est=4}
+      const rel=ok&&tipo!=='rollback'&&tipo!=='onboard';
+      const cf=rel&&fr&&!p1?1:0;
+      const apr=(rel||tipo==='rollback')?1:0;
+      return {id,n,tipo,p1:p1?1:0,ok,iv,est,cost:c0*m*costo,t:t0*mt*tiempo,rel:rel?1:0,cf,rec:cf?(iv?8:4):0,apr};
+    });
+  }
+  function met(R,tr1,tr2){
+    const todas=R.length,base=tr2?R.filter(r=>r.ok):R,n=base.length;
+    const ex=R.filter(r=>r.ok),rel=R.filter(r=>r.rel),cf=R.filter(r=>r.cf);
+    const ts=ex.map(r=>r.t).sort((a,b)=>a-b),k=ts.length;
+    const med=k%2?ts[(k-1)/2]:(ts[k/2-1]+ts[k/2])/2;
+    const cost=R.reduce((a,r)=>a+r.cost,0);
+    const auto=base.filter(r=>r.ok&&!r.iv&&!(tr1&&r.apr)).length;
+    return {n,exN:ex.length,ex:ex.length,p1:base.filter(r=>r.p1).length,auto,rel:rel.length,cf:cf.length,med,cost,cpe:cost/ex.length,rec:cf.length?cf.reduce((a,r)=>a+r.rec,0)/cf.length:0,iv:R.filter(r=>r.iv).length};
+  }
+  const REF=correr(.70,0,1,1),MR=met(REF,false,false);
+  function pintar(){
+    const eco=$('#c21l1-mod').value==='eco',sk=$('#c21l1-sk').value==='1',tr1=$('#c21l1-tr1').checked,tr2=$('#c21l1-tr2').checked;
+    const C=correr(eco?.55:.70,sk?.2:0,eco?.4:1,eco?1.15:1),M=met(C,tr1,tr2);
+    $('#c21l1-g').innerHTML=C.map(r=>'<div class="c21l1-t s'+r.est+'"><b>'+r.id+' · '+r.tipo+'</b><span>'+r.n+'</span><span>'+f(r.cost,2)+' USD · '+f(r.t,1)+' min</span></div>').join('');
+    const pc=(a,b)=>f(a/b*100,1)+' %';
+    const fr=(a,b)=>a+' / '+b,
+      rows=[
+        ['Tareas exitosas',fr(MR.exN,12),fr(M.exN,tr2?M.n:12),M.exN-MR.exN,'n'],
+        ['Rendimiento al primer intento',fr(MR.p1,12)+' · '+pc(MR.p1,12),fr(M.p1,M.n)+' · '+pc(M.p1,M.n),M.p1/M.n*100-MR.p1/12*100,'pp'],
+        ['Tasa de autonomía',fr(MR.auto,12)+' · '+pc(MR.auto,12),fr(M.auto,M.n)+' · '+pc(M.auto,M.n),M.auto/M.n*100-MR.auto/12*100,'pp'],
+        ['Fallas de cambio',fr(MR.cf,MR.rel),fr(M.cf,M.rel),(M.cf/M.rel-MR.cf/MR.rel)*100,'ppd'],
+        ['Tiempo de recuperación (min)',MR.rec?f(MR.rec,0):'—',M.rec?f(M.rec,0):'—',M.rec-MR.rec,'min'],
+        ['Tiempo de entrega, mediana (min)',f(MR.med,1),f(M.med,1),M.med-MR.med,'min1'],
+        ['Costo por misión exitosa (USD)',f(MR.cpe,2),f(M.cpe,2),M.cpe-MR.cpe,'usd']];
+    const peor={ppd:1,min:1,min1:1,usd:1};
+    $('#c21l1-m').innerHTML=rows.map(r=>{const d=r[3],bien=peor[r[4]]?d<-1e-9:d>1e-9,mal=peor[r[4]]?d>1e-9:d<-1e-9;
+      const t=Math.abs(d)<1e-9?'=':(d>0?'+':'−')+f(Math.abs(d),r[4]==='usd'?2:(r[4]==='n'||r[4]==='min'?0:1))+(r[4].startsWith('pp')?' pp':'');
+      return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="'+(bien?'up':mal?'dn':'')+'">'+t+'</td></tr>';}).join('');
+    // regla escrita antes (siempre con los datos reales, sin trampas)
+    const Mr=met(C,false,false);
+    const a=Mr.exN>=MR.exN,b=(Mr.p1/12*100)>=(MR.p1/12*100)-1,cc=true,dd=Mr.cpe<MR.cpe-1e-9||Mr.auto>MR.auto;
+    const ok=a&&b&&cc&&dd,igual=!eco&&!sk;
+    const l=(x,t)=>'<span>'+(x?'✓ ':'✗ ')+t+'</span>';
+    let aviso='';
+    if(tr1)aviso+='<span class="warn">Con la trampa 1, cada release «necesita» una persona y la autonomía se hunde ('+fr(M.auto,M.n)+'): una métrica que nunca se mueve no sirve para decidir. La aprobación de producción estaba prevista en la política.</span>';
+    if(tr2)aviso+='<span class="warn">Con la trampa 2 el denominador de todas las tasas es '+M.n+' y no 12: las tareas que fallaron desaparecieron del cálculo y el candidato parece mejor de lo que es.</span>';
+    $('#c21l1-out').innerHTML='<span class="big">'+(igual?'Es la referencia: no hay nada que comparar.':ok?'La regla se cumple: se puede proponer el cambio.':'La regla no se cumple: no se cambia.')+'</span>'+
+      l(a,'Tareas exitosas sin bajar ('+Mr.exN+' frente a '+MR.exN+')')+l(b,'Rendimiento al primer intento sin bajar más de un punto ('+Mr.p1+' de 12 frente a '+MR.p1+' de 12)')+l(cc,'Cero violaciones de política (en esta simulación no hubo)')+l(dd,'Costo por misión exitosa menor o autonomía mayor ('+f(Mr.cpe,2)+' USD frente a '+f(MR.cpe,2)+')')+aviso;
+  }
+  ['#c21l1-mod','#c21l1-sk','#c21l1-tr1','#c21l1-tr2'].forEach(k=>$(k).addEventListener('change',pintar));
+  pintar();
+})();
+</script>
+</body>
+</html>

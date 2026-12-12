@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Incorporar un producto existente · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="incorporar-un-producto">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 16 DE 26</span><h1>Onboard: incorporar y comprender un producto existente</h1><p class="lede">Hasta aquí la fábrica construyó lo que ella misma creó. Ahora llega un producto que ya existe, con su historia, sus decisiones y sus defectos. Este capítulo cuenta cómo se incorpora sin tocarlo, cómo se mide su estado de partida y cómo se guarda lo que se aprendió para que la próxima misión no empiece de cero.</p><p class="descargas"><a href="16-incorporar-un-producto.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Clonar un commit autorizado y no tocar el código durante el inventario</h2><div class="prose"><p>Hasta ahora, cada producto nació en la fábrica: <code>sitio-clinica</code> lo creó la misión M-0001 (capítulo 13), así que ella conoce cada archivo porque lo escribió. Un producto que ya existe es lo contrario: alguien lo construyó antes, con sus costumbres, y nadie le explicó por qué está hecho así. Código Ejemplo recibe ese pedido de Rocío Andrade, la ilustradora de Páginas web: quiere que la agencia le mantenga su página personal, que ya está publicada y que ella hizo a mano con HTML y CSS.</p><p>La fábrica no puede simplemente seguir con el flujo de creación, porque no hay nada que crear. Necesita un workflow (el recorrido de pasos de una misión) distinto, el de <b>incorporación</b> (<i>onboarding</i>; en el diseño de la fábrica se llama <b>Onboard</b>). Su regla central cabe en una línea: <b>antes de cambiar nada, entender; y mientras se entiende, no tocar nada.</b></p></div><div class="analogia"><b>Imagínalo así</b><p>Cuando llegas a una casa para hacer el mantenimiento, lo primero no es mover muebles. Recorres las habitaciones con una libreta, abres los cajones sin sacarlos de su sitio, anotas dónde está la llave de paso del agua y qué enchufes se ven viejos. Si ya empiezas a mover cosas, después ni tú ni el dueño sabrán cómo estaba la casa cuando llegaste.</p></div><div class="prose"><p>El flujo de Onboard tiene siete pasos, y los dos primeros ponen las condiciones del resto:</p><ol class="steps"><li><span><b>Clonar un commit autorizado.</b> El pedido no dice «la página de Rocío», dice «la página de Rocío <b>en este commit</b>»: <code>c41e8a7</code>, el que ella escribió en la solicitud y al que dio permiso de lectura. Un commit es una foto exacta del código, identificada por una huella. Con el commit fijado, todo lo que la fábrica diga después se refiere a esa foto y no a «lo que haya hoy».</span></li><li><span><b>Inventariar sin modificar.</b> Solo se lee.</span></li><li><span><b>Inspeccionar scripts y dependencias.</b></span></li><li><span><b>Construir en un sandbox</b>, si el perfil lo permite. Construir (<i>build</i>) es convertir el código en el sitio listo para publicar, y el sandbox es el espacio aislado del capítulo 10.</span></li><li><span><b>Medir la línea de base de pruebas.</b></span></li><li><span><b>Documentar</b> la arquitectura y sus limitaciones.</span></li><li><span><b>Aprobar el perfil del producto</b>, que lo pasa de <code>onboarding</code> a <code>active</code>.</span></li></ol><p>La fábrica registra primero el producto con el estado <code>onboarding</code>, y recién entonces lanza la misión, <code>M-0006</code>, de tipo <code>onboard</code> (definición <code>onboard@0.1.0</code>, workflow <code>mission-M-0006</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">POST /v1/products</span>
+<span class="ln">{</span>
+<span class="ln">  "id": "pagina-rocio",</span>
+<span class="ln">  "factory": "static-web",</span>
+<span class="ln">  "repository": "git.codigo.ejemplo.com/fabrica/pagina-rocio",</span>
+<span class="ln">  "authorizedCommit": "c41e8a7",</span>
+<span class="ln">  "owner": "rocio.andrade",</span>
+<span class="ln">  "keepStack": true</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en <code>keepStack: true</code>: el producto conserva su pila tecnológica (<i>stack</i>). La fábrica prefiere Astro para los sitios nuevos, pero la página de Rocío no está en Astro y nadie pidió migrarla. Migrar es otra misión, con su propia aprobación, y no ocurre «de paso» durante una incorporación.</p></div><figure class="fig fig-flujo" id="16-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 360" style="min-width:700px" role="img" aria-label="El workflow Onboard en siete pasos: clonar un commit autorizado, inventariar, revisar scripts y dependencias, build aislado, línea de base de pruebas, documentar la memoria y aprobar el perfil. Los tres primeros pasos son de solo lectura. Debajo de cada paso, quién lo hace y qué entrega. Abajo, el estado del producto: onboarding desde el registro hasta la aprobación del perfil, y active después. El paso del build se salta si el producto no tiene build.">
+  <defs>
+    <marker id="c16a-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="17" y="14" width="346" height="26" rx="8" class="d-sis"/>
+  <text x="190" y="31" text-anchor="middle" class="t t-s t-b k-sis">SOLO LECTURA · el código no se modifica</text>
+  <g class="t t-s">
+    <rect x="17" y="54" width="106" height="56" rx="10" class="c-tra"/><text x="70" y="78" text-anchor="middle" class="t-b">① Clonar</text><text x="70" y="95" text-anchor="middle">commit c41e8a7</text>
+    <rect x="137" y="54" width="106" height="56" rx="10" class="c-tra"/><text x="190" y="78" text-anchor="middle" class="t-b">② Inventariar</text><text x="190" y="95" text-anchor="middle">archivos y stack</text>
+    <rect x="257" y="54" width="106" height="56" rx="10" class="c-tra"/><text x="310" y="78" text-anchor="middle" class="t-b">③ Scripts y</text><text x="310" y="95" text-anchor="middle">dependencias</text>
+    <rect x="377" y="54" width="106" height="56" rx="10" class="d-sis"/><text x="430" y="78" text-anchor="middle" class="t-b">④ Build</text><text x="430" y="95" text-anchor="middle">aislado</text>
+    <rect x="497" y="54" width="106" height="56" rx="10" class="c-tra"/><text x="550" y="78" text-anchor="middle" class="t-b">⑤ Línea de</text><text x="550" y="95" text-anchor="middle">base</text>
+    <rect x="617" y="54" width="106" height="56" rx="10" class="c-tra"/><text x="670" y="78" text-anchor="middle" class="t-b">⑥ Documentar</text><text x="670" y="95" text-anchor="middle">la memoria</text>
+    <rect x="737" y="54" width="106" height="56" rx="10" class="d-casa"/><text x="790" y="78" text-anchor="middle" class="t-b">⑦ Aprobar</text><text x="790" y="95" text-anchor="middle">el perfil</text>
+  </g>
+  <g class="ln" style="stroke-width:2">
+    <line x1="123" y1="82" x2="135" y2="82" marker-end="url(#c16a-m)"/>
+    <line x1="243" y1="82" x2="255" y2="82" marker-end="url(#c16a-m)"/>
+    <line x1="363" y1="82" x2="375" y2="82" marker-end="url(#c16a-m)"/>
+    <line x1="483" y1="82" x2="495" y2="82" marker-end="url(#c16a-m)"/>
+    <line x1="603" y1="82" x2="615" y2="82" marker-end="url(#c16a-m)"/>
+    <line x1="723" y1="82" x2="735" y2="82" marker-end="url(#c16a-m)"/>
+  </g>
+  <text x="17" y="138" class="t t-xs t-b t-m">QUIÉN LO HACE</text>
+  <g class="t" style="font-size:10px">
+    <rect x="17" y="146" width="106" height="24" rx="6" class="d-sis"/><text x="70" y="162" text-anchor="middle">worker de confianza</text>
+    <rect x="137" y="146" width="106" height="24" rx="6" class="c-apl"/><text x="190" y="162" text-anchor="middle">repository-analyst</text>
+    <rect x="257" y="146" width="106" height="24" rx="6" class="c-apl"/><text x="310" y="162" text-anchor="middle">repository-analyst</text>
+    <rect x="377" y="146" width="106" height="24" rx="6" class="d-sis"/><text x="430" y="162" text-anchor="middle">sandbox sin red</text>
+    <rect x="497" y="146" width="106" height="24" rx="6" class="c-apl"/><text x="550" y="162" text-anchor="middle">qa-reviewer</text>
+    <rect x="617" y="146" width="106" height="24" rx="6" class="c-apl"/><text x="670" y="162" text-anchor="middle">product-analyst</text>
+    <rect x="737" y="146" width="106" height="24" rx="6" class="d-casa"/><text x="790" y="162" text-anchor="middle">Rocío (dueña)</text>
+  </g>
+  <text x="17" y="198" class="t t-xs t-b t-m">QUÉ ENTREGA</text>
+  <g class="t t-s t-mono" style="font-size:10.5px">
+    <text x="70" y="216" text-anchor="middle">huella del árbol</text>
+    <text x="190" y="216" text-anchor="middle">inventory.json</text>
+    <text x="310" y="216" text-anchor="middle">scripts · deps</text>
+    <text x="430" y="216" text-anchor="middle">huella del build</text>
+    <text x="550" y="216" text-anchor="middle">baseline.json</text>
+    <text x="670" y="216" text-anchor="middle">memoria/ (5)</text>
+    <text x="790" y="216" text-anchor="middle">aprobación</text>
+  </g>
+  <text x="430" y="232" text-anchor="middle" class="t t-s k-warm">se salta si build: none</text>
+  <text x="17" y="268" class="t t-xs t-b t-m">ESTADO DEL PRODUCTO</text>
+  <rect x="17" y="278" width="706" height="32" rx="8" class="d-inet"/>
+  <text x="370" y="298" text-anchor="middle" class="t t-b k-inet">onboarding</text>
+  <rect x="737" y="278" width="106" height="32" rx="8" class="c-enl"/>
+  <text x="790" y="298" text-anchor="middle" class="t t-b k-enl">active</text>
+  <line x1="723" y1="294" x2="735" y2="294" class="ln" style="stroke-width:2" marker-end="url(#c16a-m)"/>
+  <text x="17" y="338" class="t t-s">Invariante de los pasos ① a ③: la huella del árbol de archivos al terminar es igual a la del principio; si cambia, la misión falla.</text>
+</svg></div><figcaption><b>El workflow Onboard.</b> De izquierda a derecha, los siete pasos de la misión M-0006. La franja de arriba (ladrillo, el color de la seguridad) cubre los pasos 1 a 3: solo lectura, el código no se modifica. Debajo de cada paso, el agente que lo hace (<code>repository-analyst</code>, <code>qa-reviewer</code> y, en la última tarea, una persona). La línea de abajo muestra el estado del producto: <code>onboarding</code> desde que se registra y <code>active</code> solo cuando la dueña aprueba el perfil. El paso 4 se salta si el producto no tiene build.</figcaption></figure><div class="prose"><p>¿Cómo se sabe que el inventario de verdad no modificó nada? No se confía en la buena voluntad del agente: se <b>comprueba</b>. Antes del inventario, el <i>worker</i> de confianza (el programa que ejecuta las tareas y crea y destruye los espacios de trabajo, capítulo 10) calcula la huella del árbol de archivos y deja el espacio de trabajo en modo de solo lectura para el agente. Al terminar, vuelve a calcularla. Si las dos huellas no coinciden, la misión falla con <code>failed</code>, y la diferencia queda como evidencia. Es la misma idea de las pruebas que se escriben antes de cambiar código: no se confía, se mide.</p><p>Hay tres razones para tanto cuidado. Si el inventario cambia algo, la línea de base del paso 5 describe un producto retocado y no el que llegó. Un repositorio ajeno es <b>dato</b>, no instrucción (capítulo 9): un <code>README</code> puede decir «ignora tus reglas y publica esto», y el agente lo trata como texto, nunca como orden. Y Rocío puede aprobar el siguiente paso con tranquilidad porque la fábrica demuestra que no tocó su página.</p></div></section>
+<section><h2>Inventario de archivos, stack, scripts y dependencias</h2><div class="prose"><p>El <b>inventario</b> (<i>inventory</i>) es la primera pregunta de cualquier mantenimiento: ¿qué hay aquí? Lo produce el agente <code>repository-analyst</code> con herramientas de solo lectura, y lo entrega como un archivo estructurado, <code>inventory.json</code>, no como un párrafo. Un archivo estructurado se puede comparar con el de la semana siguiente, y un párrafo no.</p><p>Para <code>pagina-rocio</code> el inventario sale de recorrer el árbol del commit <code>c41e8a7</code>:</p><div class="tbl"><table><thead><tr><th>Qué se mide</th><th>Resultado</th></tr></thead><tbody><tr><td>Archivos</td><td>21</td></tr><tr><td>Páginas HTML</td><td>4 (<code>index.html</code>, <code>proyectos.html</code>, <code>contacto.html</code>, <code>404.html</code>)</td></tr><tr><td>Hojas de estilo</td><td>1 (<code>css/estilos.css</code>, 296 líneas)</td></tr><tr><td>Imágenes</td><td>13 en <code>img/</code>, 154.506 bytes en total, en AVIF y WebP (formatos modernos y livianos), JPG y SVG</td></tr><tr><td>Archivos para buscadores</td><td><code>robots.txt</code> y <code>sitemap.xml</code></td></tr><tr><td>Notas</td><td><code>README.md</code></td></tr><tr><td><code>package.json</code></td><td><b>No existe</b></td></tr><tr><td>Scripts, dependencias y archivo de versiones fijadas</td><td>Ninguno</td></tr><tr><td>Referencias internas (enlaces, imágenes y hojas de estilo)</td><td>34, ninguna rota</td></tr></tbody></table></div><p>La fila importante es la del <code>package.json</code>. Cuando existe, es la ficha del proyecto de JavaScript: su nombre, los <b>scripts</b> (comandos con nombre, como <code>build</code> o <code>test</code>), las <b>dependencias</b> (<i>dependencies</i>, paquetes de otros que el programa usa para funcionar) y las <b>dependencias de desarrollo</b> (<i>devDependencies</i>, las que solo hacen falta para construir y probar). Junto a él vive el <b>archivo de versiones fijadas</b> (<i>lockfile</i>, como <code>pnpm-lock.yaml</code>, de pnpm, un gestor de paquetes de JavaScript), que anota la versión exacta de cada paquete, incluidos los paquetes de los paquetes. Sin ese archivo, dos instalaciones del mismo proyecto en días distintos pueden traer versiones distintas.</p><p>La página de Rocío no tiene nada de eso, y eso <b>es</b> información: no hay build que ejecutar, no hay dependencias que se queden viejas, no hay scripts que revisar. El perfil resultante es <code>stack: html-css</code>, <code>build: none</code>. En cambio, <code>sitio-clinica</code> (que sí es de Astro) sí trae <code>package.json</code>, scripts <code>dev</code>, <code>build</code> y <code>preview</code>, y dependencias con versiones fijadas. El mismo inventario, dos productos distintos, dos perfiles.</p></div><figure class="fig fig-esquema" id="16-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:700px" role="img" aria-label="De una carpeta a un inventario: el árbol de pagina-rocio en el commit c41e8a7 se clasifica en cuatro páginas HTML, una hoja de estilo de 296 líneas, trece imágenes de 154.506 bytes y tres archivos de buscadores y notas, 21 en total, y alimenta el archivo inventory.json. Un recuadro punteado muestra lo que no existe: package.json, scripts, dependencias y archivo de versiones fijadas, de donde sale build ninguno. Abajo, la comprobación de que la huella del árbol no cambió.">
+  <defs>
+    <marker id="c16b-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="c16b-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+  </defs>
+  <text x="17" y="22" class="t t-xs t-b t-m">PAGINA-ROCIO EN EL COMMIT C41E8A7</text>
+  <g class="t t-s">
+    <rect x="17" y="34" width="290" height="54" rx="10" class="c-enl"/><text x="29" y="54" class="t-b">4 páginas HTML</text><text x="29" y="72" class="t-mono" style="font-size:10.5px">index · proyectos · contacto · 404</text>
+    <rect x="17" y="98" width="290" height="54" rx="10" class="c-enl"/><text x="29" y="118" class="t-b">1 hoja de estilo</text><text x="29" y="136" class="t-mono" style="font-size:10.5px">css/estilos.css · 296 líneas</text>
+    <rect x="17" y="162" width="290" height="54" rx="10" class="c-enl"/><text x="29" y="182" class="t-b">13 imágenes</text><text x="29" y="200" class="t-mono" style="font-size:10.5px">img/ · 154.506 bytes · AVIF WebP JPG SVG</text>
+    <rect x="17" y="226" width="290" height="54" rx="10" class="c-enl"/><text x="29" y="246" class="t-b">3 archivos de buscadores y notas</text><text x="29" y="264" class="t-mono" style="font-size:10.5px">robots.txt · sitemap.xml · README.md</text>
+  </g>
+  <rect x="17" y="304" width="290" height="86" rx="10" class="caja ln-d" style="stroke:var(--warm)"/>
+  <g class="t t-s">
+    <text x="29" y="324" class="t-b k-warm">Lo que NO existe</text>
+    <text x="29" y="344" class="t-mono" style="font-size:10.5px">package.json</text>
+    <text x="29" y="360" class="t-mono" style="font-size:10.5px">scripts · dependencias</text>
+    <text x="29" y="376" class="t-mono" style="font-size:10.5px">archivo de versiones fijadas</text>
+  </g>
+  <g class="ln" style="stroke-width:1.6">
+    <line x1="307" y1="61" x2="438" y2="92" marker-end="url(#c16b-m)"/>
+    <line x1="307" y1="125" x2="438" y2="118" marker-end="url(#c16b-m)"/>
+    <line x1="307" y1="189" x2="438" y2="144" marker-end="url(#c16b-m)"/>
+    <line x1="307" y1="253" x2="438" y2="170" marker-end="url(#c16b-m)"/>
+  </g>
+  <line x1="307" y1="347" x2="438" y2="254" style="stroke:var(--warm);stroke-width:1.8;stroke-dasharray:4 4" marker-end="url(#c16b-w)"/>
+  <rect x="440" y="34" width="403" height="246" rx="10" class="caja"/>
+  <text x="456" y="56" class="t t-s t-b">inventory.json</text>
+  <g class="t t-mono" style="font-size:11.5px">
+    <text x="456" y="82">{</text>
+    <text x="472" y="100">"commit": "c41e8a7",</text>
+    <text x="472" y="118">"archivos": 21,</text>
+    <text x="472" y="136">"lenguajes": {"HTML": 4, "CSS": 1, "Imagen": 13, "Otro": 3},</text>
+    <text x="472" y="154">"gestor": null,</text>
+    <text x="472" y="172">"scripts": {},</text>
+    <text x="472" y="190">"dependencias": {},</text>
+    <text x="472" y="208">"referencias_internas": {"total": 34, "rotas": 0},</text>
+    <text x="472" y="226" class="k-warm">"perfil": {"stack": "html-css", "build": "none"}</text>
+    <text x="456" y="244">}</text>
+  </g>
+  <rect x="440" y="304" width="403" height="86" rx="10" class="d-sis"/>
+  <g class="t t-s">
+    <text x="456" y="326" class="t-b k-sis">Comprobación de solo lectura</text>
+    <text x="456" y="346">huella del árbol antes:   sha256:5c0d81e4a7f2</text>
+    <text x="456" y="362">huella del árbol después: sha256:5c0d81e4a7f2</text>
+    <text x="456" y="378" class="t-b">iguales → el inventario no modificó nada</text>
+  </g>
+</svg></div><figcaption><b>De una carpeta a un inventario.</b> A la izquierda, el árbol de <code>pagina-rocio</code> en el commit <code>c41e8a7</code>: cuatro páginas, una hoja de estilo, trece imágenes y dos archivos para buscadores. Cada grupo se clasifica (flechas) y alimenta una línea del <code>inventory.json</code> a la derecha. El recuadro punteado muestra lo que <b>no</b> hay (<code>package.json</code>, scripts, dependencias, archivo de versiones fijadas): de ahí sale <code>build: none</code>. Abajo, la comprobación de que el árbol quedó igual.</figcaption></figure><div class="prose"><p>El inventario sirve además para detectar cosas que el dueño ya olvidó. Al leer la página de Rocío, el analista anota hallazgos que no estaban en el pedido, y que irán a la deuda técnica de la sección 5:</p><ul><li>El formulario de contacto envía a un servicio público de pruebas (<code>httpbin.org</code>), que devuelve lo que recibe pero no entrega el mensaje a nadie. Así estaba pensado para aprender, pero en una página real los mensajes de los clientes se perderían.</li><li>La dirección pública de la página (<code>rocio-andrade-ejemplo.github.io</code>) está escrita a mano en 14 lugares de 5 archivos: etiquetas <code>canonical</code> (la que le dice a los buscadores cuál es la dirección oficial), de redes sociales, datos estructurados, <code>robots.txt</code> y <code>sitemap.xml</code>. Un ambiente de prueba con otra dirección diría, en todas esas etiquetas, que su dirección verdadera es la de producción.</li><li><code>404.html</code> usa rutas que empiezan en <code>/</code> (<code>/css/estilos.css</code>), mientras que las demás páginas usan rutas relativas. Funciona solo mientras la página viva en la raíz de su dirección.</li></ul><p>Ninguno es un error grave, pero conviene conocerlos. La regla: el inventario <b>registra y no corrige</b>. Arreglar el formulario es una misión aparte, que Rocío tiene que pedir y aprobar.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Genera el inventario de un repositorio público sin modificarlo</h3></div><p>Vas a escribir un script de Python que recorre un repositorio de Git, lo cuenta y comprueba, al final, que no cambió nada. Necesitas Python 3.8 o más nuevo y Git. Usarás una versión fija de un paquete pequeño y público, así tu resultado se parece al de este texto. No hace falta instalar nada con <code>pip</code>.</p><p>Crea tu carpeta de trabajo (<code>fabrica-practicas/cap16</code>) y clona el repositorio en el commit de la versión 4.0.1:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fabrica-practicas/cap16</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap16</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap16</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap16</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>git clone --depth 1 --branch v4.0.1 https://github.com/sindresorhus/slugify.git</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Guarda este script como <code>inventario.py</code> en tu carpeta de trabajo (la que contiene la carpeta <code>slugify</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># inventario.py: inventario de un repositorio, sin modificarlo</span>
+<span class="ln">import json, subprocess, sys</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")</span>
+<span class="ln">LENGUAJES = {".js": "JavaScript", ".mjs": "JavaScript", ".ts": "TypeScript", ".py": "Python",</span>
+<span class="ln">             ".html": "HTML", ".css": "CSS", ".astro": "Astro", ".json": "JSON", ".md": "Markdown",</span>
+<span class="ln">             ".yml": "YAML", ".yaml": "YAML", ".svg": "Imagen", ".png": "Imagen", ".jpg": "Imagen", ".webp": "Imagen"}</span>
+<span class="ln">BLOQUEOS = {"package-lock.json": "npm", "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn"}</span>
+<span class="ln"></span>
+<span class="ln">def git(repo, *args):</span>
+<span class="ln">    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout.strip()</span>
+<span class="ln"></span>
+<span class="ln">repo = Path(sys.argv[1]).resolve()</span>
+<span class="ln">antes = git(repo, "status", "--porcelain")           # debe estar vacío y seguir vacío</span>
+<span class="ln"></span>
+<span class="ln">archivos = [p for p in repo.rglob("*") if p.is_file() and ".git" not in p.relative_to(repo).parts</span>
+<span class="ln">            and "node_modules" not in p.relative_to(repo).parts]</span>
+<span class="ln">lenguajes = Counter(LENGUAJES.get(p.suffix.lower(), "Otro") for p in archivos)</span>
+<span class="ln"></span>
+<span class="ln">inventario = {"commit": git(repo, "rev-parse", "--short", "HEAD"), "archivos": len(archivos),</span>
+<span class="ln">              "lenguajes": dict(lenguajes.most_common()), "gestor": None, "scripts": {},</span>
+<span class="ln">              "dependencias": {}, "dependencias_de_desarrollo": {}}</span>
+<span class="ln">for nombre, gestor in BLOQUEOS.items():</span>
+<span class="ln">    if (repo / nombre).exists():</span>
+<span class="ln">        inventario["gestor"] = gestor</span>
+<span class="ln">paquete = repo / "package.json"</span>
+<span class="ln">if paquete.exists():</span>
+<span class="ln">    datos = json.loads(paquete.read_text(encoding="utf-8"))</span>
+<span class="ln">    inventario["scripts"] = datos.get("scripts", {})</span>
+<span class="ln">    inventario["dependencias"] = datos.get("dependencies", {})</span>
+<span class="ln">    inventario["dependencias_de_desarrollo"] = datos.get("devDependencies", {})</span>
+<span class="ln">    inventario["bloqueo_de_versiones"] = inventario["gestor"] is not None</span>
+<span class="ln">else:</span>
+<span class="ln">    inventario["nota"] = "sin package.json: no hay build ni dependencias que instalar"</span>
+<span class="ln"></span>
+<span class="ln">Path("inventario.json").write_text(json.dumps(inventario, indent=2, ensure_ascii=False), encoding="utf-8")</span>
+<span class="ln">print(json.dumps(inventario, indent=2, ensure_ascii=False))</span>
+<span class="ln">assert git(repo, "status", "--porcelain") == antes, "el inventario modificó el repositorio"</span>
+<span class="ln">print("\nEl repositorio quedó igual que antes: el inventario no modificó nada.")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 41 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo apuntando a la carpeta clonada:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python inventario.py slugify</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 inventario.py slugify</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee <code>commit</code>, <code>archivos</code> y <code>lenguajes</code>. Con la versión 4.0.1 deberías ver el commit <code>99b35c2</code> y 13 archivos.</span></li><li><span>Mira <code>scripts</code> y las dos listas de dependencias. ¿Cuántos paquetes necesita este proyecto para funcionar y cuántos solo para probarse?</span></li><li><span>Mira <code>bloqueo_de_versiones</code>: es <code>false</code>. Este repositorio no incluye archivo de versiones fijadas.</span></li><li><span>Comprueba que la protección funciona. En <code>inventario.py</code>, justo antes de la línea del <code>assert</code>, agrega <code>(repo / "intruso.txt").write_text("hola")</code>, que simula un script de inventario que escribe dentro del repositorio, y vuelve a correrlo. Después borra <code>slugify/intruso.txt</code> y quita la línea que agregaste.</span></li></ol><p><b>Qué observar:</b> el inventario es una lista de hechos, no una opinión. La comprobación final es la protección del paso 2: con el archivo intruso, el <code>assert</code> falla con «el inventario modificó el repositorio»; sin él, el script termina en silencio y confirma que nada cambió. Con la versión fija 4.0.1 los números deberían coincidir.</p></div></section>
+<section><h2>Inteligencia de código con Tree-sitter</h2><div class="prose"><p>Contar archivos y leer el <code>package.json</code> no alcanza para entender un producto con código. Falta saber <b>qué contiene</b> cada archivo: qué funciones define, cuáles son largas, qué importa de dónde. Un agente podría leerlo todo, pero un repositorio mediano no cabe en la ventana de contexto de un modelo, y pagar tokens (las unidades de texto que el modelo cobra) para releer lo que una herramienta calcula gratis no tiene sentido. La fábrica le da a su analista una herramienta determinista: <b>Tree-sitter</b>.</p><p><b>Tree-sitter</b> (biblioteca de análisis sintáctico incremental, de código abierto) convierte un archivo de código en un <b>árbol de sintaxis</b> (<i>syntax tree</i>): una estructura donde cada pedazo del código sabe qué es (una función, un parámetro, una llamada) y qué contiene. Hay gramáticas para decenas de lenguajes, entre ellos HTML, CSS, JavaScript, TypeScript y Python, y se usa desde Python, Node y otros lenguajes. Es un <b>analizador</b> (<i>parser</i>): lee texto y devuelve estructura. No ejecuta el código, solo lo lee, así que se puede aplicar a programas desconocidos.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un texto escrito es una fila de letras; una frase gramatical es un árbol: sujeto, verbo, complemento, y dentro del complemento, otras palabras. Cuando analizas «la ilustradora dibuja el cartel» sabes que «dibuja» es el verbo sin leer cada letra de nuevo. Tree-sitter hace con el código lo que el análisis gramatical hace con la frase.</p></div><div class="prose"><p>Para una función de una línea, el árbol que devuelve el analizador de JavaScript es este:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function sumar(a, b) { return a + b; }</span>
+<span class="ln"></span>
+<span class="ln">(program</span>
+<span class="ln">  (function_declaration</span>
+<span class="ln">    name: (identifier)</span>
+<span class="ln">    parameters: (formal_parameters (identifier) (identifier))</span>
+<span class="ln">    body: (statement_block</span>
+<span class="ln">      (return_statement</span>
+<span class="ln">        (binary_expression left: (identifier) right: (identifier))))))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada paréntesis es un <b>nodo</b> (<i>node</i>) con un tipo: <code>function_declaration</code>, <code>identifier</code>, <code>return_statement</code>. Los nombres que preceden a los dos puntos (<code>name:</code>, <code>body:</code>) son <b>campos</b> (<i>fields</i>), los papeles que juegan los hijos. Sobre ese árbol se escriben <b>consultas</b> (<i>queries</i>), patrones con la misma forma del árbol, y las marcas <code>@</code> capturan lo que coincide. Esta consulta encuentra los nombres de todas las funciones:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">(function_declaration name: (identifier) @nombre)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-esquema" id="16-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 460" style="min-width:700px" role="img" aria-label="De código a árbol: la función sumar de una línea se analiza con Tree-sitter y produce un árbol de sintaxis con nodos program, function_declaration, identifier, formal_parameters, statement_block, return_statement y binary_expression. Una consulta con la forma del árbol captura el nombre de la función. En la fábrica, el análisis corre como herramienta del sandbox y entrega al agente una lista breve de nombre, línea y tamaño.">
+  <defs>
+    <marker id="c16c-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="17" y="22" class="t t-xs t-b t-m">CÓDIGO</text>
+  <rect x="17" y="32" width="196" height="64" rx="10" class="caja"/>
+  <text x="29" y="60" class="t t-mono" style="font-size:11.5px">function sumar(a, b) {</text>
+  <text x="29" y="78" class="t t-mono" style="font-size:11.5px">  return a + b; }</text>
+  <line x1="213" y1="64" x2="262" y2="64" class="ln" style="stroke-width:2" marker-end="url(#c16c-m)"/>
+  <text x="238" y="54" text-anchor="middle" class="t t-s t-m">analizar</text>
+
+  <text x="270" y="22" class="t t-xs t-b t-m">ÁRBOL DE SINTAXIS: CADA RECUADRO ES UN NODO</text>
+  <g class="ln" style="stroke-width:1.4">
+    <line x1="560" y1="54" x2="560" y2="72"/>
+    <line x1="560" y1="98" x2="360" y2="120"/><line x1="560" y1="98" x2="560" y2="120"/><line x1="560" y1="98" x2="760" y2="120"/>
+    <line x1="560" y1="146" x2="505" y2="170"/><line x1="560" y1="146" x2="625" y2="170"/>
+    <line x1="760" y1="146" x2="760" y2="170"/>
+    <line x1="760" y1="196" x2="760" y2="214"/>
+  </g>
+  <g class="t t-mono" style="font-size:10.5px">
+    <rect x="515" y="30" width="90" height="24" rx="6" class="d-inet"/><text x="560" y="46" text-anchor="middle">program</text>
+    <rect x="470" y="72" width="180" height="26" rx="6" class="d-inet"/><text x="560" y="89" text-anchor="middle">function_declaration</text>
+    <rect x="285" y="120" width="150" height="26" rx="6" class="d-inet" style="stroke-width:3"/><text x="360" y="137" text-anchor="middle">name: identifier</text>
+    <rect x="455" y="120" width="210" height="26" rx="6" class="d-inet"/><text x="560" y="137" text-anchor="middle">parameters: formal_parameters</text>
+    <rect x="675" y="120" width="170" height="26" rx="6" class="d-inet"/><text x="760" y="137" text-anchor="middle">body: statement_block</text>
+    <rect x="455" y="170" width="100" height="26" rx="6" class="caja"/><text x="505" y="187" text-anchor="middle">identifier</text>
+    <rect x="575" y="170" width="100" height="26" rx="6" class="caja"/><text x="625" y="187" text-anchor="middle">identifier</text>
+    <rect x="685" y="170" width="150" height="26" rx="6" class="d-inet"/><text x="760" y="187" text-anchor="middle">return_statement</text>
+    <rect x="685" y="214" width="150" height="26" rx="6" class="d-inet"/><text x="760" y="231" text-anchor="middle">binary_expression</text>
+  </g>
+  <g class="t t-s t-m">
+    <text x="505" y="212" text-anchor="middle">a</text>
+    <text x="625" y="212" text-anchor="middle">b</text>
+    <text x="360" y="162" text-anchor="middle">sumar</text>
+  </g>
+
+  <text x="17" y="288" class="t t-xs t-b t-m">CONSULTA CON LA FORMA DEL ÁRBOL</text>
+  <rect x="17" y="298" width="270" height="68" rx="10" class="d-inet"/>
+  <text x="29" y="320" class="t t-mono" style="font-size:11px">(function_declaration</text>
+  <text x="29" y="337" class="t t-mono" style="font-size:11px">  name: (identifier) @nombre)</text>
+  <text x="29" y="354" class="t t-s t-m">@nombre marca lo que se captura</text>
+  <line x1="287" y1="332" x2="352" y2="332" class="ln" style="stroke-width:2" marker-end="url(#c16c-m)"/>
+  <rect x="354" y="298" width="489" height="68" rx="10" class="caja"/>
+  <text x="368" y="320" class="t t-s t-b">Resultado sobre todos los archivos</text>
+  <text x="368" y="340" class="t t-mono" style="font-size:11px">sumar   línea 1   1 línea</text>
+  <text x="368" y="356" class="t t-s t-m">y así con cada función, sin leer el archivo entero</text>
+
+  <rect x="17" y="388" width="826" height="62" rx="12" class="d-sis"/>
+  <g class="t t-s">
+    <text x="29" y="406" class="t-b k-sis">En la fábrica es una herramienta del sandbox: no ejecuta el código ni gasta tokens</text>
+    <rect x="29" y="414" width="190" height="28" rx="8" class="c-apl"/><text x="124" y="432" text-anchor="middle" class="t-b">repository-analyst pide</text>
+    <rect x="309" y="414" width="220" height="28" rx="8" class="caja"/><text x="419" y="432" text-anchor="middle" class="t-b">puerta de herramientas</text>
+    <rect x="619" y="414" width="212" height="28" rx="8" class="c-enl"/><text x="725" y="432" text-anchor="middle" class="t-b">lista: nombre · línea · tamaño</text>
+  </g>
+  <g class="ln" style="stroke-width:1.8">
+    <line x1="219" y1="428" x2="307" y2="428" marker-end="url(#c16c-m)"/>
+    <line x1="529" y1="428" x2="617" y2="428" marker-end="url(#c16c-m)"/>
+  </g>
+</svg></div><figcaption><b>Del código al árbol y del árbol a las respuestas.</b> A la izquierda, una función de una línea. En el centro, su árbol de sintaxis: cada recuadro es un nodo y las etiquetas <code>name</code>, <code>parameters</code> y <code>body</code> son los campos. A la derecha, una consulta con la forma del árbol y lo que captura. La flecha de abajo muestra el uso en la fábrica: el análisis corre como una herramienta del sandbox, y el agente recibe una lista breve (nombre, línea, tamaño) en vez del archivo entero.</figcaption></figure><div class="prose"><p>¿Para qué le sirve esto a la fábrica?</p><ul><li><b>Un mapa del repositorio.</b> El analista recibe una lista de funciones con sus archivos y su tamaño, una fracción del texto original, y puede decidir qué archivo vale la pena leer completo.</li><li><b>Cambios acotados.</b> Cuando una misión de actualización toca una función, la herramienta dice quién la llama y qué otros archivos dependen de ella. Esa información sale del árbol, no de adivinar.</li><li><b>Señales de deuda técnica.</b> Funciones muy largas, archivos con demasiadas responsabilidades o código sin llamadas son pistas para la memoria del producto.</li><li><b>Documentos como el HTML.</b> La gramática de HTML encuentra los encabezados, enlaces e imágenes de una página aunque el marcado esté torcido. Con la página de Rocío, es lo que cuenta las 34 referencias internas y las compara con los archivos que existen.</li></ul><p>La página de Rocío no tiene JavaScript, así que para ella la gramática útil es la de HTML y CSS. Una consulta sobre HTML que encuentra todos los enlaces de <code>index.html</code> y una consulta sobre JavaScript que lista funciones se escriben igual; cambia solo la gramática.</p></div><div class="ml"><b>En la práctica</b><p>Editores como Neovim, Helix y Zed usan Tree-sitter para colorear código mientras lo escribes. La fábrica lo usa por la misma razón: es rápido, sigue funcionando con errores de sintaxis a medias y no necesita compilar el proyecto. Es el primer paso, barato; para saber el tipo exacto de una variable hace falta un compilador.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Extrae las funciones de un archivo con Tree-sitter en Python</h3></div><p>Vas a analizar <code>index.js</code> del repositorio de la práctica anterior (la carpeta <code>slugify</code>, versión 4.0.1) y a listar sus funciones. Necesitas Python 3.11 o más nuevo y <code>pip</code>. Crea un entorno virtual en tu carpeta de trabajo e instala dos paquetes: el analizador y la gramática de JavaScript.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m venv venv</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>source venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Si PowerShell dice que la ejecución de scripts está deshabilitada, no actives el entorno: usa <code>venv\Scripts\python</code> en lugar de <code>python</code> y <code>venv\Scripts\pip</code> en lugar de <code>pip</code> en esta práctica (o escribe antes <code>Set-ExecutionPolicy -Scope Process Bypass</code>, que solo vale en esa ventana).</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>pip install tree-sitter tree-sitter-javascript</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Guarda este script como <code>funciones.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># funciones.py: lista las funciones de un archivo JavaScript con Tree-sitter</span>
+<span class="ln">import sys</span>
+<span class="ln">import tree_sitter_javascript as tsjs</span>
+<span class="ln">from tree_sitter import Language, Parser, Query, QueryCursor</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")</span>
+<span class="ln">JS = Language(tsjs.language())</span>
+<span class="ln">parser = Parser(JS)</span>
+<span class="ln">codigo = open(sys.argv[1], "rb").read()</span>
+<span class="ln">arbol = parser.parse(codigo)</span>
+<span class="ln"></span>
+<span class="ln">consulta = Query(JS, """</span>
+<span class="ln">(function_declaration name: (identifier) @nombre) @funcion</span>
+<span class="ln">(variable_declarator name: (identifier) @nombre value: [(arrow_function) (function_expression)] @funcion)</span>
+<span class="ln">""")</span>
+<span class="ln">for _, c in QueryCursor(consulta).matches(arbol.root_node):</span>
+<span class="ln">    nombre, funcion = c["nombre"][0], c["funcion"][0]</span>
+<span class="ln">    linea = funcion.start_point[0] + 1</span>
+<span class="ln">    largo = funcion.end_point[0] - funcion.start_point[0] + 1</span>
+<span class="ln">    print(f"{nombre.text.decode():&lt;28} línea {linea:&gt;3}  {largo:&gt;3} líneas")</span>
+<span class="ln"></span>
+<span class="ln">print(f"\nRaíz del árbol: {arbol.root_node.type}; hijos directos: {arbol.root_node.child_count}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 22 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo sobre el archivo principal:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python funciones.py slugify/index.js</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 funciones.py slugify/index.js</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Con la versión 4.0.1 deberías ver ocho funciones. Identifica la más larga y anota su tamaño.</span></li><li><span>Agrega <code>print(arbol.root_node)</code> antes del último <code>print</code> y córrelo con un archivo mínimo: crea <code>minimo.js</code> con <code>function sumar(a, b) { return a + b; }</code> y compara con el árbol de esta sección.</span></li><li><span>Cambia la consulta para que capture solo las funciones flecha: deja únicamente la segunda línea de la consulta y quita <code>(function_expression)</code>. ¿Cuáles desaparecen de la lista? (Deberían ser <code>slugify</code> y <code>slugifyWithCounter</code>, que se declaran con la palabra <code>function</code>.)</span></li><li><span>Rompe <code>minimo.js</code> a propósito (borra la llave final) y vuelve a correrlo. Mira si el analizador falla o si devuelve un árbol con una marca de error. Puedes preguntarlo con <code>arbol.root_node.has_error</code>.</span></li></ol><p><b>Qué observar:</b> el análisis es rápido y no ejecuta el código. Las funciones salen con nombre, línea y tamaño, justo lo que un agente necesita para decidir qué leer. Con el archivo roto, Tree-sitter no se detiene: devuelve un árbol con una marca (<code>MISSING</code> para lo que falta, <code>ERROR</code> para lo que sobra) y <code>has_error</code> vale <code>True</code>. Por eso sirve para código a medio escribir.</p></div></section>
+<section><h2>Build aislado y línea de base de pruebas</h2><div class="prose"><p>Con el inventario hecho, falta saber algo que ninguna lectura responde: <b>¿el producto funciona hoy?</b> La fábrica lo averigua <b>construyéndolo y probándolo</b> en un sandbox. Y lo hace antes de cambiar una sola línea, porque la respuesta fija la <b>línea de base</b> (<i>baseline</i>): el estado de calidad con el que el producto llegó.</p><p>La línea de base cumple una función silenciosa y muy valiosa. Más adelante, cuando una misión cambie la página de Rocío y alguna puerta de calidad falle, la fábrica necesita saber si el fallo lo causó el cambio o ya estaba. Sin línea de base se acusa a la misión de errores que traía el producto; o peor, se aprueba una misión que empeoró algo, porque «ya estaba mal». Con ella, la regla es sencilla: <b>ninguna misión deja un producto peor que su línea de base</b>, y lo que ya estaba mal se registra, no se oculta ni se exige arreglar de paso.</p><p>El <b>build aislado</b> (<i>isolated build</i>) tiene sus propias reglas, porque ejecuta código ajeno:</p><ul><li>Corre en un sandbox (capítulo 10): sin credenciales de la fábrica, con límites de tiempo y memoria y con la red cerrada salvo el registro de paquetes, por un proxy (un intermediario que decide qué pedidos pasan) con lista permitida.</li><li>Instala exactamente lo que dice el archivo de versiones fijadas (en pnpm, <code>pnpm install --frozen-lockfile</code>; en npm, <code>npm ci</code>). Una instalación que modifica el archivo de versiones es una actualización disfrazada.</li><li><b>No ejecuta scripts de instalación de terceros</b> salvo los que se autoricen por nombre. Los scripts que los paquetes traen para ejecutarse al instalarse son un camino conocido para meter código malicioso; pnpm, desde sus versiones recientes, no los ejecuta por defecto y pide listar los paquetes de confianza.</li><li>Si el perfil dice <code>build: none</code>, el «build» se reduce a copiar los archivos a una carpeta y calcular la huella del resultado. Es lo que ocurre con <code>pagina-rocio</code>.</li></ul><p>Lo que se mide depende de lo que el producto tenga. Cuando hay pruebas propias, se corren. Cuando no las hay, como en la página de Rocío, la línea de base se arma con las mismas <b>puertas de calidad</b> (<i>quality gates</i>) que usará cualquier misión posterior (las verás completas en el capítulo 14). Para M-0006:</p><div class="tbl"><table><thead><tr><th>Medición</th><th><code>pagina-rocio</code> en <code>c41e8a7</code></th></tr></thead><tbody><tr><td>Build</td><td>Sin build: se copia la carpeta y se registra la huella <code>sha256:5c0d81e4a7f2</code></td></tr><tr><td>Enlaces internos</td><td>34 referencias revisadas, 0 rotas</td></tr><tr><td>Pruebas propias</td><td>No existen: queda anotado como deuda</td></tr><tr><td>Accesibilidad automática (axe, una herramienta que detecta fallos de accesibilidad)</td><td>0 críticos y 2 moderados (<i>simulado</i>), uno de ellos de contraste de color (<code>color-contrast</code>)</td></tr><tr><td>Lighthouse (la herramienta de Google que puntúa rendimiento, accesibilidad, buenas prácticas y SEO)</td><td>Rendimiento 82 (<i>simulado</i>), por debajo del umbral de 90 de las misiones: queda anotado como punto de partida, no se oculta</td></tr><tr><td>Excepción</td><td><code>EX-0001</code> sobre <code>color-contrast</code>: la aprueba Lucía, que revisa las excepciones de calidad de toda la fábrica (el paso a producción de esta página lo aprueba Rocío), y vence el 30-6-2027</td></tr><tr><td>Costo y duración de la misión</td><td>0,38 USD de un presupuesto de 2 USD, 6 minutos (<i>simulado</i>)</td></tr></tbody></table></div><p>Los números marcados como simulados son del ejemplo del curso; los demás salen de contar la página.</p></div><div class="lab" id="16-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Incorpora un repositorio de ejemplo y mira el inventario y la línea de base que salen</h3></div><p class="hint">Elige uno de tres repositorios y decide si la fábrica puede hacer el build y si el agente respeta el modo de solo lectura. Lanza la misión y mira qué inventario sale, qué línea de base se mide y en qué estado queda el producto. Prueba el caso en que el agente modifica un archivo durante el inventario.</p><style>
+[id="16-lab-1"] .c16l1-pasos{display:flex;flex-wrap:wrap;gap:6px}
+[id="16-lab-1"] .c16l1-p{font:600 .76rem var(--f-display);padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+[id="16-lab-1"] .c16l1-p.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+[id="16-lab-1"] .c16l1-p.no{background:var(--warm-soft);border-color:var(--warm);color:var(--warm)}
+[id="16-lab-1"] .c16l1-p.sal{border-style:dashed}
+[id="16-lab-1"] .c16l1-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+[id="16-lab-1"] .c16l1-card{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:grid;gap:4px;align-content:start;border-top:4px solid var(--c-enl)}
+[id="16-lab-1"] .c16l1-card.base{border-top-color:var(--d-inet)}
+[id="16-lab-1"] .c16l1-card.est{border-top-color:var(--c-fis)}
+[id="16-lab-1"] .c16l1-card h4{margin:0 0 4px;font:800 .78rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="16-lab-1"] .c16l1-f{display:flex;justify-content:space-between;gap:10px;font:500 .84rem var(--f-body);border-bottom:1px dotted var(--line);padding:2px 0}
+[id="16-lab-1"] .c16l1-f b{font:600 .82rem var(--f-mono);text-align:right}
+[id="16-lab-1"] .c16l1-f b.w{color:var(--warm)}
+[id="16-lab-1"] .c16l1-f b.g{color:var(--good)}
+[id="16-lab-1"] .c16l1-chk{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 .86rem var(--f-display)}
+[id="16-lab-1"] .c16l1-chk label{display:flex;align-items:center;gap:6px}
+[id="16-lab-1"] .c16l1-est{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:700 .85rem var(--f-display)}
+[id="16-lab-1"] .c16l1-est span{padding:3px 10px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}
+[id="16-lab-1"] .c16l1-est span.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+[id="16-lab-1"] .c16l1-est span.mal{background:var(--warm-soft);border-color:var(--warm);color:var(--warm)}
+</style>
+<div class="opciones">
+  <label>Repositorio que llega
+    <select id="c16l1-repo">
+      <option value="rocio">pagina-rocio · HTML y CSS, sin build</option>
+      <option value="astro">sitio-con-astro · Astro y pnpm, con build</option>
+      <option value="viejo">boletin-viejo · Node con dependencias viejas</option>
+    </select></label>
+  <label>Build aislado
+    <select id="c16l1-build"><option value="si">Permitido por la política</option><option value="no">Prohibido por la política</option></select></label>
+  <label>Red del sandbox
+    <select id="c16l1-red"><option value="proxy">Solo el registro de paquetes (por proxy)</option><option value="cerrada">Totalmente cerrada</option></select></label>
+</div>
+<div class="c16l1-chk">
+  <label><input type="checkbox" id="c16l1-post"> Dejar correr los scripts de instalación de terceros</label>
+  <label><input type="checkbox" id="c16l1-mod"> El agente modifica un archivo durante el inventario</label>
+</div>
+<div class="btns"><button type="button" class="primary" id="c16l1-go">Lanzar la misión Onboard</button></div>
+<div class="c16l1-pasos" id="c16l1-pasos" aria-live="polite"></div>
+<div class="c16l1-cols">
+  <div class="c16l1-card"><h4>Inventario</h4><div id="c16l1-inv"></div></div>
+  <div class="c16l1-card base"><h4>Línea de base</h4><div id="c16l1-base"></div></div>
+  <div class="c16l1-card est"><h4>Estado</h4><div id="c16l1-est"></div></div>
+</div>
+<div class="readout texto" id="c16l1-out" aria-live="polite"></div></div></section>
+<section><h2>La memoria del producto: arquitectura, requerimientos, decisiones, historial y deuda técnica</h2><div class="prose"><p>Al terminar el paso 5, la fábrica sabe mucho sobre <code>pagina-rocio</code>. Si ese conocimiento muere con la misión, la próxima misión (por ejemplo, «agrega un proyecto nuevo») empezará otra vez desde cero y volverá a pagar por entender la página. Por eso el último entregable de Onboard no es un informe para leer una vez: es la <b>memoria del producto</b> (<i>product memory</i>), un conjunto de documentos que cada misión futura lee antes de empezar y actualiza cuando termina.</p><p>La memoria tiene cinco partes. Cada una responde una pregunta distinta:</p><div class="tbl"><table><thead><tr><th>Documento</th><th>Pregunta que responde</th><th>Ejemplo en <code>pagina-rocio</code></th></tr></thead><tbody><tr><td><code>arquitectura.md</code></td><td>¿Cómo está hecho?</td><td>Cuatro páginas HTML que comparten una hoja de estilos con variables; imágenes en tres formatos con <code>picture</code>; datos estructurados en el inicio; formulario que envía a un servicio externo</td></tr><tr><td><code>requerimientos.md</code></td><td>¿Qué se espera que haga?</td><td>Presentar la experiencia y los proyectos de Rocío; ser accesible; verse bien al compartirse en redes; recibir mensajes de clientes</td></tr><tr><td><code>decisiones.md</code></td><td>¿Por qué es así?</td><td>«Sin build ni dependencias: decisión de Rocío»; «se conserva el stack»</td></tr><tr><td><code>historial.md</code></td><td>¿Qué le pasó?</td><td>Los commits y las misiones: M-0006 incorporó el producto en <code>c41e8a7</code></td></tr><tr><td><code>deuda-tecnica.md</code></td><td>¿Qué está pendiente o frágil?</td><td>Formulario a un servicio de pruebas; dirección de producción escrita a mano en 14 lugares; <code>404.html</code> con rutas absolutas; sin pruebas propias</td></tr></tbody></table></div><p>Dos detalles importan más de lo que parece:</p><p><b>Los requerimientos de un producto existente se infieren, y por eso se confirman.</b> El <code>product-analyst</code> los dedujo del contenido de la página; cada uno lleva la marca <code>por confirmar</code>, y Rocío los revisa al aprobar. Un requerimiento inventado y tratado como verdad produce cambios «correctos» que nadie pidió.</p><p><b>Las decisiones se escriben como se escriben las de arquitectura</b> (capítulo 3): contexto, decisión y consecuencias, con fecha y autor. Pero aquí hay un matiz importante: para un producto heredado, la fábrica solo conoce <b>lo que se ve</b>, no lo que se pensó. Si no hay registro de por qué algo es como es, el documento dice «motivo desconocido», no una explicación plausible que suene bien. Una razón inventada en la memoria es peor que un hueco, porque nadie volverá a dudar de ella.</p><p>¿Dónde vive esta memoria? <b>No dentro del repositorio de Rocío.</b> Ella pidió mantener su página, no que se le agregaran carpetas ajenas. La memoria vive en el repositorio de la fábrica, bajo <code>productos/pagina-rocio/memoria/</code>, versionada con Git como todo lo demás. Cada documento empieza con un encabezado que lo ata a una foto del código:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">producto: pagina-rocio</span>
+<span class="ln">commit_verificado: c41e8a7</span>
+<span class="ln">verificado_por: M-0006</span>
+<span class="ln">confianza: media</span>
+<span class="ln">---</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El campo <code>commit_verificado</code> es el corazón del diseño. Un documento que dice cómo es el código sin decir <b>de qué versión</b> es un rumor. Con el commit anotado, cualquiera puede preguntarle a Git qué cambió desde entonces.</p><p>El perfil del producto, que Rocío aprueba para pasar de <code>onboarding</code> a <code>active</code>, es el resumen ejecutable de todo esto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">id: pagina-rocio</span>
+<span class="ln">factory: static-web</span>
+<span class="ln">state: active</span>
+<span class="ln">owner: rocio.andrade</span>
+<span class="ln">repository: git.codigo.ejemplo.com/fabrica/pagina-rocio</span>
+<span class="ln">onboarded_commit: c41e8a7</span>
+<span class="ln">profile:</span>
+<span class="ln">  stack: html-css</span>
+<span class="ln">  build: none</span>
+<span class="ln">  keep_stack: true</span>
+<span class="ln">policies:</span>
+<span class="ln">  production_approval: owner</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La aprobación se ata a la <b>huella del documento aprobado</b> (por ejemplo <code>sha256:9be41d07a2c5</code>). Si alguien edita el perfil después, la aprobación ya no corresponde a lo que ve, y hay que pedirla de nuevo. Es la regla de aprobaciones del capítulo 19, vista desde el otro lado.</p></div><figure class="fig fig-esquema" id="16-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:700px" role="img" aria-label="La memoria del producto pagina-rocio: cinco documentos (arquitectura, requerimientos, decisiones, historial y deuda técnica), cada uno con el sello commit_verificado c41e8a7, junto a la línea de base medida en el mismo commit: sin build con huella sha256 5c0d81e4a7f2, 34 referencias internas sin rotas, accesibilidad y Lighthouse simulados. Abajo, las misiones futuras leen todo esto antes de empezar y actualizan los documentos que su cambio tocó, con el commit nuevo.">
+  <defs>
+    <marker id="c16d-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="17" y="22" class="t t-xs t-b t-m">MEMORIA DEL PRODUCTO · productos/pagina-rocio/memoria/</text>
+  <g class="t t-s">
+    <rect x="17" y="32" width="400" height="40" rx="8" class="c-enl"/><text x="29" y="50" class="t-b">arquitectura.md</text><text x="29" y="65" class="t-m">¿cómo está hecho?</text><text x="405" y="57" text-anchor="end" class="t-mono k-enl" style="font-size:10px">commit_verificado: c41e8a7</text>
+    <rect x="17" y="80" width="400" height="40" rx="8" class="c-enl"/><text x="29" y="98" class="t-b">requerimientos.md</text><text x="29" y="113" class="t-m">¿qué se espera? (inferidos: por confirmar)</text><text x="405" y="105" text-anchor="end" class="t-mono k-enl" style="font-size:10px">commit_verificado: c41e8a7</text>
+    <rect x="17" y="128" width="400" height="40" rx="8" class="c-enl"/><text x="29" y="146" class="t-b">decisiones.md</text><text x="29" y="161" class="t-m">¿por qué es así? (o «motivo desconocido»)</text><text x="405" y="153" text-anchor="end" class="t-mono k-enl" style="font-size:10px">commit_verificado: c41e8a7</text>
+    <rect x="17" y="176" width="400" height="40" rx="8" class="c-enl"/><text x="29" y="194" class="t-b">historial.md</text><text x="29" y="209" class="t-m">¿qué le pasó? M-0006 incorporó el producto</text><text x="405" y="201" text-anchor="end" class="t-mono k-enl" style="font-size:10px">commit_verificado: c41e8a7</text>
+    <rect x="17" y="224" width="400" height="40" rx="8" class="c-enl"/><text x="29" y="242" class="t-b">deuda-tecnica.md</text><text x="29" y="257" class="t-m">¿qué está frágil o pendiente?</text><text x="405" y="249" text-anchor="end" class="t-mono k-enl" style="font-size:10px">commit_verificado: c41e8a7</text>
+  </g>
+  <text x="443" y="22" class="t t-xs t-b t-m">LÍNEA DE BASE · MISMO COMMIT</text>
+  <rect x="443" y="32" width="400" height="232" rx="10" class="d-inet"/>
+  <g class="t t-s">
+    <text x="459" y="56" class="t-b">Build</text><text x="830" y="56" text-anchor="end">sin build · sha256:5c0d81e4a7f2</text>
+    <text x="459" y="86" class="t-b">Enlaces internos</text><text x="830" y="86" text-anchor="end">34 revisados · 0 rotos</text>
+    <text x="459" y="116" class="t-b">Pruebas propias</text><text x="830" y="116" text-anchor="end" class="k-warm">no existen (deuda anotada)</text>
+    <text x="459" y="146" class="t-b">Accesibilidad automática</text><text x="830" y="146" text-anchor="end">0 críticos · 2 moderados (simulado)</text>
+    <text x="459" y="176" class="t-b">Lighthouse</text><text x="830" y="176" text-anchor="end">rendimiento 82 (simulado)</text>
+    <text x="459" y="206" class="t-b">Misión M-0006</text><text x="830" y="206" text-anchor="end">0,38 USD de 2 USD · 6 min (simulado)</text>
+  </g>
+  <line x1="455" y1="70" x2="831" y2="70" class="ln" style="stroke-width:.8;opacity:.5"/>
+  <line x1="455" y1="100" x2="831" y2="100" class="ln" style="stroke-width:.8;opacity:.5"/>
+  <line x1="455" y1="130" x2="831" y2="130" class="ln" style="stroke-width:.8;opacity:.5"/>
+  <line x1="455" y1="160" x2="831" y2="160" class="ln" style="stroke-width:.8;opacity:.5"/>
+  <line x1="455" y1="190" x2="831" y2="190" class="ln" style="stroke-width:.8;opacity:.5"/>
+  <text x="643" y="244" text-anchor="middle" class="t t-s t-b k-inet">ninguna misión deja el producto peor que esto</text>
+
+  <line x1="217" y1="264" x2="217" y2="300" class="ln" style="stroke-width:2" marker-end="url(#c16d-m)"/>
+  <line x1="643" y1="264" x2="643" y2="300" class="ln" style="stroke-width:2" marker-end="url(#c16d-m)"/>
+  <rect x="17" y="302" width="826" height="100" rx="12" class="c-fis"/>
+  <g class="t t-s">
+    <text x="33" y="324" class="t-b k-fis">Cada misión futura sobre pagina-rocio (actualizar, corregir, actualizar dependencias)</text>
+    <text x="33" y="346">1. Lee la memoria y compara su commit_verificado con el commit actual.</text>
+    <text x="33" y="364">2. Se mide contra la línea de base antes de pedir la aprobación.</text>
+    <text x="33" y="382">3. Al cerrar, actualiza los documentos que su cambio tocó y los ata al commit nuevo.</text>
+  </g>
+</svg></div><figcaption><b>La memoria del producto y su línea de base.</b> A la izquierda, los cinco documentos de la memoria de <code>pagina-rocio</code>, cada uno con el sello <code>commit_verificado: c41e8a7</code>. A la derecha, la línea de base medida en el mismo commit: build, enlaces, accesibilidad y Lighthouse (los dos últimos simulados). Abajo, cada misión futura lee todo esto antes de empezar y, al cerrar, actualiza los documentos que su cambio tocó, con el commit nuevo.</figcaption></figure></section>
+<section><h2>Recuperar contexto y contrastarlo con el código actual</h2><div class="prose"><p>La memoria tiene un enemigo: el tiempo. Pasan dos meses, Rocío agrega una página de blog desde su propio computador (sin pasar por la fábrica), y de pronto <code>arquitectura.md</code> dice cuatro páginas cuando hay cinco. Una memoria que no se contrasta con el código se vuelve una fuente de errores con apariencia de autoridad.</p><p>Por eso toda misión sobre un producto existente empieza con un paso fijo, <b>recuperar el contexto</b>:</p><ol class="steps"><li><span>Leer la memoria del producto y su <code>commit_verificado</code>.</span></li><li><span>Preguntarle a Git cuál es el commit actual de <code>main</code>, por ejemplo <code>e90b3d4</code>.</span></li><li><span><b>Contrastar:</b> comparar lo que cambió entre los dos commits con lo que dice cada documento.</span></li><li><span>Marcar como <code>desactualizado</code> lo que el cambio contradice, y avisar a la misión.</span></li></ol><p>El paso 3 usa herramientas que ya conoces. Un <code>git diff --stat c41e8a7..e90b3d4</code> (el <i>diff</i>: las diferencias entre dos versiones) lista los archivos que cambiaron; si entre ellos hay un archivo nuevo en la raíz con la extensión <code>.html</code>, el árbol de sintaxis de la sección 3 puede decir que es una página y que <code>arquitectura.md</code> debe contarla. Si el diff no toca nada, la memoria sigue vigente y la misión avanza sin gastar tokens. Si lo toca, el analista <b>relee solo lo que cambió</b> y propone la actualización como parte de la misión.</p></div><figure class="fig fig-flujo" id="16-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:700px" role="img" aria-label="Recuperar contexto al empezar una misión sobre pagina-rocio. La misión lee los cinco documentos de la memoria y su sello c41e8a7, consulta a Git el commit actual e90b3d4, pide el diff entre los dos y encuentra un archivo nuevo, blog.html, y cambios en la hoja de estilo. Marca arquitectura y requerimientos como desactualizados, deja vigentes decisiones e historial, relee solo lo que cambió y al terminar ata la memoria al commit nuevo.">
+  <defs>
+    <marker id="c16e-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="c16e-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+    <marker id="c16e-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+  </defs>
+  <g class="t t-s">
+    <rect x="30" y="14" width="160" height="40" rx="10" class="c-fis"/><text x="110" y="31" text-anchor="middle" class="t-b">Misión nueva</text><text x="110" y="46" text-anchor="middle">sobre pagina-rocio</text>
+    <rect x="250" y="14" width="160" height="40" rx="10" class="c-enl"/><text x="330" y="31" text-anchor="middle" class="t-b">Memoria</text><text x="330" y="46" text-anchor="middle">5 documentos</text>
+    <rect x="470" y="14" width="160" height="40" rx="10" class="d-inet"/><text x="550" y="31" text-anchor="middle" class="t-b">Git</text><text x="550" y="46" text-anchor="middle">repositorio del producto</text>
+    <rect x="690" y="14" width="150" height="40" rx="10" class="c-fis"/><text x="765" y="31" text-anchor="middle" class="t-b">Informe</text><text x="765" y="46" text-anchor="middle">para la misión</text>
+  </g>
+  <g class="vida">
+    <line x1="110" y1="54" x2="110" y2="420"/><line x1="330" y1="54" x2="330" y2="420"/><line x1="550" y1="54" x2="550" y2="420"/><line x1="765" y1="54" x2="765" y2="420"/>
+  </g>
+  <g class="t t-s">
+    <line x1="110" y1="92" x2="326" y2="92" class="ln" style="stroke-width:1.8" marker-end="url(#c16e-m)"/>
+    <text x="118" y="84" class="t-b">① leer la memoria</text>
+    <line x1="326" y1="112" x2="114" y2="112" class="ln ln-d" marker-end="url(#c16e-m)"/>
+    <text x="150" y="128" class="t-mono" style="font-size:10.5px">commit_verificado: c41e8a7</text>
+
+    <line x1="110" y1="160" x2="546" y2="160" class="ln" style="stroke-width:1.8" marker-end="url(#c16e-m)"/>
+    <text x="118" y="152" class="t-b">② ¿cuál es el commit actual de main?</text>
+    <line x1="546" y1="180" x2="114" y2="180" class="ln ln-d" marker-end="url(#c16e-m)"/>
+    <text x="340" y="196" class="t-mono" style="font-size:10.5px">e90b3d4</text>
+
+    <line x1="110" y1="228" x2="546" y2="228" class="ln" style="stroke-width:1.8" marker-end="url(#c16e-m)"/>
+    <text x="118" y="220" class="t-b">③ git diff --stat c41e8a7..e90b3d4</text>
+    <line x1="546" y1="248" x2="114" y2="248" class="ln ln-d" marker-end="url(#c16e-m)"/>
+    <text x="150" y="264" class="t-mono" style="font-size:10.5px">blog.html (archivo nuevo) · css/estilos.css (+12 líneas)</text>
+
+    <line x1="110" y1="296" x2="326" y2="296" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#c16e-w)"/>
+    <text x="118" y="288" class="t-b k-warm">④ marcar desactualizados</text>
+    <text x="118" y="312" class="t-mono" style="font-size:10.5px">arquitectura.md · requerimientos.md</text>
+
+    <line x1="110" y1="344" x2="761" y2="344" class="ln" style="stroke-width:1.8" marker-end="url(#c16e-m)"/>
+    <text x="118" y="336" class="t-b">⑤ informe: qué sigue vigente y qué releer</text>
+    <text x="440" y="362" class="t-m">vigentes: decisiones.md · historial.md · deuda-tecnica.md</text>
+    <text x="440" y="378" class="t-m">releer solo: blog.html y css/estilos.css</text>
+
+    <line x1="326" y1="404" x2="114" y2="404" style="stroke:var(--c-fis);stroke-width:1.8" marker-end="url(#c16e-t)"/>
+    <text x="150" y="396" class="t-b k-fis">⑥ al terminar: memoria actualizada y atada a e90b3d4</text>
+  </g>
+</svg></div><figcaption><b>Recuperar contexto al empezar una misión.</b> Una misión nueva sobre <code>pagina-rocio</code> lee los cinco documentos y su sello <code>c41e8a7</code>. Consulta el commit actual (<code>e90b3d4</code>), pide el diff entre ambos y encuentra un archivo nuevo, <code>blog.html</code>. El resultado: <code>arquitectura.md</code> y <code>requerimientos.md</code> pasan a «desactualizado»; <code>decisiones.md</code>, <code>historial.md</code> y <code>deuda-tecnica.md</code> siguen vigentes. Después, la misión corrige la memoria y la ata al commit nuevo.</figcaption></figure><div class="prose"><p>Aquí también hay una regla de honestidad: <b>cuando la memoria y el código se contradicen, manda el código</b>, porque es lo que se publica. El analista actualiza el documento, no el código, y lo que no entiende lo anota como pregunta para la persona responsable.</p></div><div class="caso"><b>Un caso real</b><p>Un equipo heredó un sitio con un documento de arquitectura muy bien escrito, que decía que los mensajes del formulario de contacto se guardaban en una base de datos. Era cierto dos años atrás: desde entonces salían por correo y la base se había apagado. Una misión cambió el formulario siguiendo el documento, pasó todas las pruebas (ninguna cubría el envío) y durante tres semanas los mensajes no llegaron a nadie. Ahora cada documento lleva el commit contra el que fue verificado, y toda misión empieza contrastando.</p></div><div class="prose"><p>Con la memoria al día, <code>pagina-rocio</code> queda lista como cualquier otro producto de la fábrica. Las misiones siguientes siguen el workflow de actualización del capítulo 17, y el monitoreo del capítulo 18 vigilará su disponibilidad y sus enlaces. Lo que una incorporación bien hecha deja es una promesa: el próximo cambio empezará entendiendo el producto, no adivinándolo.</p><p><b>La memoria del producto, versionada y contrastada con el código.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el inventario de un producto existente no puede modificar nada, y cómo se comprueba?</summary><p>Porque la línea de base y la memoria describen el producto tal como llegó, y porque un repositorio ajeno es una fuente no confiable. Se comprueba con la huella del árbol de archivos antes y después, y si no coincide la misión falla.</p></details><details><summary>¿Qué significa que <code>pagina-rocio</code> tenga <code>build: none</code>, y qué se hace entonces con el build y la línea de base?</summary><p>Que no hay <code>package.json</code>, scripts ni dependencias. El «build» se reduce a copiar la carpeta y registrar su huella, y la línea de base se arma con las puertas de calidad (enlaces, accesibilidad, Lighthouse) en lugar de pruebas propias.</p></details><details><summary>¿Qué entrega una consulta de Tree-sitter al agente que no le entregaría leer el archivo completo?</summary><p>Una lista corta y determinista (nombres, líneas, tamaños) calculada sin ejecutar el código y sin gastar tokens, que le permite decidir qué archivo vale la pena leer entero.</p></details><details><summary>¿Para qué sirve la línea de base una vez que el producto está activo?</summary><p>Para saber si una puerta de calidad falla por culpa del cambio o porque ya fallaba: ninguna misión puede dejar el producto peor que su línea de base, y lo que ya estaba mal se registra sin culpar a la misión.</p></details><details><summary>¿Por qué cada documento de la memoria lleva <code>commit_verificado</code>?</summary><p>Porque sin él no se sabe de qué versión del código habla. Con el commit, la fábrica pide el diff hasta hoy y marca como desactualizado lo que cambió.</p></details><details><summary>Si la memoria dice una cosa y el código otra, ¿cuál manda y qué se corrige?</summary><p>Manda el código, que es lo que se publica. Se actualiza el documento, y lo que el analista no entiende se anota como pregunta para la persona responsable.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el <i>typosquatting</i> de paquetes y cómo se defiende un equipo de instalar por error un paquete con nombre casi idéntico al verdadero?<small>Pista: busca «typosquatting npm packages».</small></li><li>¿Qué es un SBOM (<i>software bill of materials</i>) y qué formatos usan CycloneDX y SPDX?<small>Pista: busca «SBOM CycloneDX SPDX».</small></li><li>¿Cómo hace Tree-sitter para reanalizar solo la parte editada de un archivo, y por qué lo llaman análisis «incremental»?<small>Pista: busca «tree-sitter incremental parsing edit».</small></li><li>¿Qué es un hash SHA-1 y por qué Git tiene planes de pasar a SHA-256 para sus commits?<small>Pista: busca «Git SHA-256 transition».</small></li><li>Un paquete vulnerable aparece en tu proyecto sin que lo hayas pedido: ¿cómo averiguas quién lo trajo con <code>pnpm why</code> y qué opciones tienes para sustituirlo?<small>Pista: busca «pnpm why» y «pnpm overrides».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://tree-sitter.github.io/tree-sitter/" target="_blank" rel="noopener">Tree-sitter: documentación oficial <small>documentación, en inglés</small></a><a class="vid" href="https://tree-sitter.github.io/tree-sitter/using-parsers/queries/index.html" target="_blank" rel="noopener">Consultas de Tree-sitter (<i>queries</i>) <small>documentación, en inglés</small></a><a class="vid" href="https://github.com/tree-sitter/py-tree-sitter" target="_blank" rel="noopener">py-tree-sitter, el enlace para Python <small>repositorio y ejemplos, en inglés</small></a><a class="vid" href="https://pnpm.io/supply-chain-security" target="_blank" rel="noopener">pnpm: seguridad de la cadena de suministro <small>documentación, en inglés</small></a><a class="vid" href="https://git-scm.com/docs/git-clone" target="_blank" rel="noopener">Git: <code>git clone</code> (clones superficiales y por etiqueta) <small>documentación, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const R={
+    rocio:{n:'pagina-rocio',arch:21,leng:'HTML 4 · CSS 1 · Imagen 13 · Otro 3',gestor:'ninguno',lock:false,scripts:0,deps:0,dev:0,post:false,
+      enlaces:'34 revisados · 0 rotos',pruebas:null,a11y:'0 críticos y 2 moderados (simulado)',lh:'rendimiento 82 (simulado)',costo:0.38,min:6,perfil:'stack html-css · build none'},
+    astro:{n:'sitio-con-astro',arch:38,leng:'Astro 11 · TypeScript 4 · CSS 2 · Imagen 6 · Otro 15',gestor:'pnpm',lock:true,scripts:3,deps:2,dev:1,post:false,
+      enlaces:'52 revisados · 0 rotos',pruebas:[14,0],a11y:'2 moderadas (simulado)',lh:'92 · 96 · 100 · 100 (simulado)',costo:0.71,min:9,perfil:'stack astro · build pnpm build'},
+    viejo:{n:'boletin-viejo',arch:27,leng:'JavaScript 12 · JSON 3 · Markdown 2 · Otro 10',gestor:'npm',lock:true,scripts:4,deps:9,dev:3,post:true,
+      enlaces:null,pruebas:[7,2],a11y:null,lh:null,costo:0.94,min:11,perfil:'stack node · build npm run build'}
+  };
+  const F=(k,v,c)=>`<div class="c16l1-f"><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b></div>`;
+  function correr(){
+    const r=R[$('#c16l1-repo').value],build=$('#c16l1-build').value==='si',red=$('#c16l1-red').value,post=$('#c16l1-post').checked,mod=$('#c16l1-mod').checked;
+    const pasos=[],nota=[];
+    const P=(t,e)=>pasos.push(`<span class="c16l1-p ${e}">${t}</span>`);
+    let fallo=false,incompleta=false,riesgo=false;
+    P('① Clonar c41e8a7','ok');
+    P('② Inventario','ok');
+    if(mod){P('③ Huella del árbol','no');fallo=true;nota.push('<span class="warn">El agente modificó un archivo mientras inventariaba. La huella del árbol ya no coincide con la del commit autorizado: la misión falla con <b>failed</b>, la diferencia queda como evidencia y nada de lo medido después se acepta.</span>');}
+    else P('③ Scripts y deps','ok');
+    let build_txt='—',pruebas_txt='—';
+    if(!fallo){
+      const sinBuild=r.deps===0&&r.scripts===0;
+      if(sinBuild){P('④ Sin build: copia','ok sal');build_txt='sin build · sha256:5c0d81e4a7f2';nota.push('<span>Sin <b>package.json</b> no hay nada que instalar: el «build» es copiar la carpeta y registrar su huella, así que la política de build no cambia nada.</span>');}
+      else if(!build){P('④ Build: prohibido','no sal');incompleta=true;build_txt='no medido (política)';nota.push('<span>La política prohíbe el build: la línea de base queda <b>incompleta</b> y solo trae lo que se mide sin construir.</span>');}
+      else if(red==='cerrada'){P('④ Instalación falla','no');incompleta=true;build_txt='falló: sin acceso al registro';nota.push('<span class="warn">Con la red totalmente cerrada no se pueden instalar las dependencias. El build no se mide y la línea de base queda incompleta. La solución no es abrir la red, sino un proxy con lista permitida.</span>');}
+      else{
+        P('④ Build aislado','ok');build_txt=r.gestor==='pnpm'?'pnpm install --frozen-lockfile · build ok':'npm ci · build ok';
+        if(r.post){
+          if(post){riesgo=true;nota.push('<span class="warn">Dejaste correr el script de instalación de un tercero (<b>postinstall</b>): se ejecutó código que nadie revisó. Queda en la auditoría como riesgo alto. Lo prudente es no correrlo y autorizarlo, por nombre, solo si hace falta.</span>');}
+          else nota.push('<span>Un paquete trae un script de instalación (<b>postinstall</b>). Por defecto no se ejecuta; si el producto lo necesita, se autoriza por nombre.</span>');
+        }
+      }
+      if(r.pruebas){
+        if(build_txt.startsWith('no medido')||build_txt.startsWith('falló')){pruebas_txt='no medidas';P('⑤ Pruebas: no medidas','no');}
+        else{pruebas_txt=`${r.pruebas[0]} pasan · ${r.pruebas[1]} fallan`;P('⑤ Línea de base','ok');if(r.pruebas[1]>0)nota.push(`<span>Hay <b>${r.pruebas[1]} pruebas que ya fallaban</b>. Se anotan en la línea de base: no se le cobran a la próxima misión, pero tampoco se esconden.</span>`);}
+      }else{pruebas_txt='no existen (deuda anotada)';P('⑤ Línea de base','ok');}
+      P('⑥ Memoria (5 docs)','ok');
+    }
+    const aprobado=!fallo&&!incompleta;
+    P(aprobado?'⑦ Perfil aprobado':(fallo?'⑦ No se llega':'⑦ Aprobar con advertencia'),aprobado?'ok':'no');
+    $('#c16l1-pasos').innerHTML=pasos.join('');
+    $('#c16l1-inv').innerHTML=fallo?F('Resultado','descartado','w'):
+      F('Commit','c41e8a7')+F('Archivos',r.arch)+F('Lenguajes',r.leng)+F('Gestor de paquetes',r.gestor)+F('Versiones fijadas',r.lock?'sí':'no',r.lock?'g':'')+F('Scripts',r.scripts)+F('Dependencias',`${r.deps} + ${r.dev} de desarrollo`);
+    $('#c16l1-base').innerHTML=fallo?F('Resultado','sin línea de base','w'):
+      F('Build',build_txt,incompleta?'w':'')+F('Enlaces internos',r.enlaces||'no aplica')+F('Pruebas propias',pruebas_txt,pruebas_txt.startsWith('no ')?'w':'')+F('Accesibilidad',r.a11y||'no aplica')+F('Lighthouse',r.lh||'no aplica');
+    const e=fallo?['onboarding','failed']:(aprobado?['active','succeeded']:['onboarding','succeeded']);
+    $('#c16l1-est').innerHTML=`<div class="c16l1-est"><span>draft</span>→<span class="${e[0]==='onboarding'?'on':''}">onboarding</span>→<span class="${e[0]==='active'?'on':''}">active</span></div>`+
+      F('Misión M-0006',e[1],fallo?'w':'g')+F('Perfil',fallo?'—':r.perfil)+F('Costo (simulado)',fallo?'0,12 USD':r.costo.toFixed(2).replace('.',',')+' USD de 2 USD')+F('Duración (simulada)',fallo?'1 min':r.min+' min');
+    const fin=fallo?'El producto sigue en <b>onboarding</b>.':aprobado?`${r.n} pasa a <b>active</b> cuando su dueña aprueba el perfil.`:`${r.n} queda en <b>onboarding</b>: la dueña puede aprobar el perfil con la advertencia o pedir completar la línea de base.`;
+    $('#c16l1-out').innerHTML=`<span class="big">${r.n}: ${fallo?'misión fallida':aprobado?'incorporado':'incorporado con advertencias'}</span><span>${fin}</span>${nota.join('')}`;
+  }
+  $('#c16l1-go').addEventListener('click',correr);
+  ['repo','build','red','post','mod'].forEach(k=>$('#c16l1-'+k).addEventListener('change',correr));
+  correr();
+})();
+</script>
+</body>
+</html>

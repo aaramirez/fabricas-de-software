@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Web App Factory · Fábricas de software · Fábricas de software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La plataforma que convierte requerimientos en software probado, publicado y mantenido por agentes de IA: el modelo de dominio, la puerta a los modelos, los registros de agentes y skills, los sandboxes, la orquestación persistente, las puertas de calidad, los releases y el mantenimiento, y las líneas de producción que van de una página estática a una aplicación web y una aplicación móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="web-app-factory">
+<header class="topbar"><a class="brand" href="index.html"><b>Fábricas</b> de software</a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 23 DE 26</span><h1>La Web App Factory: aplicaciones full-stack</h1><p class="lede">Un sitio estático se reemplaza entero y se olvida. Una aplicación con base de datos guarda lo que hacen las personas, y eso no se puede regenerar. Este capítulo agrega a la fábrica la línea de aplicaciones web: contratos de la interfaz primero, migraciones revisadas, vistas previas por cambio, banderas y un rollback que sabe de datos.</p><p class="descargas"><a href="23-web-app-factory.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Hasta el capítulo 22, todo lo que la fábrica de Código Ejemplo publicó se podía borrar y reconstruir a partir del repositorio: un sitio es un conjunto de archivos. Joaquín Ferrer, el administrador de Clínica Ejemplo, ahora pide algo distinto: que los pacientes reserven y cancelen sus citas en línea. Una aplicación así tiene memoria. Cuando un paciente cancela, esa cancelación queda en una base de datos, y si la fábrica publica una versión nueva o restaura una vieja, <b>la cancelación tiene que seguir ahí</b>. Todo este capítulo gira alrededor de esa diferencia: el código se puede reemplazar; los datos, no.</p><p>Ese producto es <code>citas-clinica</code>, de la fábrica <code>web-app</code>. Su primera misión grande es <b>M-0101</b>, «Cancelar con deshacer», que incluye una migración de base de datos. La recorremos de punta a punta.</p></div></section>
+<section><h2>El perfil tecnológico: frontend, backend, base de datos y autenticación</h2><div class="prose"><p>Con <code>static-web</code>, el producto era una carpeta que se construye y se copia a un servidor. Con <code>web-app</code> el producto tiene cuatro piezas que se despliegan juntas y se pueden romper por separado:</p><ul><li><b>Frontend</b> (<i>frontend</i>, la parte que corre en el navegador del paciente).</li><li><b>Backend</b> (<i>backend</i>, el servicio que aplica las reglas y habla con la base de datos). Se comunica con el frontend por una <b>API</b> (<i>Application Programming Interface</i>, interfaz de programación de aplicaciones): la lista de preguntas y órdenes que el servicio entiende. El backend en general es tema del curso Backend y APIs: <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">su temario</a>.</li><li><b>Base de datos</b> (<i>database</i>), donde viven las citas.</li><li><b>Autenticación</b> (<i>authentication</i>): quién es cada persona y qué puede hacer.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Un sitio estático es un folleto impreso: si hay un error, se imprime otro y se reparte. Una aplicación es una ventanilla con un empleado y un archivador. Si el empleado se equivoca, lo cambias; pero el archivador tiene las fichas de los pacientes, y a nadie se le ocurre «reimprimirlo».</p></div><div class="prose"><p>La fábrica fija todo eso en un <b>perfil tecnológico</b> (<i>technology profile</i>) que va en la ficha del producto, la misma ficha del capítulo 2 con más campos. Los nombres de las tecnologías son candidatas del mercado, no obligaciones:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">id: citas-clinica</span>
+<span class="ln">factory: web-app</span>
+<span class="ln">owner: lucia.paredes</span>
+<span class="ln">repository: git.codigo.ejemplo.com/fabrica/citas-clinica</span>
+<span class="ln">profile:</span>
+<span class="ln">  frontend: react-vite        # ejemplo: React con Vite</span>
+<span class="ln">  backend: fastify            # ejemplo: Fastify sobre Node.js</span>
+<span class="ln">  database: sqlite            # ejemplo del curso; en producción real se usaría PostgreSQL</span>
+<span class="ln">  auth: oidc                  # OIDC (OpenID Connect, inicio de sesión estándar) contra el servicio de identidad</span>
+<span class="ln">environments: [development, staging, production]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Una nota sobre la base de datos: este curso usa <b>SQLite</b> porque corre sin instalar nada. En una producción real sería PostgreSQL, y entonces <b>desarrollo, pruebas y vista previa deben usar el mismo motor</b>: una migración escrita para SQLite (<code>AUTOINCREMENT</code>, fechas en <code>TEXT</code>) no corre tal cual en PostgreSQL, y una prueba hecha en otro motor no demuestra nada sobre el real. En PostgreSQL el dinero se guarda en <code>NUMERIC</code>, no en <code>REAL</code>, para no arrastrar errores de redondeo; aquí <code>REAL</code> basta porque es un ejemplo.</p><p>La regla del diseño original es clara: <b>no se abre una línea full-stack antes de que la fábrica de sitios pase todos sus gates</b> (los de los capítulos 14 y 21). Una línea nueva hereda de la plataforma el registro de productos, la puerta a los modelos, los sandboxes y la orquestación; lo que agrega son agentes, skills, gates y plantillas, como se vio en el capítulo 22.</p></div><figure class="fig fig-flujo" id="23-diagrama-1"><div class="lienzo"><svg viewBox="0 0 910 340" style="min-width:800px" role="img" aria-label="La línea de producción web-app para la misión M-0101: product-analyst escribe la especificación, Lucía aprueba el alcance, web-architect fija el contrato de la API, data-engineer escribe la migración, backend-developer y frontend-developer trabajan en paralelo desde el contrato, qa-reviewer prueba, y una persona aprueba la migración destructiva o el paso a producción; abajo, cuatro piezas que la línea agrega a la de sitios estáticos">
+<defs><marker id="d231-m-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="6" y="30" text-anchor="start" class="t t-xs t-b t-m">LA MISIÓN M-0101, DE IZQUIERDA A DERECHA</text>
+<rect x="6" y="44" width="118" height="64" rx="10" class="c-red"/>
+<text x="65.0" y="72.5" text-anchor="middle" class="t t-b k-red">product-analyst</text>
+<text x="65.0" y="87.5" text-anchor="middle" class="t t-s">spec.json</text>
+<rect x="136" y="44" width="118" height="64" rx="10" class="d-sis"/>
+<text x="195.0" y="72.5" text-anchor="middle" class="t t-b k-sis">Lucía</text>
+<text x="195.0" y="87.5" text-anchor="middle" class="t t-s">aprueba el alcance</text>
+<rect x="266" y="44" width="118" height="64" rx="10" class="c-red"/>
+<text x="325.0" y="65.0" text-anchor="middle" class="t t-b k-red">web-architect</text>
+<text x="325.0" y="80.0" text-anchor="middle" class="t t-s">contrato de la API</text>
+<text x="325.0" y="95.0" text-anchor="middle" class="t t-s">modelo de datos</text>
+<rect x="396" y="44" width="118" height="64" rx="10" class="c-red"/>
+<text x="455.0" y="65.0" text-anchor="middle" class="t t-b k-red">data-engineer</text>
+<text x="455.0" y="80.0" text-anchor="middle" class="t t-s">migración</text>
+<text x="455.0" y="95.0" text-anchor="middle" class="t t-s">datos de prueba</text>
+<rect x="526" y="44" width="118" height="64" rx="10" class="c-red"/>
+<text x="585.0" y="65.0" text-anchor="middle" class="t t-b k-red">backend/frontend</text>
+<text x="585.0" y="80.0" text-anchor="middle" class="t t-s">en paralelo</text>
+<text x="585.0" y="95.0" text-anchor="middle" class="t t-s">desde el contrato</text>
+<rect x="656" y="44" width="118" height="64" rx="10" class="c-red"/>
+<text x="715.0" y="65.0" text-anchor="middle" class="t t-b k-red">qa-reviewer</text>
+<text x="715.0" y="80.0" text-anchor="middle" class="t t-s">contrato y pruebas</text>
+<text x="715.0" y="95.0" text-anchor="middle" class="t t-s">diff</text>
+<rect x="786" y="44" width="118" height="64" rx="10" class="d-sis"/>
+<text x="845.0" y="65.0" text-anchor="middle" class="t t-b k-sis">Persona</text>
+<text x="845.0" y="80.0" text-anchor="middle" class="t t-s">aprueba: migración</text>
+<text x="845.0" y="95.0" text-anchor="middle" class="t t-s">y producción</text>
+<line x1="125" y1="76" x2="134" y2="76" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d231-m-muted)"/>
+<line x1="255" y1="76" x2="264" y2="76" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d231-m-muted)"/>
+<line x1="385" y1="76" x2="394" y2="76" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d231-m-muted)"/>
+<line x1="515" y1="76" x2="524" y2="76" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d231-m-muted)"/>
+<line x1="645" y1="76" x2="654" y2="76" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d231-m-muted)"/>
+<line x1="775" y1="76" x2="784" y2="76" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d231-m-muted)"/>
+<text x="65.0" y="128" text-anchor="middle" class="t t-m">①</text>
+<text x="195.0" y="128" text-anchor="middle" class="t t-m">②</text>
+<text x="325.0" y="128" text-anchor="middle" class="t t-m">③</text>
+<text x="455.0" y="128" text-anchor="middle" class="t t-m">④</text>
+<text x="585.0" y="128" text-anchor="middle" class="t t-m">⑤</text>
+<text x="715.0" y="128" text-anchor="middle" class="t t-m">⑥</text>
+<text x="845.0" y="128" text-anchor="middle" class="t t-m">⑦</text>
+<text x="6" y="168" text-anchor="start" class="t t-xs t-b t-m">LO QUE ESTA LÍNEA AGREGA A LA DE SITIOS ESTÁTICOS</text>
+<rect x="6" y="184" width="214" height="70" rx="10" class="c-enl"/>
+<text x="113.0" y="208.0" text-anchor="middle" class="t t-b k-enl">Contrato primero</text>
+<text x="113.0" y="223.0" text-anchor="middle" class="t t-s">API aprobada antes</text>
+<text x="113.0" y="238.0" text-anchor="middle" class="t t-s">del código</text>
+<rect x="232" y="184" width="214" height="70" rx="10" class="c-enl"/>
+<text x="339.0" y="208.0" text-anchor="middle" class="t t-b k-enl">Carril de migraciones</text>
+<text x="339.0" y="223.0" text-anchor="middle" class="t t-s">aditiva o destructiva,</text>
+<text x="339.0" y="238.0" text-anchor="middle" class="t t-s">siempre con copia</text>
+<rect x="458" y="184" width="214" height="70" rx="10" class="c-enl"/>
+<text x="565.0" y="208.0" text-anchor="middle" class="t t-b k-enl">Vista previa por PR</text>
+<text x="565.0" y="223.0" text-anchor="middle" class="t t-s">una base nueva</text>
+<text x="565.0" y="238.0" text-anchor="middle" class="t t-s">por cada cambio</text>
+<rect x="684" y="184" width="214" height="70" rx="10" class="c-enl"/>
+<text x="791.0" y="208.0" text-anchor="middle" class="t t-b k-enl">Bandera y gradual</text>
+<text x="791.0" y="223.0" text-anchor="middle" class="t t-s">10 %, 50 %, 100 %</text>
+<text x="791.0" y="238.0" text-anchor="middle" class="t t-s">y apagado</text>
+<rect x="6" y="280" width="20" height="14" rx="3" class="c-red"/>
+<text x="16.0" y="291.0" text-anchor="middle" class="t t-b k-red"></text>
+<text x="32" y="291" text-anchor="start" class="t t-s">agente de la fábrica</text>
+<rect x="190" y="280" width="20" height="14" rx="3" class="d-sis"/>
+<text x="200.0" y="291.0" text-anchor="middle" class="t t-b k-sis"></text>
+<text x="216" y="291" text-anchor="start" class="t t-s">persona</text>
+<rect x="300" y="280" width="20" height="14" rx="3" class="c-enl"/>
+<text x="310.0" y="291.0" text-anchor="middle" class="t t-b k-enl"></text>
+<text x="326" y="291" text-anchor="start" class="t t-s">pieza nueva de la línea</text>
+</svg></div><figcaption><b>La línea de producción <code>web-app</code> para la misión M-0101.</b> De izquierda a derecha, los agentes y lo que entrega cada uno: el analista de producto escribe la especificación; el arquitecto web fija el contrato de la API y el modelo de datos; el ingeniero de datos escribe la migración; el desarrollador de backend y el de frontend trabajan en paralelo desde el contrato; el revisor de calidad prueba todo. Las puertas con borde rojo son personas: Lucía aprueba el alcance y el contrato, y Damián revisa la migración si es destructiva. Abajo, lo que la línea agrega a la de sitios estáticos.</figcaption></figure></section>
+<section><h2>Agentes de arquitectura, backend y datos</h2><div class="prose"><p>La línea reutiliza <code>product-analyst</code>, <code>qa-reviewer</code> y <code>maintenance-analyst</code> del capítulo 12 y agrega cuatro agentes, todos en versión <code>0.1.0</code>, con los mismos límites de siempre (3 intentos, 900 segundos) y un presupuesto por misión más holgado:</p><div class="tbl"><table><thead><tr><th>Agente</th><th>Qué entrega</th><th>Permisos</th></tr></thead><tbody><tr><td><code>web-architect</code></td><td>El contrato de la API y el modelo de datos</td><td>lectura, escritura en <code>docs/</code> y en <code>contrato/</code></td></tr><tr><td><code>data-engineer</code></td><td>Migraciones y datos de prueba sintéticos</td><td>escritura en <code>migrations/</code>, ejecutar pruebas</td></tr><tr><td><code>backend-developer</code></td><td>El servicio, hasta que pasa el contrato</td><td>escritura en una rama aislada, ejecutar pruebas</td></tr><tr><td><code>frontend-developer</code></td><td>La interfaz, contra un servidor simulado del contrato</td><td>escritura en una rama aislada, ejecutar pruebas</td></tr></tbody></table></div><p>Los skills nuevos también van en <code>@0.1.0</code>: <code>db-migrations</code>, <code>fastify-service</code> y <code>auth-roles</code>. Reutiliza <code>api-contract</code> (que la línea de contenido introdujo en el capítulo 22) y los que ya existían (<code>git-workflow</code>, <code>testing</code>, <code>accessibility</code>). Cada skill trae casos de evaluación, igual que los de la línea estática. Nadie de esta lista puede aplicar una migración en producción ni leer un secreto de la aplicación: eso lo hacen servicios deterministas, como se verá más abajo.</p><p>La misión se pide así (el cuerpo de <code>POST /v1/products/citas-clinica/missions</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "type": "update",</span>
+<span class="ln">  "objective": "Cancelar con deshacer: el paciente cancela una cita y puede deshacerlo durante 10 minutos",</span>
+<span class="ln">  "acceptance": [</span>
+<span class="ln">    "Cancelar sin cargo hasta 24 h antes; después, la mitad del servicio",</span>
+<span class="ln">    "Deshacer dentro de 10 minutos restaura la cita",</span>
+<span class="ln">    "Ninguna cita existente se pierde al migrar"</span>
+<span class="ln">  ],</span>
+<span class="ln">  "environment": "staging",</span>
+<span class="ln">  "budgetUsd": 8,</span>
+<span class="ln">  "idempotencyKey": "citas-clinica-update-001"</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El presupuesto de 8 USD es <b>simulado</b>, mayor que los 5 USD de una misión de sitio porque intervienen más agentes. Lucía Paredes, dueña de producto de la clínica, aprueba el alcance antes de que nadie escriba código, como en el workflow Create del capítulo 13.</p></div></section>
+<section><h2>Contratos de API primero y pruebas de contrato</h2><div class="prose"><p>El error más caro de una línea full-stack es que el frontend y el backend se construyan «a ojo» y se encuentren al final. Para evitarlo, la fábrica pone el <b>contrato de la API</b> (<i>API contract</i>) como primer entregable técnico: la lista de rutas, de cuerpos, de respuestas y de errores, escrita <b>antes</b> del código. El formato estándar del mercado es <b>OpenAPI</b> (<i>OpenAPI Specification</i>, especificación abierta de APIs; el curso Backend y APIs lo explica en https://aaramirez.github.io/backend/15-openapi.html); en la práctica de este capítulo el contrato es un archivo de <b>JSON Schema</b> (<i>esquema JSON</i>, un formato para describir qué forma tiene un documento JSON) para no instalar nada más.</p><p>Con el contrato aprobado pasan tres cosas:</p><ol class="steps"><li><span>El <code>backend-developer</code> y el <code>frontend-developer</code> trabajan <b>a la vez</b>, cada uno contra el mismo documento. El de frontend usa un servidor simulado que responde lo que promete el contrato.</span></li><li><span>Las <b>pruebas de contrato</b> (<i>contract tests</i>) comparan cada respuesta real del servicio con el contrato: no solo «dio 200», también que lleven los campos, los tipos y los valores permitidos. Existen herramientas como Pact para contratos dirigidos por el consumidor; aquí basta con la idea.</span></li><li><span>El contrato es la <b>huella que Lucía aprueba</b>. Si más tarde el agente cambia una ruta, el digest ya no coincide y hace falta otra aprobación (el mismo mecanismo del capítulo 19).</span></li></ol></div><figure class="fig fig-esquema" id="23-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 330" style="min-width:720px" role="img" aria-label="El contrato de la API en el centro, con su digest aprobado: alimenta al servidor, que debe cumplirlo, al cliente, que lo usa como servidor simulado, y a la puerta de pruebas de contrato, que compara cada respuesta con él; si el servidor responde algo que el contrato no promete, la puerta se detiene antes del pull request">
+<defs><marker id="d232-m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d232-m-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d232-m-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker></defs>
+<rect x="320" y="120" width="220" height="84" rx="10" class="c-tra"/>
+<text x="430.0" y="151.0" text-anchor="middle" class="t t-b k-tra">contrato/citas.json</text>
+<text x="430.0" y="166.0" text-anchor="middle" class="t t-s t-mono">digest sha256:c41d9e07a2b5</text>
+<text x="430.0" y="181.0" text-anchor="middle" class="t t-s t-m">aprobado por Lucía</text>
+<rect x="30" y="30" width="210" height="64" rx="10" class="c-red"/>
+<text x="135.0" y="58.5" text-anchor="middle" class="t t-b k-red">Servidor (backend)</text>
+<text x="135.0" y="73.5" text-anchor="middle" class="t t-s">debe cumplir el contrato</text>
+<rect x="30" y="230" width="210" height="64" rx="10" class="c-red"/>
+<text x="135.0" y="258.5" text-anchor="middle" class="t t-b k-red">Cliente (frontend, app)</text>
+<text x="135.0" y="273.5" text-anchor="middle" class="t t-s">usa un servidor simulado</text>
+<rect x="620" y="120" width="210" height="84" rx="10" class="c-enl"/>
+<text x="725.0" y="151.0" text-anchor="middle" class="t t-b k-enl">Puerta de contrato</text>
+<text x="725.0" y="166.0" text-anchor="middle" class="t t-s">compara cada respuesta</text>
+<text x="725.0" y="181.0" text-anchor="middle" class="t t-s">con el contrato</text>
+<line x1="320" y1="140" x2="242" y2="70" style="stroke:var(--c-tra);stroke-width:1.8;fill:none" marker-end="url(#d232-m-tra)"/>
+<line x1="320" y1="184" x2="242" y2="255" style="stroke:var(--c-tra);stroke-width:1.8;fill:none" marker-end="url(#d232-m-tra)"/>
+<line x1="542" y1="162" x2="618" y2="162" style="stroke:var(--c-tra);stroke-width:1.8;fill:none" marker-end="url(#d232-m-tra)"/>
+<path d="M240 62 H 725 V 118" style="stroke:var(--c-red);stroke-width:1.5;fill:none;stroke-dasharray:4 4" marker-end="url(#d232-m-red)"/>
+<text x="480" y="56" text-anchor="middle" class="t t-s t-m">respuestas reales del servidor</text>
+<rect x="620" y="250" width="210" height="52" rx="10" class="d-sis"/>
+<text x="725.0" y="272.5" text-anchor="middle" class="t t-b k-sis">Si no coincide</text>
+<text x="725.0" y="287.5" text-anchor="middle" class="t t-s">no hay pull request</text>
+<line x1="725" y1="206" x2="725" y2="248" style="stroke:var(--d-sis);stroke-width:1.8;fill:none" marker-end="url(#d232-m-sis)"/>
+</svg></div><figcaption><b>El contrato en el centro.</b> El documento del contrato (con su digest aprobado) alimenta tres cosas a la vez: el servidor, que debe cumplirlo; el cliente, que lo usa como servidor simulado mientras tanto, y la puerta de pruebas de contrato, que compara cada respuesta con él. Si el servidor responde algo que el contrato no promete, la puerta se detiene antes del pull request.</figcaption></figure><div class="prose"><p>Las reglas de la clínica viajan dentro del contrato como códigos de error con nombre: <code>anticipacion-insuficiente</code> (reservar con menos de 2 horas), <code>ya-tiene-cita-ese-dia</code> (una cita por paciente por día) y <code>plazo-de-deshacer-vencido</code>. Un código con nombre es lo que le permite al frontend mostrar un mensaje útil, y a la prueba, verificar que la regla se cumple.</p></div></section>
+<section><h2>Migraciones de base de datos y datos de prueba</h2><div class="prose"><p>Una <b>migración</b> (<i>migration</i>) es un archivo versionado que cambia la forma de la base de datos: crear una tabla, agregar una columna. Vive en el repositorio del producto, en <code>migrations/</code>, numerada: <code>001_citas.sql</code>, <code>002_cancelar_con_deshacer.sql</code>. Cada base de datos recuerda cuáles ya aplicó. Los detalles de las migraciones y de los <b>ORM</b> (<i>Object-Relational Mapper</i>, mapeador objeto-relacional: la capa que traduce tablas a objetos del código) están en Backend y APIs: <a href="https://aaramirez.github.io/backend/09-persistencia.html" target="_blank" rel="noopener">su capítulo de persistencia</a>.</p><p>La migración de M-0101 es chica: dos columnas nuevas y un relleno para las filas viejas.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">ALTER TABLE citas ADD COLUMN cancelada_en TEXT;</span>
+<span class="ln">ALTER TABLE citas ADD COLUMN cargo_usd REAL NOT NULL DEFAULT 0;</span>
+<span class="ln">UPDATE citas SET cancelada_en = creada_en WHERE estado = 'cancelada';</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Aquí está el ángulo de la fábrica: <b>la migración es el artefacto más peligroso de la misión</b>, y por eso tiene su propio carril.</p><ul><li><b>La escribe <code>data-engineer</code> y la prueba otro.</b> <code>qa-reviewer</code> la ejecuta sobre una copia con datos de prueba y compara las filas antes y después: ninguna cita desaparece.</li><li><b>Se clasifica.</b> Agregar una columna con valor por defecto es <i>aditiva</i>: sigue la aprobación normal del release. Borrar o renombrar una columna, o cambiar un tipo, es <i>destructiva</i>: la política la detiene en <code>awaiting_approval</code> hasta que una persona la apruebe (aquí, Damián Sepúlveda).</li><li><b>Corre primero en staging y siempre con copia.</b> El <i>release engine</i> (motor de releases) toma una copia de seguridad antes de aplicarla en cualquier entorno con datos que importan.</li><li><b>Se aplica por un servicio, no por el agente.</b> El agente propone el archivo; un <i>worker</i> (proceso trabajador) de confianza lo ejecuta con credenciales que el agente nunca ve.</li></ul><p>Los <b>datos de prueba</b> (<i>test data</i>) son sintéticos y salen de un generador versionado: pacientes <code>P-0042</code>, <code>P-0107</code>, citas inventadas. La fábrica no copia datos de producción a staging ni a un entorno de vista previa. Es la misma frontera de privacidad que cualquier equipo debería respetar: las pruebas no necesitan personas reales.</p></div><div class="ml"><b>En la práctica</b><p>Un generador de datos de prueba tiene que ser <b>repetible</b>: con la misma semilla, las mismas filas. Así una prueba que falla hoy falla igual mañana, y el agente puede reproducir el problema. Un buen conjunto incluye los casos feos a propósito: un paciente con dos citas el mismo día en una base vieja, una cita cancelada hace 9 minutos y otra hace 11, una cita justo a las 24 horas.</p></div></section>
+<section><h2>Autenticación, roles y secretos de la aplicación</h2><div class="prose"><p>Una aplicación con datos de pacientes necesita saber <b>quién</b> llama (autenticación) y <b>qué</b> puede hacer (autorización). El diseño de la fábrica separa dos cosas que suelen mezclarse:</p><ul><li><b>Las identidades de la fábrica</b> (la persona que aprueba, el agente, el servicio) son las del capítulo 19.</li><li><b>Las identidades de la aplicación</b> (el paciente que cancela su cita) son parte del producto: las genera la línea <code>web-app</code> con el skill <code>auth-roles</code>, conectadas a un servicio de identidad por OpenID Connect (como <b>Keycloak</b>, un servicio de identidad de código abierto, que el capítulo 19 usa para la fábrica). La autenticación en sí está en <a href="https://aaramirez.github.io/backend/11-autenticacion.html" target="_blank" rel="noopener">su capítulo de autenticación</a>.</li></ul><p>Los roles de <code>citas-clinica</code> son tres: <code>paciente</code> (ve y cancela solo sus citas), <code>recepcion</code> (ve y modifica las de todos) y <code>admin</code> (configura servicios y horarios). La prueba que la fábrica exige para cada ruta es la que casi todos olvidan: <b>un paciente no puede cancelar la cita de otro</b>. Si <code>P-0042</code> intenta cancelar la cita de <code>P-0107</code>, la respuesta debe ser un 404 o un 403, nunca un 200. Es una prueba negativa, y entra en el conjunto fijo de la fábrica (capítulo 21).</p><p>Los <b>secretos de la aplicación</b> (la cadena de conexión a la base de datos, la clave de firma de sesiones) no están en el repositorio ni en el prompt de ningún agente. El agente escribe <code>process.env.DATABASE_URL</code>; el valor lo inyecta el servicio de despliegue desde el almacén de secretos al arrancar, distinto en cada entorno. Una prueba de la puerta de seguridad busca cadenas con forma de secreto en el diff y rechaza el cambio si encuentra una.</p></div></section>
+<section><h2>Entornos de vista previa por pull request</h2><div class="prose"><p>Un <b>entorno de vista previa</b> (<i>preview environment</i>) es una copia temporal de la aplicación entera, con su propia base de datos de prueba, que existe solo mientras vive un pull request. Para Lucía es lo más útil de toda la línea: en vez de leer un diff, abre una dirección y prueba la cancelación con sus manos.</p><p>El ciclo, para el pull request #17 de <code>citas-clinica</code>:</p><ol class="steps"><li><span>Al abrirse el PR, el worker construye el artefacto y levanta el servicio en un puerto local, por ejemplo <code>127.0.0.1:8117</code> (8100 más el número del PR).</span></li><li><span>Crea una base de datos nueva, aplica <b>todas</b> las migraciones desde cero (eso prueba que <code>001</code> y <code>002</code> funcionan juntas) y carga los datos de prueba.</span></li><li><span>Publica la dirección en el PR. Lucía la abre, prueba, y su aprobación queda atada al digest del artefacto que vio.</span></li><li><span>Al cerrarse el PR, el entorno y su base se destruyen. Un límite de vida (24 horas) evita que se acumulen los olvidados.</span></li></ol></div><figure class="fig fig-flujo" id="23-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:780px" role="img" aria-label="El ciclo de vida de un entorno de vista previa para el pull request 17: se abre el PR y se construye el artefacto, se crea una base nueva con las migraciones desde cero y datos sintéticos, Lucía prueba la dirección 127.0.0.1:8117 y aprueba el digest que vio, y al cerrar el PR todo se destruye; debajo, las reglas de seguridad: ningún dato real, ningún secreto de producción y vida máxima de 24 horas">
+<defs><marker id="d233-m-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<line x1="30" y1="76" x2="870" y2="76" class="ln"/>
+<rect x="8" y="30" width="202" height="92" rx="10" class="c-red"/>
+<text x="109.0" y="65.0" text-anchor="middle" class="t t-b k-red">1. Se abre el PR #17</text>
+<text x="109.0" y="80.0" text-anchor="middle" class="t t-s">construir el artefacto</text>
+<text x="109.0" y="95.0" text-anchor="middle" class="t t-s t-mono">sha256:5b21c8d4e7a0</text>
+<rect x="234" y="30" width="202" height="92" rx="10" class="c-enl"/>
+<text x="335.0" y="65.0" text-anchor="middle" class="t t-b k-enl">2. Nace la vista previa</text>
+<text x="335.0" y="80.0" text-anchor="middle" class="t t-s">base nueva + migraciones</text>
+<text x="335.0" y="95.0" text-anchor="middle" class="t t-s">desde cero + datos sintéticos</text>
+<rect x="460" y="30" width="202" height="92" rx="10" class="d-sis"/>
+<text x="561.0" y="65.0" text-anchor="middle" class="t t-b k-sis">3. Lucía prueba</text>
+<text x="561.0" y="80.0" text-anchor="middle" class="t t-s t-mono">127.0.0.1:8117</text>
+<text x="561.0" y="95.0" text-anchor="middle" class="t t-s">aprueba el digest que vio</text>
+<rect x="686" y="30" width="202" height="92" rx="10" class="caja"/>
+<text x="787.0" y="65.0" text-anchor="middle" class="t t-b">4. Se cierra el PR</text>
+<text x="787.0" y="80.0" text-anchor="middle" class="t t-s">se destruyen el servicio</text>
+<text x="787.0" y="95.0" text-anchor="middle" class="t t-s">y su base de datos</text>
+<line x1="211" y1="76" x2="232" y2="76" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d233-m-muted)"/>
+<line x1="437" y1="76" x2="458" y2="76" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d233-m-muted)"/>
+<line x1="663" y1="76" x2="684" y2="76" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d233-m-muted)"/>
+<text x="6" y="160" text-anchor="start" class="t t-xs t-b t-m">REGLAS QUE LO HACEN SEGURO</text>
+<rect x="8" y="176" width="212" height="76" rx="10" class="d-sis"/>
+<text x="114.0" y="203.0" text-anchor="middle" class="t t-b k-sis">Ningún dato real</text>
+<text x="114.0" y="218.0" text-anchor="middle" class="t t-s">solo pacientes sintéticos</text>
+<text x="114.0" y="233.0" text-anchor="middle" class="t t-s">P-0042, P-0107…</text>
+<rect x="232" y="176" width="212" height="76" rx="10" class="d-sis"/>
+<text x="338.0" y="203.0" text-anchor="middle" class="t t-b k-sis">Ningún secreto de producción</text>
+<text x="338.0" y="218.0" text-anchor="middle" class="t t-s">la vista previa usa</text>
+<text x="338.0" y="233.0" text-anchor="middle" class="t t-s">secretos propios</text>
+<rect x="456" y="176" width="212" height="76" rx="10" class="caja"/>
+<text x="562.0" y="203.0" text-anchor="middle" class="t t-b">Vida máxima de 24 horas</text>
+<text x="562.0" y="218.0" text-anchor="middle" class="t t-s">un límite evita los</text>
+<text x="562.0" y="233.0" text-anchor="middle" class="t t-s">entornos olvidados</text>
+<rect x="680" y="176" width="212" height="76" rx="10" class="caja"/>
+<text x="786.0" y="203.0" text-anchor="middle" class="t t-b">No es staging</text>
+<text x="786.0" y="218.0" text-anchor="middle" class="t t-s">no comparte base y</text>
+<text x="786.0" y="233.0" text-anchor="middle" class="t t-s">no se promueve a nada</text>
+<text x="450" y="290" text-anchor="middle" class="t t-s t-m">El costo de cada entorno entra a la cuenta de la misión (capítulo 20).</text>
+</svg></div><figcaption><b>El ciclo de vida de una vista previa.</b> Cuatro momentos sobre una línea de tiempo: se abre el PR y se construye el artefacto; se crea una base nueva con migraciones desde cero y datos sintéticos; Lucía prueba la dirección y aprueba el digest que vio; se cierra el PR y todo se destruye. Debajo, las reglas que lo hacen seguro: ningún dato real entra, ningún secreto de producción llega y la vida máxima es de 24 horas.</figcaption></figure><div class="prose"><p>Cuidado con dos cosas. Una vista previa <b>no es staging</b>: no comparte base con él y no se promueve a nada. Y consume recursos: el límite de entornos simultáneos y de vida es una política de <b>FinOps</b> (<i>Financial Operations</i>, gestión del costo de la nube), no un detalle (capítulo 20).</p></div></section>
+<section><h2>Banderas de funcionalidad con Unleash y despliegues graduales</h2><div class="prose"><p>Una <b>bandera de funcionalidad</b> (<i>feature flag</i>) es un interruptor en el código: la función nueva está desplegada, pero solo se enciende para quien la bandera decida. Separa dos cosas que antes iban juntas: <b>desplegar</b> (poner el código en producción) y <b>lanzar</b> (que los usuarios lo vean). Cómo funcionan las banderas y los canarios en general lo cuenta DevOps, en <a href="https://aaramirez.github.io/devops/06-entrega-continua.html" target="_blank" rel="noopener">su capítulo de entrega continua</a>. Aquí importa lo que agrega la fábrica.</p><p><b>Unleash</b> es un servicio de banderas de código abierto, uno de los ejemplos del mercado (otro camino es usar OpenFeature, el estándar abierto para la API de banderas, con el servicio que se prefiera). Sus <i>estrategias de activación</i> (<i>activation strategies</i>) incluyen el despliegue gradual por porcentaje, con una regla de <b>permanencia</b> (<i>stickiness</i>): el mismo paciente ve siempre lo mismo mientras el porcentaje no cambie, para que la pantalla no «parpadee» entre una visita y otra.</p><p>En la fábrica, la bandera es parte de la misión:</p><ul><li>La crea <code>backend-developer</code> junto con el código: <code>cancelar-con-deshacer</code>, con un <b>responsable</b> (Lucía) y una <b>fecha de vencimiento</b>, 30 de abril de 2027. Una bandera que no se retira se vuelve deuda técnica; el agente de mantenimiento (capítulo 18) abre una misión de limpieza cuando vence.</li><li><b>Cambiar la bandera en producción es una acción de producción.</b> Pasar de 10 % a 50 % lo hace el release engine con la aprobación que dice el plan, no el agente de desarrollo. Llevarla a 0 %, el apagado de emergencia, sí puede dispararse solo cuando el monitor lo pide.</li><li>El plan de la misión dice los escalones (10 %, 50 %, 100 %) y qué se mira en cada uno: la tasa de errores de las rutas de cancelación, medida por el monitor del capítulo 18.</li></ul><p>El segundo laboratorio de este capítulo muestra cómo cambia el daño de un defecto según el porcentaje y si hay un apagado automático.</p></div></section>
+<section><h2>Rollback con datos: cuando restaurar el código no basta</h2><div class="prose"><p>El capítulo 15 mostró el rollback de un sitio: cambiar un puntero a un release anterior. Con una base de datos, ese gesto no alcanza por una razón simple: <b>el release anterior no sabe de lo que pasó en la base desde entonces</b>.</p><p>Tomemos M-0101. El release <code>r-0002</code> aplica la migración <code>002</code>, que agrega dos columnas. Pasan veinte minutos y los pacientes hacen cancelaciones que guardan <code>cancelada_en</code> y <code>cargo_usd</code>. Aparece un defecto y la fábrica quiere volver a <code>r-0001</code>. ¿Qué pasa?</p><ul><li>Si la migración fue <b>aditiva</b> (el caso de M-0101), el código viejo simplemente ignora las columnas nuevas. Volver a <code>r-0001</code> por puntero funciona, no se pierde nada, y el registro del cargo queda en la base para cuando se vuelva a avanzar.</li><li>Si la migración hubiera sido <b>destructiva</b> (por ejemplo, borrar la columna <code>estado</code> y deducir la cancelación de <code>cancelada_en</code>), el código viejo se rompe: busca una columna que ya no existe. Y restaurar la copia de seguridad hace correr el código viejo, pero <b>borra todas las citas hechas desde la copia</b>.</li></ul><p>De ahí sale la disciplina que la fábrica impone, llamada <b>expandir y contraer</b> (<i>expand and contract</i>, también «cambio en paralelo», <i>parallel change</i>):</p><ol class="steps"><li><span><b>Expandir:</b> el release <code>r-0002</code> agrega lo nuevo <b>sin quitar nada</b>. Código viejo y nuevo conviven con la misma base.</span></li><li><span><b>Migrar los datos</b> y dejar que el código nuevo se use.</span></li><li><span><b>Contraer:</b> solo en un release posterior (<code>r-0003</code>, cuando <code>r-0002</code> lleva días estable), una migración retira lo viejo. Esa sí es destructiva y pide aprobación.</span></li></ol><p>Cada release registra, en su ficha, si se puede volver atrás con solo cambiar el código:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">release: r-0002</span>
+<span class="ln">product: citas-clinica</span>
+<span class="ln">artifact: sha256:5b21c8d4e7a0</span>
+<span class="ln">migration: 002_cancelar_con_deshacer</span>
+<span class="ln">migrationKind: additive</span>
+<span class="ln">rollbackByPointer: true</span>
+<span class="ln">backup: pre-r-0002 (2027-03-08T08:55:00-05:00)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-esquema" id="23-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 390" style="min-width:780px" role="img" aria-label="Expandir y contraer en tres releases: r-0001 tiene la columna estado; r-0002 agrega cancelada_en y cargo_usd sin quitar nada y se puede volver a r-0001 cambiando el puntero; r-0003, días después, retira lo viejo y ya no hay vuelta por puntero; una flecha marca el rollback seguro y otra el rollback con copia, que pierde las citas hechas desde la copia">
+<defs><marker id="d234-m-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d234-m-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d234-m-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker></defs>
+<rect x="20" y="30" width="260" height="30" rx="10" class="caja"/>
+<text x="150.0" y="49.0" text-anchor="middle" class="t t-b">r-0001</text>
+<rect x="20" y="66" width="260" height="96" rx="10" class="caja"/>
+<text x="150.0" y="103.0" text-anchor="middle" class="t t-b">la base de partida</text>
+<text x="150.0" y="118.0" text-anchor="middle" class="t t-s t-mono">estado</text>
+<text x="150.0" y="133.0" text-anchor="middle" class="t t-s">(activa | cancelada)</text>
+<rect x="320" y="30" width="260" height="30" rx="10" class="c-enl"/>
+<text x="450.0" y="49.0" text-anchor="middle" class="t t-b k-enl">r-0002 · EXPANDIR</text>
+<rect x="320" y="66" width="260" height="96" rx="10" class="c-enl"/>
+<text x="450.0" y="95.5" text-anchor="middle" class="t t-b k-enl">agrega, no quita</text>
+<text x="450.0" y="110.5" text-anchor="middle" class="t t-s t-mono">+ cancelada_en</text>
+<text x="450.0" y="125.5" text-anchor="middle" class="t t-s t-mono">+ cargo_usd</text>
+<text x="450.0" y="140.5" text-anchor="middle" class="t t-s t-mono">estado sigue ahí</text>
+<rect x="620" y="30" width="260" height="30" rx="10" class="d-sis"/>
+<text x="750.0" y="49.0" text-anchor="middle" class="t t-b k-sis">r-0003 · CONTRAER</text>
+<rect x="620" y="66" width="260" height="96" rx="10" class="d-sis"/>
+<text x="750.0" y="95.5" text-anchor="middle" class="t t-b k-sis">retira lo viejo</text>
+<text x="750.0" y="110.5" text-anchor="middle" class="t t-s t-mono">- estado</text>
+<text x="750.0" y="125.5" text-anchor="middle" class="t t-s">(deducido de cancelada_en)</text>
+<text x="750.0" y="140.5" text-anchor="middle" class="t t-s">migración destructiva</text>
+<line x1="282" y1="114" x2="318" y2="114" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d234-m-muted)"/>
+<line x1="582" y1="114" x2="618" y2="114" style="stroke:var(--muted);stroke-width:1.8;fill:none" marker-end="url(#d234-m-muted)"/>
+<path d="M450 168 V 215 H 150 V 170" style="stroke:var(--c-enl);stroke-width:2.2;fill:none" marker-end="url(#d234-m-enl)"/>
+<text x="300" y="232" text-anchor="middle" class="t t-s k-enl">r-0002 → r-0001: se cambia el puntero; el código viejo ignora las columnas nuevas</text>
+<rect x="20" y="252" width="260" height="56" rx="10" class="c-enl"/>
+<text x="150.0" y="276.5" text-anchor="middle" class="t t-b k-enl">Sin pérdida</text>
+<text x="150.0" y="291.5" text-anchor="middle" class="t t-s">rollback por puntero</text>
+<path d="M750 168 V 335 H 450 V 312" style="stroke:var(--d-sis);stroke-width:2.2;fill:none;stroke-dasharray:4 4" marker-end="url(#d234-m-sis)"/>
+<text x="450" y="352" text-anchor="middle" class="t t-s k-sis">r-0003 → antes: no hay vuelta por puntero (el código viejo busca la columna que ya no existe)</text>
+<rect x="320" y="252" width="260" height="56" rx="10" class="d-sis"/>
+<text x="450.0" y="276.5" text-anchor="middle" class="t t-b k-sis">Con copia de seguridad</text>
+<text x="450.0" y="291.5" text-anchor="middle" class="t t-s">se pierden las citas nuevas</text>
+<rect x="620" y="252" width="260" height="56" rx="10" class="caja"/>
+<text x="750.0" y="276.5" text-anchor="middle" class="t t-b">Siempre humano</text>
+<text x="750.0" y="291.5" text-anchor="middle" class="t t-s">y último recurso</text>
+<text x="450" y="374" text-anchor="middle" class="t t-s t-m">Entre r-0002 y r-0003 pasan días de uso estable.</text>
+</svg></div><figcaption><b>Expandir y contraer en tres releases.</b> Tres columnas, <code>r-0001</code>, <code>r-0002</code> y <code>r-0003</code>, con lo que cada una hace en la base: <code>r-0001</code> tiene la columna <code>estado</code>; <code>r-0002</code> agrega <code>cancelada_en</code> y <code>cargo_usd</code> sin quitar nada (en verde: se puede volver a <code>r-0001</code> cambiando el puntero); <code>r-0003</code>, días después, retira lo viejo (en rojo: ya no hay vuelta por puntero y se pide aprobación). Una flecha marca el rollback seguro; otra, el rollback con copia, que pierde las citas hechas desde la copia.</figcaption></figure><div class="prose"><p>La decisión de <b>restaurar datos</b> es siempre humana y de último recurso, porque cuesta información: el primer laboratorio muestra cuánto. Antes de restaurar, la fábrica prefiere un <b>arreglo hacia adelante</b> (<i>fix forward</i>): un release nuevo con la corrección, que conserva todo lo escrito.</p></div><figure class="fig fig-comparacion" id="23-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 300" style="min-width:720px" role="img" aria-label="Tres formas de recuperarse y qué cuesta cada una: volver por puntero es instantáneo y sin pérdida pero solo si la migración fue aditiva; restaurar la copia es rápido pero pierde las citas hechas desde la copia y exige una persona; corregir hacia adelante es lo más lento, no pierde nada y sirve en los dos casos">
+<defs></defs>
+<rect x="10" y="24" width="272" height="34" rx="10" class="c-enl"/>
+<text x="146.0" y="45.0" text-anchor="middle" class="t t-b k-enl">Volver por puntero</text>
+<text x="24" y="92" text-anchor="start" class="t t-s">Velocidad: segundos</text>
+<text x="24" y="122" text-anchor="start" class="t t-s">Pérdida: ninguna</text>
+<text x="24" y="152" text-anchor="start" class="t t-s">Sirve si: migración aditiva</text>
+<text x="24" y="182" text-anchor="start" class="t t-s">Autoriza: Lucía</text>
+<rect x="10" y="64" width="272" height="150" rx="10" class="c-enl" style="fill:none"/>
+<rect x="294" y="24" width="272" height="34" rx="10" class="d-sis"/>
+<text x="430.0" y="45.0" text-anchor="middle" class="t t-b k-sis">Restaurar la copia</text>
+<text x="308" y="92" text-anchor="start" class="t t-s">Velocidad: minutos</text>
+<text x="308" y="122" text-anchor="start" class="t t-s">Pérdida: lo escrito desde la copia</text>
+<text x="308" y="152" text-anchor="start" class="t t-s">Sirve en los dos casos</text>
+<text x="308" y="182" text-anchor="start" class="t t-s">Autoriza: Damián y Lucía</text>
+<rect x="294" y="64" width="272" height="150" rx="10" class="d-sis" style="fill:none"/>
+<rect x="578" y="24" width="272" height="34" rx="10" class="c-red"/>
+<text x="714.0" y="45.0" text-anchor="middle" class="t t-b k-red">Corregir hacia adelante</text>
+<text x="592" y="92" text-anchor="start" class="t t-s">Velocidad: la más lenta</text>
+<text x="592" y="122" text-anchor="start" class="t t-s">Pérdida: ninguna</text>
+<text x="592" y="152" text-anchor="start" class="t t-s">Sirve en los dos casos</text>
+<text x="592" y="182" text-anchor="start" class="t t-s">Autoriza: como un release</text>
+<rect x="578" y="64" width="272" height="150" rx="10" class="c-red" style="fill:none"/>
+<text x="430" y="250" text-anchor="middle" class="t t-s t-m">Orden de preferencia de la fábrica: puntero, después corregir hacia adelante, y la copia solo como último recurso.</text>
+</svg></div><figcaption><b>Tres formas de recuperarse y qué cuesta cada una.</b> Tres columnas: volver por puntero (instantáneo, sin pérdida, solo si la migración fue aditiva), restaurar la copia (rápido, pero se pierden las citas hechas desde la copia, y exige una persona) y corregir hacia adelante (el más lento, sin pérdida, sirve en los dos casos). Debajo de cada una, quién debe autorizarla.</figcaption></figure><div class="lab" id="23-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La línea full-stack: una misión con migración de base de datos; elige rollback de código o de datos y mira el resultado</h3></div><p class="hint">Elige el tipo de migración de M-0101, los minutos que pasaron desde que se aplicó y la acción de recuperación. Mira si el código vuelve a funcionar, cuántas citas se pierden y qué dice la política.</p><style>
+[id="23-lab-1"] .c23a-lienzo{overflow-x:auto;border-radius:8px}
+[id="23-lab-1"] .c23a-svg{min-width:560px;width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="23-lab-1"] .c23a-svg text{font:500 11px var(--f-display);fill:var(--muted)}
+[id="23-lab-1"] .c23a-svg text.b{font-weight:700;fill:var(--ink)}
+[id="23-lab-1"] .c23a-ficha{font:500 .8rem/1.5 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+[id="23-lab-1"] .ctl select{grid-column:1/-1}
+</style>
+<div class="ctls">
+  <label class="ctl">Tipo de migración de M-0101
+    <select id="c23a-tipo"><option value="aditiva">Aditiva: agrega 2 columnas</option><option value="destructiva">Destructiva: borra estado</option></select></label>
+  <label class="ctl">Minutos desde que se aplicó <output id="c23a-vmin"></output><input type="range" id="c23a-min" min="0" max="180" step="5" value="60"></label>
+  <label class="ctl">Acción de recuperación
+    <select id="c23a-acc"><option value="puntero">Volver a r-0001 cambiando el puntero</option><option value="copia">Restaurar la copia de seguridad</option><option value="adelante">Corregir hacia adelante (r-0003)</option></select></label>
+</div>
+<div class="c23a-ficha" id="c23a-ficha"></div>
+<div class="c23a-lienzo"><svg class="c23a-svg" id="c23a-svg" viewBox="0 0 620 200" role="img" aria-label="Línea de tiempo desde la copia de seguridad hasta ahora, con las citas escritas en ese tramo y el estado del código después de la acción elegida"></svg></div>
+<div class="readout texto" id="c23a-out" aria-live="polite"></div></div><div class="lab" id="23-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Enciende una bandera para el 10 %, 50 % y 100 % de los usuarios y mira los errores</h3></div><p class="hint">La bandera <code>cancelar-con-deshacer</code> tiene un defecto que falla en una parte de las cancelaciones. Elige el escalón y mira, hora por hora, cuántas sesiones de la app resultan afectadas con y sin apagado automático.</p><style>
+[id="23-lab-2"] .c23b-lienzo{overflow-x:auto;border-radius:8px}
+[id="23-lab-2"] .c23b-svg{min-width:560px;width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="23-lab-2"] .c23b-svg text{font:500 11px var(--f-display);fill:var(--muted)}
+[id="23-lab-2"] .c23b-svg text.b{font-weight:700;fill:var(--ink)}
+[id="23-lab-2"] .c23b-esc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 .86rem var(--f-display)}
+[id="23-lab-2"] .c23b-chk{display:flex;align-items:center;gap:6px;font:600 .86rem var(--f-display)}
+</style>
+<div class="c23b-esc" role="group" aria-label="Porcentaje de sesiones que ven la función">
+  <span>Escalón de la bandera:</span>
+  <div class="btns" id="c23b-esc"></div>
+</div>
+<div class="ctls">
+  <label class="ctl">Sesiones que fallan por el defecto <output id="c23b-vd"></output><input type="range" id="c23b-d" min="1" max="30" step="1" value="8"></label>
+  <label class="ctl">Apagar si los errores pasan de <output id="c23b-vu"></output><input type="range" id="c23b-u" min="1" max="20" step="1" value="5"></label>
+</div>
+<label class="c23b-chk"><input type="checkbox" id="c23b-auto" checked> Apagado automático (con al menos 20 intentos medidos)</label>
+<div class="c23b-lienzo"><svg class="c23b-svg" id="c23b-svg" viewBox="0 0 620 250" role="img" aria-label="Sesiones afectadas acumuladas durante la jornada de 08:00 a 17:00 para los escalones de 10, 50 y 100 por ciento; el escalón elegido va resaltado"></svg></div>
+<div class="readout texto" id="c23b-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Una API con Fastify y SQLite, su migración y una prueba de contrato</h3></div><p>Vas a construir <code>citas-clinica</code> en pequeño: la API de citas, dos migraciones y diez pruebas que comparan cada respuesta con el contrato. Solo usa la red para instalar Fastify, y no pide claves. Necesitas Node 22.13 o más nuevo (en esta práctica, la 24) porque usa <code>node:sqlite</code>, que viene incluido, y npm. Trabaja en <code>fabrica-practicas/cap23/</code> dentro de tu carpeta personal.</p><p>Crea la carpeta, entra a ella e instala Fastify:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>mkdir -p fabrica-practicas/cap23/migraciones</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fabrica-practicas/cap23</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npm init -y</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npm pkg set type=module</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>npm install fastify</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea <code>migraciones/001_citas.sql</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">CREATE TABLE citas (</span>
+<span class="ln">  id        INTEGER PRIMARY KEY AUTOINCREMENT,</span>
+<span class="ln">  paciente  TEXT NOT NULL,</span>
+<span class="ln">  servicio  TEXT NOT NULL,</span>
+<span class="ln">  inicio    TEXT NOT NULL,</span>
+<span class="ln">  dia       TEXT NOT NULL,</span>
+<span class="ln">  estado    TEXT NOT NULL DEFAULT 'activa' CHECK (estado IN ('activa', 'cancelada')),</span>
+<span class="ln">  creada_en TEXT NOT NULL</span>
+<span class="ln">);</span>
+<span class="ln">CREATE UNIQUE INDEX una_cita_por_dia ON citas (paciente, dia) WHERE estado = 'activa';</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea <code>migraciones/002_cancelar_con_deshacer.sql</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">ALTER TABLE citas ADD COLUMN cancelada_en TEXT;</span>
+<span class="ln">ALTER TABLE citas ADD COLUMN cargo_usd REAL NOT NULL DEFAULT 0;</span>
+<span class="ln">UPDATE citas SET cancelada_en = creada_en WHERE estado = 'cancelada';</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea <code>migrar.mjs</code>, que aplica en orden las migraciones que faltan:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// migrar.mjs: aplica en orden las migraciones que faltan y anota cuáles se aplicaron</span>
+<span class="ln">import { DatabaseSync } from 'node:sqlite';</span>
+<span class="ln">import { readdirSync, readFileSync } from 'node:fs';</span>
+<span class="ln">import { pathToFileURL } from 'node:url';</span>
+<span class="ln"></span>
+<span class="ln">const CARPETA = new URL('./migraciones/', import.meta.url);</span>
+<span class="ln"></span>
+<span class="ln">export function migrar(db, hasta = Infinity) {</span>
+<span class="ln">  db.exec('CREATE TABLE IF NOT EXISTS migraciones (version INTEGER PRIMARY KEY, nombre TEXT NOT NULL)');</span>
+<span class="ln">  const hechas = new Set(db.prepare('SELECT version FROM migraciones').all().map((f) =&gt; f.version));</span>
+<span class="ln">  const aplicadas = [];</span>
+<span class="ln">  for (const archivo of readdirSync(CARPETA).filter((f) =&gt; f.endsWith('.sql')).sort()) {</span>
+<span class="ln">    const version = parseInt(archivo, 10);</span>
+<span class="ln">    if (version &gt; hasta || hechas.has(version)) continue;</span>
+<span class="ln">    db.exec('BEGIN');</span>
+<span class="ln">    try {</span>
+<span class="ln">      db.exec(readFileSync(new URL(archivo, CARPETA), 'utf8'));</span>
+<span class="ln">      db.prepare('INSERT INTO migraciones (version, nombre) VALUES (?, ?)').run(version, archivo);</span>
+<span class="ln">      db.exec('COMMIT');</span>
+<span class="ln">    } catch (e) {</span>
+<span class="ln">      db.exec('ROLLBACK');</span>
+<span class="ln">      throw e;</span>
+<span class="ln">    }</span>
+<span class="ln">    aplicadas.push(archivo);</span>
+<span class="ln">  }</span>
+<span class="ln">  return aplicadas;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// Uso: node migrar.mjs [hasta]</span>
+<span class="ln">if (import.meta.url === pathToFileURL(process.argv[1]).href) {</span>
+<span class="ln">  const db = new DatabaseSync('citas.db');</span>
+<span class="ln">  const hasta = process.argv[2] ? Number(process.argv[2]) : Infinity;</span>
+<span class="ln">  console.log('aplicadas:', migrar(db, hasta).join(', ') || '(ninguna)');</span>
+<span class="ln">  console.log('columnas:', db.prepare('PRAGMA table_info(citas)').all().map((c) =&gt; c.name).join(', '));</span>
+<span class="ln">  console.log('filas:');</span>
+<span class="ln">  for (const f of db.prepare('SELECT * FROM citas ORDER BY id').all()) console.log(' ', JSON.stringify(f));</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 37 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea <code>contrato.mjs</code>, el contrato que se escribe antes que el servidor:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// contrato.mjs: el contrato de la API de citas, escrito antes que el código</span>
+<span class="ln">export const SERVICIOS = {</span>
+<span class="ln">  'consulta-general': { minutos: 30, precio: 25 },</span>
+<span class="ln">  control: { minutos: 15, precio: 15 },</span>
+<span class="ln">  vacunacion: { minutos: 15, precio: 10 },</span>
+<span class="ln">};</span>
+<span class="ln"></span>
+<span class="ln">const cita = {</span>
+<span class="ln">  type: 'object',</span>
+<span class="ln">  required: ['id', 'paciente', 'servicio', 'inicio', 'estado', 'cancelada_en', 'cargo_usd'],</span>
+<span class="ln">  properties: {</span>
+<span class="ln">    id: { type: 'integer' },</span>
+<span class="ln">    paciente: { type: 'string' },</span>
+<span class="ln">    servicio: { type: 'string', enum: Object.keys(SERVICIOS) },</span>
+<span class="ln">    inicio: { type: 'string' },</span>
+<span class="ln">    estado: { type: 'string', enum: ['activa', 'cancelada'] },</span>
+<span class="ln">    cancelada_en: { type: ['string', 'null'] },</span>
+<span class="ln">    cargo_usd: { type: 'number' },</span>
+<span class="ln">  },</span>
+<span class="ln">};</span>
+<span class="ln">const error = {</span>
+<span class="ln">  type: 'object',</span>
+<span class="ln">  required: ['error'],</span>
+<span class="ln">  properties: {</span>
+<span class="ln">    error: {</span>
+<span class="ln">      type: 'object',</span>
+<span class="ln">      required: ['codigo', 'mensaje'],</span>
+<span class="ln">      properties: { codigo: { type: 'string' }, mensaje: { type: 'string' } },</span>
+<span class="ln">    },</span>
+<span class="ln">  },</span>
+<span class="ln">};</span>
+<span class="ln"></span>
+<span class="ln">export const contrato = {</span>
+<span class="ln">  'POST /citas': {</span>
+<span class="ln">    cuerpo: {</span>
+<span class="ln">      type: 'object',</span>
+<span class="ln">      required: ['paciente', 'servicio', 'inicio'],</span>
+<span class="ln">      additionalProperties: false,</span>
+<span class="ln">      properties: {</span>
+<span class="ln">        paciente: { type: 'string', pattern: '^P-[0-9]+$' },</span>
+<span class="ln">        servicio: { type: 'string', enum: Object.keys(SERVICIOS) },</span>
+<span class="ln">        inicio: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00-05:00$' },</span>
+<span class="ln">      },</span>
+<span class="ln">    },</span>
+<span class="ln">    respuestas: { 201: cita, 400: error, 409: error, 422: error },</span>
+<span class="ln">  },</span>
+<span class="ln">  'GET /citas/:id': { respuestas: { 200: cita, 404: error } },</span>
+<span class="ln">  'POST /citas/:id/cancelaciones': { respuestas: { 200: cita, 404: error, 409: error } },</span>
+<span class="ln">  'DELETE /citas/:id/cancelaciones/actual': { respuestas: { 200: cita, 404: error, 409: error } },</span>
+<span class="ln">};</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 50 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea <code>servidor.mjs</code>, que cumple el contrato y aplica las reglas de la clínica:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// servidor.mjs: la API de citas de Clínica Ejemplo (Fastify + SQLite)</span>
+<span class="ln">import Fastify from 'fastify';</span>
+<span class="ln">import { DatabaseSync } from 'node:sqlite';</span>
+<span class="ln">import { pathToFileURL } from 'node:url';</span>
+<span class="ln">import { contrato, SERVICIOS } from './contrato.mjs';</span>
+<span class="ln"></span>
+<span class="ln">const HORA = 3_600_000;</span>
+<span class="ln">const PLAZO_DESHACER = 10 * 60_000; // 10 minutos</span>
+<span class="ln"></span>
+<span class="ln">export function crearServidor(db, { ahora = () =&gt; new Date() } = {}) {</span>
+<span class="ln">  const app = Fastify();</span>
+<span class="ln">  const falla = (reply, estado, codigo, mensaje) =&gt; reply.code(estado).send({ error: { codigo, mensaje } });</span>
+<span class="ln">  const buscar = (id) =&gt; db.prepare('SELECT * FROM citas WHERE id = ?').get(id);</span>
+<span class="ln">  const otraActiva = (c) =&gt;</span>
+<span class="ln">    db.prepare("SELECT id FROM citas WHERE paciente = ? AND dia = ? AND estado = 'activa' AND id != ?").get(c.paciente, c.dia, c.id ?? 0);</span>
+<span class="ln"></span>
+<span class="ln">  app.setErrorHandler((err, _req, reply) =&gt;</span>
+<span class="ln">    err.validation ? falla(reply, 400, 'solicitud-invalida', err.message) : falla(reply, 500, 'error-interno', 'Algo salió mal'));</span>
+<span class="ln"></span>
+<span class="ln">  const ruta = (clave) =&gt; {</span>
+<span class="ln">    const c = contrato[clave];</span>
+<span class="ln">    return { schema: { ...(c.cuerpo ? { body: c.cuerpo } : {}), response: c.respuestas } };</span>
+<span class="ln">  };</span>
+<span class="ln"></span>
+<span class="ln">  app.post('/citas', ruta('POST /citas'), (req, reply) =&gt; {</span>
+<span class="ln">    const { paciente, servicio, inicio } = req.body;</span>
+<span class="ln">    if (new Date(inicio) - ahora() &lt; 2 * HORA) return falla(reply, 422, 'anticipacion-insuficiente', 'Se reserva con al menos 2 horas de anticipación');</span>
+<span class="ln">    const dia = inicio.slice(0, 10);</span>
+<span class="ln">    if (otraActiva({ paciente, dia })) return falla(reply, 409, 'ya-tiene-cita-ese-dia', 'El paciente ya tiene una cita ese día');</span>
+<span class="ln">    const r = db.prepare('INSERT INTO citas (paciente, servicio, inicio, dia, creada_en) VALUES (?, ?, ?, ?, ?)')</span>
+<span class="ln">      .run(paciente, servicio, inicio, dia, ahora().toISOString());</span>
+<span class="ln">    return reply.code(201).send(buscar(Number(r.lastInsertRowid)));</span>
+<span class="ln">  });</span>
+<span class="ln"></span>
+<span class="ln">  app.get('/citas/:id', ruta('GET /citas/:id'), (req, reply) =&gt; {</span>
+<span class="ln">    const c = buscar(Number(req.params.id));</span>
+<span class="ln">    return c ? c : falla(reply, 404, 'cita-no-encontrada', 'No existe esa cita');</span>
+<span class="ln">  });</span>
+<span class="ln"></span>
+<span class="ln">  app.post('/citas/:id/cancelaciones', ruta('POST /citas/:id/cancelaciones'), (req, reply) =&gt; {</span>
+<span class="ln">    const c = buscar(Number(req.params.id));</span>
+<span class="ln">    if (!c) return falla(reply, 404, 'cita-no-encontrada', 'No existe esa cita');</span>
+<span class="ln">    if (c.estado !== 'activa') return falla(reply, 409, 'cita-no-activa', 'La cita ya está cancelada');</span>
+<span class="ln">    const horas = (new Date(c.inicio) - ahora()) / HORA;</span>
+<span class="ln">    if (horas &lt;= 0) return falla(reply, 409, 'cita-pasada', 'La cita ya pasó');</span>
+<span class="ln">    const cargo = horas &gt;= 24 ? 0 : SERVICIOS[c.servicio].precio / 2; // sin cargo hasta 24 h antes; después, la mitad</span>
+<span class="ln">    db.prepare("UPDATE citas SET estado = 'cancelada', cancelada_en = ?, cargo_usd = ? WHERE id = ?").run(ahora().toISOString(), cargo, c.id);</span>
+<span class="ln">    return buscar(c.id);</span>
+<span class="ln">  });</span>
+<span class="ln"></span>
+<span class="ln">  app.delete('/citas/:id/cancelaciones/actual', ruta('DELETE /citas/:id/cancelaciones/actual'), (req, reply) =&gt; {</span>
+<span class="ln">    const c = buscar(Number(req.params.id));</span>
+<span class="ln">    if (!c) return falla(reply, 404, 'cita-no-encontrada', 'No existe esa cita');</span>
+<span class="ln">    if (c.estado !== 'cancelada') return falla(reply, 409, 'sin-cancelacion', 'La cita no está cancelada');</span>
+<span class="ln">    if (ahora() - new Date(c.cancelada_en) &gt; PLAZO_DESHACER) return falla(reply, 409, 'plazo-de-deshacer-vencido', 'Solo se deshace dentro de los 10 minutos');</span>
+<span class="ln">    if (otraActiva(c)) return falla(reply, 409, 'ya-tiene-cita-ese-dia', 'El paciente ya reservó otra cita ese día');</span>
+<span class="ln">    db.prepare("UPDATE citas SET estado = 'activa', cancelada_en = NULL, cargo_usd = 0 WHERE id = ?").run(c.id);</span>
+<span class="ln">    return buscar(c.id);</span>
+<span class="ln">  });</span>
+<span class="ln"></span>
+<span class="ln">  return app;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// Uso: node servidor.mjs   (escucha en 127.0.0.1:8091)</span>
+<span class="ln">if (import.meta.url === pathToFileURL(process.argv[1]).href) {</span>
+<span class="ln">  const app = crearServidor(new DatabaseSync('citas.db'));</span>
+<span class="ln">  await app.listen({ host: '127.0.0.1', port: 8091 });</span>
+<span class="ln">  console.log('citas-clinica escucha en http://127.0.0.1:8091');</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 69 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crea <code>contrato.test.mjs</code>, las pruebas de contrato. Cada llamada comprueba que el estado esté declarado en el contrato y que el cuerpo lo cumpla:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// contrato.test.mjs: cada respuesta se compara con el contrato y se prueban las reglas de la clínica</span>
+<span class="ln">import test from 'node:test';</span>
+<span class="ln">import assert from 'node:assert/strict';</span>
+<span class="ln">import { DatabaseSync } from 'node:sqlite';</span>
+<span class="ln">import { migrar } from './migrar.mjs';</span>
+<span class="ln">import { crearServidor } from './servidor.mjs';</span>
+<span class="ln">import { contrato } from './contrato.mjs';</span>
+<span class="ln"></span>
+<span class="ln">const reloj = { ahora: new Date('2027-03-08T09:00:00-05:00') }; // lunes, hora de Quito</span>
+<span class="ln"></span>
+<span class="ln">function nuevoServidor() {</span>
+<span class="ln">  const db = new DatabaseSync(':memory:');</span>
+<span class="ln">  migrar(db);</span>
+<span class="ln">  reloj.ahora = new Date('2027-03-08T09:00:00-05:00');</span>
+<span class="ln">  return crearServidor(db, { ahora: () =&gt; reloj.ahora });</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// Devuelve los problemas de un valor frente a un esquema (tipo, enum y campos obligatorios)</span>
+<span class="ln">function problemas(esquema, valor, donde = 'respuesta') {</span>
+<span class="ln">  const tipos = [].concat(esquema.type);</span>
+<span class="ln">  const real = valor === null ? 'null' : Number.isInteger(valor) ? 'integer' : typeof valor;</span>
+<span class="ln">  if (!tipos.includes(real) &amp;&amp; !(real === 'integer' &amp;&amp; tipos.includes('number'))) return [`${donde}: se esperaba ${tipos}, llegó ${real}`];</span>
+<span class="ln">  if (esquema.enum &amp;&amp; !esquema.enum.includes(valor)) return [`${donde}: «${valor}» no está en ${esquema.enum}`];</span>
+<span class="ln">  if (real !== 'object') return [];</span>
+<span class="ln">  const lista = (esquema.required ?? []).filter((k) =&gt; !(k in valor)).map((k) =&gt; `${donde}.${k}: falta`);</span>
+<span class="ln">  for (const [k, sub] of Object.entries(esquema.properties ?? {})) if (k in valor) lista.push(...problemas(sub, valor[k], `${donde}.${k}`));</span>
+<span class="ln">  return lista;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">async function llamar(app, clave, url, payload) {</span>
+<span class="ln">  const [metodo] = clave.split(' ');</span>
+<span class="ln">  const r = await app.inject({ method: metodo, url, payload });</span>
+<span class="ln">  const esquema = contrato[clave].respuestas[r.statusCode];</span>
+<span class="ln">  assert.ok(esquema, `${clave} respondió ${r.statusCode}, que el contrato no declara`);</span>
+<span class="ln">  assert.deepEqual(problemas(esquema, r.json()), [], `${clave} no cumple el contrato`);</span>
+<span class="ln">  return { estado: r.statusCode, cuerpo: r.json() };</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">const reservar = (app, inicio, paciente = 'P-0042', servicio = 'consulta-general') =&gt;</span>
+<span class="ln">  llamar(app, 'POST /citas', '/citas', { paciente, servicio, inicio });</span>
+<span class="ln"></span>
+<span class="ln">test('reserva con 3 horas de anticipación', async () =&gt; {</span>
+<span class="ln">  const r = await reservar(nuevoServidor(), '2027-03-08T12:00:00-05:00');</span>
+<span class="ln">  assert.equal(r.estado, 201);</span>
+<span class="ln">  assert.equal(r.cuerpo.estado, 'activa');</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">test('rechaza con 1 hora de anticipación', async () =&gt; {</span>
+<span class="ln">  const r = await reservar(nuevoServidor(), '2027-03-08T10:00:00-05:00');</span>
+<span class="ln">  assert.equal(r.estado, 422);</span>
+<span class="ln">  assert.equal(r.cuerpo.error.codigo, 'anticipacion-insuficiente');</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">test('una cita por paciente por día', async () =&gt; {</span>
+<span class="ln">  const app = nuevoServidor();</span>
+<span class="ln">  await reservar(app, '2027-03-09T10:00:00-05:00');</span>
+<span class="ln">  const r = await reservar(app, '2027-03-09T15:00:00-05:00');</span>
+<span class="ln">  assert.equal(r.estado, 409);</span>
+<span class="ln">  assert.equal(r.cuerpo.error.codigo, 'ya-tiene-cita-ese-dia');</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">test('un cuerpo inválido da 400 con el sobre de error', async () =&gt; {</span>
+<span class="ln">  const r = await reservar(nuevoServidor(), '2027-03-09T10:00:00-05:00', 'P-0042', 'cirugia');</span>
+<span class="ln">  assert.equal(r.estado, 400);</span>
+<span class="ln">  assert.equal(r.cuerpo.error.codigo, 'solicitud-invalida');</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">test('cancelar con más de 24 horas no cobra', async () =&gt; {</span>
+<span class="ln">  const app = nuevoServidor();</span>
+<span class="ln">  const { cuerpo } = await reservar(app, '2027-03-10T10:00:00-05:00');</span>
+<span class="ln">  const r = await llamar(app, 'POST /citas/:id/cancelaciones', `/citas/${cuerpo.id}/cancelaciones`);</span>
+<span class="ln">  assert.equal(r.estado, 200);</span>
+<span class="ln">  assert.equal(r.cuerpo.estado, 'cancelada');</span>
+<span class="ln">  assert.equal(r.cuerpo.cargo_usd, 0);</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">test('cancelar con menos de 24 horas cobra la mitad del servicio', async () =&gt; {</span>
+<span class="ln">  const app = nuevoServidor();</span>
+<span class="ln">  const { cuerpo } = await reservar(app, '2027-03-08T20:00:00-05:00');</span>
+<span class="ln">  const r = await llamar(app, 'POST /citas/:id/cancelaciones', `/citas/${cuerpo.id}/cancelaciones`);</span>
+<span class="ln">  assert.equal(r.cuerpo.cargo_usd, 12.5);</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">test('deshacer dentro de 10 minutos restaura la cita y quita el cargo', async () =&gt; {</span>
+<span class="ln">  const app = nuevoServidor();</span>
+<span class="ln">  const { cuerpo } = await reservar(app, '2027-03-08T20:00:00-05:00');</span>
+<span class="ln">  await llamar(app, 'POST /citas/:id/cancelaciones', `/citas/${cuerpo.id}/cancelaciones`);</span>
+<span class="ln">  reloj.ahora = new Date('2027-03-08T09:08:00-05:00');</span>
+<span class="ln">  const r = await llamar(app, 'DELETE /citas/:id/cancelaciones/actual', `/citas/${cuerpo.id}/cancelaciones/actual`);</span>
+<span class="ln">  assert.equal(r.estado, 200);</span>
+<span class="ln">  assert.equal(r.cuerpo.estado, 'activa');</span>
+<span class="ln">  assert.equal(r.cuerpo.cancelada_en, null);</span>
+<span class="ln">  assert.equal(r.cuerpo.cargo_usd, 0);</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">test('deshacer después de 10 minutos ya no se puede', async () =&gt; {</span>
+<span class="ln">  const app = nuevoServidor();</span>
+<span class="ln">  const { cuerpo } = await reservar(app, '2027-03-09T10:00:00-05:00');</span>
+<span class="ln">  await llamar(app, 'POST /citas/:id/cancelaciones', `/citas/${cuerpo.id}/cancelaciones`);</span>
+<span class="ln">  reloj.ahora = new Date('2027-03-08T09:11:00-05:00');</span>
+<span class="ln">  const r = await llamar(app, 'DELETE /citas/:id/cancelaciones/actual', `/citas/${cuerpo.id}/cancelaciones/actual`);</span>
+<span class="ln">  assert.equal(r.estado, 409);</span>
+<span class="ln">  assert.equal(r.cuerpo.error.codigo, 'plazo-de-deshacer-vencido');</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">test('no se deshace si el paciente ya reservó otra cita ese día', async () =&gt; {</span>
+<span class="ln">  const app = nuevoServidor();</span>
+<span class="ln">  const { cuerpo } = await reservar(app, '2027-03-09T10:00:00-05:00');</span>
+<span class="ln">  await llamar(app, 'POST /citas/:id/cancelaciones', `/citas/${cuerpo.id}/cancelaciones`);</span>
+<span class="ln">  await reservar(app, '2027-03-09T15:00:00-05:00');</span>
+<span class="ln">  const r = await llamar(app, 'DELETE /citas/:id/cancelaciones/actual', `/citas/${cuerpo.id}/cancelaciones/actual`);</span>
+<span class="ln">  assert.equal(r.estado, 409);</span>
+<span class="ln">  assert.equal(r.cuerpo.error.codigo, 'ya-tiene-cita-ese-dia');</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">test('una cita que no existe da 404', async () =&gt; {</span>
+<span class="ln">  const r = await llamar(nuevoServidor(), 'GET /citas/:id', '/citas/999');</span>
+<span class="ln">  assert.equal(r.estado, 404);</span>
+<span class="ln">});</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 119 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Corre las pruebas:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>node --test</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Ahora mira la migración sobre una base con datos viejos. Crea <code>sembrar.mjs</code>, que guarda dos citas de la versión anterior:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// sembrar.mjs: dos citas de la versión anterior de la base (antes de la migración 002)</span>
+<span class="ln">import { DatabaseSync } from 'node:sqlite';</span>
+<span class="ln">const db = new DatabaseSync('citas.db');</span>
+<span class="ln">const f = db.prepare('INSERT INTO citas (paciente, servicio, inicio, dia, estado, creada_en) VALUES (?, ?, ?, ?, ?, ?)');</span>
+<span class="ln">f.run('P-0042', 'consulta-general', '2027-03-09T10:00:00-05:00', '2027-03-09', 'activa', '2027-03-05T15:20:00Z');</span>
+<span class="ln">f.run('P-0107', 'vacunacion', '2027-03-09T11:00:00-05:00', '2027-03-09', 'cancelada', '2027-03-05T16:45:00Z');</span>
+<span class="ln">console.log('sembradas 2 citas');</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Aplica solo la primera migración, siembra las filas y aplica la segunda:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>node migrar.mjs 1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>node sembrar.mjs</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>node migrar.mjs</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En las pruebas, mira que cada respuesta pasó por <code>llamar</code>, que verifica el estado y el cuerpo contra el contrato.</span></li><li><span>En <code>servidor.mjs</code>, cambia <code>precio / 2</code> por <code>precio / 3</code> y vuelve a correr <code>node --test</code>: la prueba del cobro debe fallar. Devuélvelo.</span></li><li><span>En <code>contrato.mjs</code>, quita <code>'cancelada'</code> de la lista <code>enum</code> de <code>estado</code> y corre las pruebas: ¿cuáles fallan y qué dice el mensaje? Devuélvelo.</span></li><li><span>En la salida de la tercera orden, mira la fila de <code>P-0107</code>: la migración rellenó <code>cancelada_en</code> con la fecha de creación. Corre <code>node migrar.mjs</code> otra vez y comprueba que ahora dice <code>(ninguna)</code>.</span></li><li><span>Opcional: arranca <code>node servidor.mjs</code> y abre <code>http://127.0.0.1:8091/citas/1</code> en el navegador. Detén el servidor con Ctrl+C.</span></li></ol><p><b>Qué observar:</b> la prueba de contrato no pregunta «¿funcionó?», pregunta «¿respondió lo que prometió?»: un campo que falta, un tipo equivocado o un valor fuera de la lista rompen la prueba aunque el estado sea correcto. La migración es repetible (la segunda vez no hace nada) y las filas viejas sobreviven con valores razonables en las columnas nuevas. Si Node avisa que <code>SQLite</code> es experimental, es normal en algunas versiones.</p></div><div class="caso"><b>Un caso real</b><p>Un patrón que se repite en equipos de producto: una versión nueva rompe algo, alguien decide «volver al respaldo de esta mañana» y el servicio vuelve a funcionar, pero las reservas, los pagos o los registros de las últimas horas desaparecen. Nadie lo había calculado porque el plan de reversión decía «restaurar la versión anterior». Los equipos que lo evitan hacen dos cosas: diseñan cada cambio de base para que la versión anterior siga funcionando, y escriben en la ficha del release si hay vuelta por puntero o no.</p></div><div class="prose"><p>Con esto la línea full-stack tiene lo que le faltaba a la de sitios: contrato antes del código, migraciones con su propio carril, un lugar donde probar cada cambio y una recuperación que respeta los datos. Falta ver cómo la fábrica llega a un teléfono, que agrega una puerta más: la tienda de aplicaciones.</p><p><b>Contratos primero y entornos de vista previa por cambio.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué la fábrica pide el contrato de la API antes de escribir el servicio?</summary><p>Porque el backend y el frontend pueden trabajar a la vez contra el mismo documento, y porque las pruebas de contrato comparan cada respuesta real con lo que el contrato promete. El digest del contrato también es lo que aprueba la persona.</p></details><details><summary>¿Qué diferencia hay entre una migración aditiva y una destructiva, y qué hace la política con cada una?</summary><p>La aditiva agrega sin quitar (una columna con valor por defecto) y sigue el flujo normal. La destructiva borra, renombra o cambia un tipo, y se detiene hasta que una persona la apruebe.</p></details><details><summary>¿Por qué un rollback por puntero funciona con la migración de M-0101 pero no con una que borre la columna <code>estado</code>?</summary><p>Porque el código viejo ignora las columnas nuevas, pero se rompe si le quitan una que usa. Con una migración destructiva hay que restaurar datos (y se pierde lo escrito después de la copia) o corregir hacia adelante.</p></details><details><summary>¿Para qué sirve la bandera <code>cancelar-con-deshacer</code> si el código ya está desplegado?</summary><p>Para separar desplegar de lanzar: el código está en producción, pero solo lo ven el porcentaje de pacientes que la bandera decide, y se puede apagar sin un despliegue.</p></details><details><summary>¿Por qué una vista previa nunca usa datos reales ni secretos de producción?</summary><p>Porque es un entorno temporal y barato de crear, con controles más flojos que producción. Se llena con datos sintéticos y con secretos propios para que nada sensible quede ahí.</p></details><details><summary>¿Qué prueba negativa exige la fábrica para cada ruta con datos de pacientes?</summary><p>Que un paciente no pueda ver ni cancelar la cita de otro: debe responder 403 o 404, nunca 200.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué son los contratos dirigidos por el consumidor (<i>consumer-driven contracts</i>) y en qué se diferencian de escribir el contrato primero en OpenAPI?<small>Pista: busca «consumer-driven contract testing Pact».</small></li><li>¿Qué es OpenID Connect y cómo se relaciona con OAuth 2.0?<small>Pista: busca «OpenID Connect vs OAuth 2.0».</small></li><li>¿Qué problema de dependencia de un proveedor resuelve OpenFeature y qué es un <i>provider</i>?<small>Pista: busca «OpenFeature provider».</small></li><li>¿Qué es un <i>connection pool</i> y por qué una vista previa por pull request puede agotar las conexiones de una base compartida?</li><li>¿Cómo funcionan las copias de seguridad continuas de PostgreSQL con archivado de WAL y qué es la recuperación a un punto en el tiempo?<small>Pista: busca «PostgreSQL point-in-time recovery».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://martinfowler.com/bliki/ParallelChange.html" target="_blank" rel="noopener">Parallel Change (expandir y contraer) <small>lectura, en inglés</small></a><a class="vid" href="https://martinfowler.com/articles/evodb.html" target="_blank" rel="noopener">Evolutionary Database Design <small>artículo, en inglés</small></a><a class="vid" href="https://fastify.dev/docs/latest/" target="_blank" rel="noopener">Documentación de Fastify <small>documentación, en inglés</small></a><a class="vid" href="https://nodejs.org/api/sqlite.html" target="_blank" rel="noopener">Módulo node:sqlite <small>documentación, en inglés</small></a><a class="vid" href="https://docs.getunleash.io/" target="_blank" rel="noopener">Documentación de Unleash <small>documentación, en inglés</small></a><a class="vid" href="https://docs.pact.io/" target="_blank" rel="noopener">Documentación de Pact <small>documentación, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const RITMO=5,CANC=0.8; // citas nuevas por hora y cancelaciones por hora (simulado, de unas 900 citas al mes)
+  const f1=v=>v.toFixed(1).replace('.',',');
+  function pintar(){
+    const tipo=$('#c23a-tipo').value,min=+$('#c23a-min').value,acc=$('#c23a-acc').value;
+    $('#c23a-vmin').textContent=min+' min';
+    const citas=Math.round(min/60*RITMO),canc=Math.round(min/60*CANC),escritos=citas+canc;
+    const adit=tipo==='aditiva';
+    $('#c23a-ficha').textContent='release: r-0002\nmigration: 002_cancelar_con_deshacer\nmigrationKind: '+(adit?'additive':'destructive')+'\nrollbackByPointer: '+(adit?'true':'false')+'\nbackup: pre-r-0002 (08:55)';
+    // resultado
+    let ok,perdidas=0,tiempo,quien,msg,codigo;
+    if(acc==='puntero'){
+      if(adit){ok=true;tiempo='5 segundos';quien='Lucía autoriza el rollback';codigo='r-0001 funciona: ignora las columnas nuevas';msg='El código viejo no usa cancelada_en ni cargo_usd, así que sigue andando. Los datos nuevos quedan guardados para cuando se vuelva a avanzar. La función «Deshacer» desaparece de la pantalla mientras tanto.';}
+      else{ok=false;tiempo='—';quien='El release engine rechaza la orden';codigo='r-0001 se rompería: busca la columna estado';msg='La ficha del release dice rollbackByPointer: false. El motor no cambia el puntero porque el código viejo falla en todas las rutas de citas. Hay que elegir entre restaurar la copia o corregir hacia adelante.';}
+    }else if(acc==='copia'){
+      ok=true;perdidas=escritos;tiempo='15 min (simulado)';quien='Damián y Lucía autorizan';codigo='r-0001 funciona sobre la base restaurada';
+      msg=adit?'Funciona, pero era innecesario: con una migración aditiva bastaba el puntero. Se borra lo escrito desde las 08:55.':'Es la única forma de volver al código viejo con esta migración, y cuesta todo lo escrito desde la copia de las 08:55.';
+    }else{
+      ok=true;tiempo='25 min (simulado)';quien='Se publica como un release más, con sus puertas';codigo='r-0003 corrige y mantiene los datos';
+      msg='Nada se pierde y sirve con los dos tipos de migración. Es el camino más lento: el defecto sigue visible hasta que r-0003 pasa sus puertas, y por eso se combina con apagar la bandera.';
+    }
+    // dibujo
+    const X0=40,X1=590,xm=m=>X0+(X1-X0)*m/180;
+    let s=`<text x="${X0}" y="20" class="b">Datos escritos desde la copia de seguridad (08:55)</text>`;
+    s+=`<line x1="${X0}" y1="66" x2="${X1}" y2="66" style="stroke:var(--line);stroke-width:2"/>`;
+    for(let m=0;m<=180;m+=30)s+=`<line x1="${xm(m)}" y1="62" x2="${xm(m)}" y2="70" style="stroke:var(--muted)"/><text x="${xm(m)}" y="84" text-anchor="middle">${m} min</text>`;
+    s+=`<rect x="${X0}" y="50" width="${Math.max(xm(min)-X0,0)}" height="14" rx="3" style="fill:${perdidas>0?'var(--warm-soft)':'var(--accent-soft)'};stroke:${perdidas>0?'var(--warm)':'var(--accent)'}"/>`;
+    s+=`<circle cx="${X0}" cy="66" r="6" style="fill:var(--accent)"/><text x="${X0}" y="40" text-anchor="start" class="b">copia + migración</text>`;
+    s+=`<circle cx="${xm(min)}" cy="66" r="6" style="fill:var(--warm)"/><text x="${xm(min)}" y="104" text-anchor="${min>120?'end':'start'}" class="b" style="fill:var(--warm)">ahora</text>`;
+    s+=`<text x="${X0}" y="130" class="b">${citas} citas nuevas y ${canc} cancelaciones guardadas en ese tramo</text>`;
+    const col=ok?'--good':'--warm';
+    s+=`<rect x="${X0}" y="140" width="${X1-X0}" height="40" rx="8" style="fill:var(--card);stroke:var(${col});stroke-width:2"/>`;
+    s+=`<text x="${X0+12}" y="164" class="b" style="fill:var(${col})">${ok?'Resultado: el servicio vuelve a andar':'Resultado: la acción no se ejecuta'} · ${codigo}</text>`;
+    $('#c23a-svg').innerHTML=s;
+    $('#c23a-out').innerHTML=`<span class="big">${perdidas>0?'Se pierden '+perdidas+' registros':(ok?'No se pierde ningún registro':'No se hizo ningún cambio')}</span>`
+      +`<span>${msg}</span><span>Tiempo: ${tiempo} · Autoriza: ${quien}.</span>`
+      +(perdidas>0?`<span class="warn">Restaurar datos es siempre una decisión humana y de último recurso: aquí cuesta ${citas} citas de pacientes y ${canc} cancelaciones.</span>`:'')
+      +(!ok?'<span class="warn">Una migración destructiva se paga en el rollback: por eso se separa en expandir y contraer.</span>':'');
+  }
+  ['tipo','min','acc'].forEach(k=>$('#c23a-'+k).addEventListener('input',pintar));
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const POR_HORA=50,HORAS=9; // 50 sesiones de la app por hora con el 100 % de los usuarios (simulado: incluye a pacientes, recepción y visitas que solo miran la agenda)
+  const ESC=[10,50,100];let esc=10;
+  const f1=v=>v.toFixed(1).replace('.',',');
+  $('#c23b-esc').innerHTML=ESC.map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===esc}">${p} %</button>`).join('');
+  function simular(p,d,u,auto){
+    // devuelve errores acumulados por hora y la hora de apagado (o 0)
+    const serie=[0];let cumInt=0,cumErr=0,corte=0;
+    for(let h=1;h<=HORAS;h++){
+      if(!corte){cumInt+=POR_HORA*p/100;cumErr=cumInt*d/100;
+        if(auto&&cumInt>=20&&d>u)corte=h;}
+      serie.push(cumErr);
+    }
+    return {serie,corte};
+  }
+  function pintar(){
+    const d=+$('#c23b-d').value,u=+$('#c23b-u').value,auto=$('#c23b-auto').checked;
+    $('#c23b-vd').textContent=d+' %';$('#c23b-vu').textContent=u+' %';
+    document.querySelectorAll('#c23b-esc button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===esc)));
+    const R={};ESC.forEach(p=>R[p]=simular(p,d,u,auto));
+    const max=Math.max(5,...ESC.map(p=>R[p].serie[HORAS]));
+    const X0=46,X1=600,Y0=210,Y1=26,xh=h=>X0+(X1-X0)*h/HORAS,yv=v=>Y0-(Y0-Y1)*v/max;
+    let s=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" style="stroke:var(--line)"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" style="stroke:var(--line)"/>`;
+    for(let h=0;h<=HORAS;h++)s+=`<text x="${xh(h)}" y="228" text-anchor="middle">${String(8+h).padStart(2,'0')}:00</text>`;
+    for(let k=0;k<=4;k++){const v=max*k/4;s+=`<line x1="${X0}" y1="${yv(v)}" x2="${X1}" y2="${yv(v)}" style="stroke:var(--line);stroke-dasharray:3 4"/><text x="${X0-6}" y="${yv(v)+4}" text-anchor="end">${Math.round(v)}</text>`;}
+    s+=`<text x="${X0}" y="16" class="b">Sesiones afectadas (acumuladas)</text>`;
+    const col={10:'--c-enl',50:'--c-tra',100:'--d-sis'};
+    ESC.forEach(p=>{const sel=p===esc;const pts=R[p].serie.map((v,h)=>`${xh(h)},${yv(v)}`).join(' ');
+      s+=`<polyline points="${pts}" style="fill:none;stroke:var(${col[p]});stroke-width:${sel?3.5:1.6};opacity:${sel?1:.55}"/>`;
+      const last=R[p].serie[HORAS];s+=`<text x="${X1-4}" y="${yv(last)-6}" text-anchor="end" style="fill:var(${col[p]});font-weight:700">${p} %</text>`;
+      if(R[p].corte){const hx=xh(R[p].corte);s+=`<circle cx="${hx}" cy="${yv(R[p].serie[R[p].corte])}" r="${sel?6:4}" style="fill:var(${col[p]})"/>`;}});
+    $('#c23b-svg').innerHTML=s;
+    const r=R[esc],tot=r.serie[HORAS],sin=simular(esc,d,u,false).serie[HORAS],t100=R[100].serie[HORAS];
+    const hora=r.corte?String(8+r.corte).padStart(2,'0')+':00':null;
+    $('#c23b-out').innerHTML=`<span class="big">Con la bandera al ${esc} %: ${f1(tot)} sesiones afectadas al cierre</span>`
+      +(hora?`<span class="ok">El apagado automático saltó a las ${hora}, cuando ya había ${f1(r.serie[r.corte])} sesiones afectadas.</span>`:(auto?`<span class="warn">El apagado automático no se disparó: ${d<=u?'el umbral ('+u+' %) es igual o mayor que el defecto ('+d+' %)':'no llegó a 20 intentos medidos'}.</span>`:'<span class="warn">Sin apagado automático el defecto sigue hasta que alguien lo note.</span>'))
+      +`<span>Sin apagado habría sido ${f1(sin)}. Con todos los usuarios (100 %) serían ${f1(t100)}.</span>`
+      +`<span>A menor porcentaje, menos sesiones afectadas, pero la señal tarda más en juntar intentos: por eso el plan dice qué se mira en cada escalón.</span>`;
+  }
+  $('#c23b-esc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;esc=+b.dataset.p;pintar();});
+  ['d','u'].forEach(k=>$('#c23b-'+k).addEventListener('input',pintar));
+  $('#c23b-auto').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>
